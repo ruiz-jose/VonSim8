@@ -18,6 +18,7 @@ import { animated, getSpring } from "@/computer/shared/springs";
 import { useChangeHighlight } from "@/hooks/useChangeHighlight";
 import { useTranslate } from "@/lib/i18n";
 
+import { InstructionBadges } from "./InstructionBadges";
 import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
 
 export function Memory() {
@@ -153,6 +154,14 @@ export function Memory() {
                         programAddresses.find(entry => entry.address === cell.address.value)
                           ?.length ?? null
                       }
+                      mnemonic={
+                        programAddresses.find(entry => entry.address === cell.address.value)
+                          ?.mnemonic ?? null
+                      }
+                      codeLabel={
+                        programAddresses.find(entry => entry.address === cell.address.value)
+                          ?.codeLabel ?? null
+                      }
                     />
                   </td>
                 ))}
@@ -177,6 +186,8 @@ function MemoryCell({
   isWritten,
   label,
   length,
+  mnemonic,
+  codeLabel,
 }: {
   address: MemoryAddress;
   value: Byte<8>;
@@ -189,6 +200,8 @@ function MemoryCell({
   isWritten?: boolean;
   label: string | null;
   length: string | null;
+  mnemonic: string | null;
+  codeLabel: string | null;
 }) {
   const translate = useTranslate();
   const operatingAddress = useAtomValue(operatingAddressAtom);
@@ -252,13 +265,9 @@ function MemoryCell({
             </span>
           )}
           {isProgramAddress && !isSP && !isStackData && !isInterruptVector && (
-            <span
-              className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[10px] text-blue-400"
-              title="Instrucción"
-              style={{ lineHeight: 1 }}
-            >
-              📘
-            </span>
+            // Igual que con las variables: el mnemónico en el primer byte de la
+            // instrucción y el operando (ej. "x", "5") en los bytes siguientes
+            <InstructionBadges mnemonic={mnemonic} codeLabel={codeLabel} operand={label} />
           )}
           {isDataAddress && !isSP && !isStackData && !isProgramAddress && !isInterruptVector && (
             // Si el dato tiene nombre de variable, mostrarlo para conectar el código con la memoria
@@ -328,7 +337,7 @@ function MemoryCell({
 
       <PopoverContent className="w-60">
         <p className="px-4 py-2 font-medium text-white">
-          {title}{" "}
+          {title} {codeLabel && <span className="font-bold text-violet-300">{codeLabel}: </span>}
           {label ? (
             <span className="font-bold text-mantis-400">
               ({label})

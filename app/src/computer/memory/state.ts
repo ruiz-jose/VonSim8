@@ -5,7 +5,17 @@ import { atom } from "jotai";
 
 import { store } from "@/lib/jotai";
 
-export const programAddressesAtom = atom<{ address: number; name: string; length: string }[]>([]);
+export type ProgramAddress = {
+  address: number;
+  /** Instrucción completa (primer byte) u operando (bytes siguientes). */
+  name: string;
+  length: string;
+  /** Solo en el primer byte: mnemónico (ej. "MOV") y etiqueta de código (ej. "loop"). */
+  mnemonic?: string;
+  codeLabel?: string | null;
+};
+
+export const programAddressesAtom = atom<ProgramAddress[]>([]);
 export const dataAddressesAtom = atom<{ address: number; label: string | null; length: string }[]>(
   [],
 );
