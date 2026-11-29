@@ -7,11 +7,6 @@
  * con estas rutinas.
  */
 export const systemRoutines = {
-  // INT 5: termina el programa (B0h)
-  5: `
-    org 0B0h
-    hlt
-  `,
   // INT 6: lectura de teclado (C0h)
   6: `
     org 0C0h
