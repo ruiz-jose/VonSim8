@@ -255,7 +255,7 @@ function MemoryCell({
           }
         >
           {/* Iconos para instrucciones, datos y vector de interrupciones */}
-          {isInterruptVector && !isSP && !isStackData && (
+          {isInterruptVector && !isProgramAddress && !isSP && !isStackData && (
             <span
               className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[10px] text-orange-400"
               title="Vector de interrupción"
@@ -264,7 +264,7 @@ function MemoryCell({
               ⚡
             </span>
           )}
-          {isProgramAddress && !isSP && !isStackData && !isInterruptVector && (
+          {isProgramAddress && !isSP && !isStackData && (
             // Igual que con las variables: el mnemónico en el primer byte de la
             // instrucción y el operando (ej. "x", "5") en los bytes siguientes
             <InstructionBadges mnemonic={mnemonic} codeLabel={codeLabel} operand={label} />
