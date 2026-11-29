@@ -1,12 +1,12 @@
 /**
  * Cómo se dibuja cada entrada del vector de interrupciones (posiciones 00h a
  * 07h). Cada entrada guarda la dirección de una rutina, así que el ícono
- * representa a esa rutina: una pantalla para INT 7, un teclado para INT 6,
- * una bandera de fin para INT 5 y una campana para las rutinas del programa
+ * representa a esa rutina: una pantalla para INT 7, un teclado para INT 6
+ * y una campana para las rutinas del programa
  * (por ejemplo, las que atienden al PIC).
  */
 
-export type VectorRoutineKind = "end" | "keyboard" | "screen" | "user" | "empty" | "unknown";
+export type VectorRoutineKind = "keyboard" | "screen" | "user" | "empty" | "unknown";
 
 export type VectorRoutineStyle = {
   /** Clase de Iconify (lucide) del ícono. */
@@ -25,19 +25,11 @@ export const VECTOR_SIZE = 8;
 
 /** Rutinas del sistema: dirección de inicio, último byte y estilo. */
 const SYSTEM_ROUTINES = [
-  { kind: "end", int: 5, start: 0xb0, end: 0xb0 },
   { kind: "keyboard", int: 6, start: 0xc0, end: 0xcb },
   { kind: "screen", int: 7, start: 0xd0, end: 0xe4 },
 ] as const;
 
 export const vectorRoutineStyles: Record<VectorRoutineKind, VectorRoutineStyle> = {
-  end: {
-    icon: "icon-[lucide--flag]",
-    name: "Fin del programa",
-    badge: "bg-rose-600 text-white",
-    cell: "bg-rose-950/70",
-    border: "border-l-4 border-rose-500",
-  },
   keyboard: {
     icon: "icon-[lucide--keyboard]",
     name: "Leer una tecla",

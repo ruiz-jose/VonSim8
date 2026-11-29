@@ -6,7 +6,6 @@ const noLabels = () => null;
 
 describe("vectorEntry", () => {
   it("reconoce las rutinas del sistema por la dirección a la que apunta", () => {
-    expect(vectorEntry(5, 0xb0, noLabels).kind).toBe("end");
     expect(vectorEntry(6, 0xc0, noLabels).kind).toBe("keyboard");
     expect(vectorEntry(7, 0xd0, noLabels).kind).toBe("screen");
   });
@@ -31,7 +30,7 @@ describe("vectorEntry", () => {
 
 describe("systemRoutineKindAt", () => {
   it("devuelve la rutina a la que pertenece cada dirección", () => {
-    expect(systemRoutineKindAt(0xb0)).toBe("end");
+    expect(systemRoutineKindAt(0xb0)).toBeNull();
     expect(systemRoutineKindAt(0xc5)).toBe("keyboard");
     expect(systemRoutineKindAt(0xe4)).toBe("screen");
     expect(systemRoutineKindAt(0xe5)).toBeNull();
