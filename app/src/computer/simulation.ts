@@ -15,13 +15,9 @@ import {
   hasINTInstructionAtom,
   mayUsePICAtom,
 } from "@/computer/cpu/state";
-import { instructionText, originalCodeLabel } from "@/computer/memory/instruction-text";
 import { originalLabel } from "@/computer/memory/original-label";
-import {
-  dataAddressesAtom,
-  type ProgramAddress,
-  programAddressesAtom,
-} from "@/computer/memory/state";
+import { programAddressesFrom, systemRoutineAddresses } from "@/computer/memory/program-addresses";
+import { dataAddressesAtom, programAddressesAtom } from "@/computer/memory/state";
 import { highlightCurrentInstruction, highlightLine, setReadOnly } from "@/editor/methods";
 import { programModifiedAtom } from "@/editor/state"; // Importar programModifiedAtom
 import { translate } from "@/lib/i18n";
@@ -4327,38 +4323,12 @@ async function dispatch(...args: Action) {
         });
         console.log("result:", result);
 
-        const programAddresses = result.instructions
-          .filter(instruction => instruction.type === "instruction") // Filtrar solo instrucciones
-          .flatMap(instruction => {
-            // Texto tal como lo escribió el alumno (ej. "MOV AL, x"), para verlo en la memoria
-            const entries: ProgramAddress[] = [
-              {
-                address: instruction.start.value, // Dirección de la instrucción
-                name: instructionText(code, instruction.position) || instruction.instruction,
-                length: instruction.length.toString().trim(), // Tamaño de la instrucción en bytes
-                mnemonic: instruction.instruction,
-                codeLabel: originalCodeLabel(code, instruction.label, instruction.position),
-              },
-            ];
-
-            // Los bytes siguientes guardan, en orden, los operandos que no son registros
-            // (dirección o valor inmediato). Se muestran como los escribió el alumno (ej. "x", "5").
-            instruction.operands
-              .filter(
-                operand =>
-                  operand.type === "number-expression" || operand.type === "direct-address",
-              )
-              .slice(0, instruction.length - 1)
-              .forEach((operand, index) => {
-                entries.push({
-                  address: instruction.start.value + 1 + index,
-                  name: instructionText(code, operand.position),
-                  length: "",
-                });
-              });
-
-            return entries;
-          });
+        // Las rutinas del sistema van después: si el alumno escribe código en las
+        // mismas direcciones, la memoria muestra primero sus rótulos.
+        const programAddresses = [
+          ...programAddressesFrom(result.instructions, code),
+          ...systemRoutineAddresses(result.instructions),
+        ];
 
         const dataAddresses = result.data
           .filter(data => data.type === "data-directive") // Filtrar por el tipo correcto

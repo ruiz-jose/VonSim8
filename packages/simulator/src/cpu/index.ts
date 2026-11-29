@@ -5,6 +5,7 @@ import { AnyByte, Byte } from "@vonsim/common/byte";
 import { Component, ComponentInit } from "../component";
 import { SimulatorError } from "../error";
 import type { EventGenerator } from "../events";
+import { systemRoutines } from "../system-routines";
 import type { InstructionType } from "./instructions";
 import { statementToInstruction } from "./instructions";
 import { getSyscallNumber, handleSyscall } from "./syscalls";
@@ -165,18 +166,7 @@ export class CPU extends Component {
 
     if (hasINTInstruction) {
       // Ensamblar la rutina INT 6 (lectura de teclado)
-      const int6Code = `
-        org 0C0h
-        push AL
-        wait_for_key:
-        in AL, 32h
-        cmp AL, 1
-        jnz wait_for_key
-        in AL, 30h
-        mov [BL], AL
-        pop AL
-        iret
-      `;
+      const int6Code = systemRoutines[6];
 
       const int6Result = assemble(int6Code);
       if (int6Result.success) {
@@ -190,28 +180,7 @@ export class CPU extends Component {
       // Ensamblar la rutina INT 7 (escritura en pantalla)
       // Esta rutina escribe una cadena de caracteres en la pantalla
       // usando memoria de video (0xE5) y opcionalmente el puerto PIO (33h)
-      const int7Code = `
-        org 0D0h
-        push DL
-        push CL
-        mov DL, 0E5h
-        int7_loop:
-        cmp AL, 0
-        jz int7_end
-        mov CL, [BL]
-        push BL
-        mov BL, DL
-        mov [BL], CL
-        pop BL
-        inc BL
-        inc DL
-        dec AL
-        jmp int7_loop
-        int7_end:
-        pop CL
-        pop DL
-        iret
-      `;
+      const int7Code = systemRoutines[7];
 
       const int7Result = assemble(int7Code);
       if (int7Result.success) {
