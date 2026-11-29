@@ -783,20 +783,16 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
       return;
     }
 
-    case "cpu:halt":
-    case "cpu:int.5": {
+    case "cpu:halt": {
       // Para HLT, establecer la bandera ANTES de detener la simulación para preservar el historial
-      if (event.type === "cpu:halt") {
-        // Establecer la bandera de HLT inmediatamente para preservar el historial
-        store.set(isHaltExecutionAtom, true);
-        console.log("🛑 events.ts: isHaltExecutionAtom set to true before finishSimulation");
+      store.set(isHaltExecutionAtom, true);
+      console.log("🛑 events.ts: isHaltExecutionAtom set to true before finishSimulation");
 
-        const currentCycle = store.get(cycleAtom);
-        if ("metadata" in currentCycle) {
-          store.set(cycleAtom, { phase: "halting", metadata: currentCycle.metadata });
-          // Pausa de 1 segundo para mostrar el estado
-          await new Promise(resolve => setTimeout(resolve, 1000));
-        }
+      const currentCycle = store.get(cycleAtom);
+      if ("metadata" in currentCycle) {
+        store.set(cycleAtom, { phase: "halting", metadata: currentCycle.metadata });
+        // Pausa de 1 segundo para mostrar el estado
+        await new Promise(resolve => setTimeout(resolve, 1000));
       }
       store.set(cycleAtom, { phase: "stopped" });
       finishSimulation();

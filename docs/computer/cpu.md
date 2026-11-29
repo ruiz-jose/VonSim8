@@ -59,12 +59,11 @@ El registro `FLAGS` es un registro de 8 bits que contiene las _flags_ mostradas 
 
 | Bit # | Abreviatura | Descripción            |
 | :---: | :---------: | :--------------------- |
-|   0   |    `Z`     | _Flag_ de cero         |
-|   1   |    `C`     | _Flag_ de acarreo      |
-|   2   |    `O`     | _Flag_ de overflow     |
-|   3   |    `S`     | _Flag_ de signo        |
-|   4   |    `I`     | _Flag_ de interrupción |
-
+|   0   |     `Z`     | _Flag_ de cero         |
+|   1   |     `C`     | _Flag_ de acarreo      |
+|   2   |     `O`     | _Flag_ de overflow     |
+|   3   |     `S`     | _Flag_ de signo        |
+|   4   |     `I`     | _Flag_ de interrupción |
 
 El resto de bits están reservados / no se utilizan.
 
@@ -115,10 +114,11 @@ Y así se comienza a ejecutar la rutina de interrupción. Estas tienen el mismo 
 
 El simulador permite realizar llamadas al sistema o _syscalls_. En el simulador, estas llamadas son realizadas idénticamente a las interrupciones. Así, para realizar una _syscall_ basta con interrumpir a la CPU con el número de interrupción correspondiente. Estos números son:
 
-- `INT 5`: termina la ejecución del programa, equivalente a la instrucción [`HLT`](./instructions/hlt);
 - `INT 6`: lee un carácter del [teclado](../io/devices/keyboard);
 - `INT 7`: escribe una cadena de caracteres en [pantalla](../io/devices/screen).
 
 Las direcciones del vector de interrupciones asociadas a estos números están protegidas por el sistema, impidiendo que el usuario las modifique.
 
-El contenido de estas rutinas se encuentran almacenadas en el [monitor del sistema](./memory) en las direcciones `A0h`, `B0h` y `C0h` respectivamente.
+El contenido de estas rutinas se encuentran almacenadas en el [monitor del sistema](./memory) en las direcciones `C0h` y `D0h` respectivamente.
+
+Para terminar un programa se usa la instrucción [`HLT`](./instructions/hlt).

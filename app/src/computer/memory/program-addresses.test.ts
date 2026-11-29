@@ -27,6 +27,6 @@ describe("systemRoutineAddresses", () => {
     expect(at(0xd0)).toMatchObject({ mnemonic: "PUSH", name: "push DL" });
     expect(at(0xd4)).toMatchObject({ mnemonic: "CMP", codeLabel: "int7_loop" });
     expect(at(0xc0)).toMatchObject({ mnemonic: "PUSH" });
-    expect(at(0xb0)).toMatchObject({ mnemonic: "HLT" });
+    expect(at(0xb0)).toBeUndefined();
   });
 });

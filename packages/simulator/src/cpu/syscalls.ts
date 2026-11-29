@@ -31,12 +31,6 @@ export function* handleSyscall(
   syscall: SyscallNumber,
 ): EventGenerator<boolean> {
   switch (syscall) {
-    case 5: {
-      // INT 5 - Halt (retorna el control al sistema operativo)
-      yield { type: "cpu:int.5" };
-      return false; // Halt
-    }
-
     case 6: {
       // INT 6 - Read character from the keyboard and store it in [BX]
       // La rutina INT 6 está inyectada en memoria (C0h)
