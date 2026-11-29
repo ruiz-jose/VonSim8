@@ -15,8 +15,13 @@ import {
   hasINTInstructionAtom,
   mayUsePICAtom,
 } from "@/computer/cpu/state";
+import { instructionText, originalCodeLabel } from "@/computer/memory/instruction-text";
 import { originalLabel } from "@/computer/memory/original-label";
-import { dataAddressesAtom, programAddressesAtom } from "@/computer/memory/state";
+import {
+  dataAddressesAtom,
+  type ProgramAddress,
+  programAddressesAtom,
+} from "@/computer/memory/state";
 import { highlightCurrentInstruction, highlightLine, setReadOnly } from "@/editor/methods";
 import { programModifiedAtom } from "@/editor/state"; // Importar programModifiedAtom
 import { translate } from "@/lib/i18n";
@@ -4325,107 +4330,34 @@ async function dispatch(...args: Action) {
         const programAddresses = result.instructions
           .filter(instruction => instruction.type === "instruction") // Filtrar solo instrucciones
           .flatMap(instruction => {
-            // Construir el nombre completo de la instrucción con sus operandos
-            const operands = instruction.operands
-              .map(operand => {
-                if (operand.type === "register") {
-                  return operand.value; // Nombre del registro
-                } else if (operand.type === "number-expression") {
-                  const value = operand.value;
-                  if (value.isNumberLiteral()) {
-                    return value.value.toString(16) + "h"; // Valor inmediato en hexadecimal
-                  } else if (value.isLabel()) {
-                    return value.value; // Nombre de la etiqueta
-                  }
-                } else if (operand.type === "indirect-address") {
-                  return "[BL]"; // Fallback for unsupported operand types
-                } else if (operand.type === "direct-address") {
-                  const address = operand.value;
-                  if (address.isNumberLiteral()) {
-                    return address.value.toString(16) + "h"; // Valor en hexadecimal
-                  }
-                }
-                return ""; // Otros casos
-              })
-              .join(", "); // Separar los operandos con comas
-
-            const fullInstruction = `${instruction.instruction} ${operands}`.trim(); // Construir la instrucción completa
-
-            // Crear la entrada para la instrucción principal
-            const entries = [
+            // Texto tal como lo escribió el alumno (ej. "MOV AL, x"), para verlo en la memoria
+            const entries: ProgramAddress[] = [
               {
                 address: instruction.start.value, // Dirección de la instrucción
-                name: fullInstruction, // Instrucción completa con operandos
-                length: instruction.length.toString().trim(), // Tamaño de la instrucción en bytes como cadena sin espacios
+                name: instructionText(code, instruction.position) || instruction.instruction,
+                length: instruction.length.toString().trim(), // Tamaño de la instrucción en bytes
+                mnemonic: instruction.instruction,
+                codeLabel: originalCodeLabel(code, instruction.label, instruction.position),
               },
             ];
 
-            // Si la instrucción tiene un segundo byte (como un valor inmediato o dirección), agregarlo
-            if (
-              instruction.operands.some(
+            // Los bytes siguientes guardan, en orden, los operandos que no son registros
+            // (dirección o valor inmediato). Se muestran como los escribió el alumno (ej. "x", "5").
+            instruction.operands
+              .filter(
                 operand =>
                   operand.type === "number-expression" || operand.type === "direct-address",
               )
-            ) {
-              const secondByteAddress = instruction.start.value + 1; // Dirección del segundo byte
-              const secondByteName = instruction.operands
-                .filter((operand, index) => {
-                  // Si la instrucción tiene 3 bytes, solo procesar el primer operando
-                  if (instruction.length === 3) {
-                    return index === 0 && operand.type === "number-expression";
-                  }
-                  // Si no, procesar todos los operandos de tipo "number-expression"
-                  return operand.type === "number-expression";
-                })
-                .map(operand => {
-                  if (operand.type === "number-expression") {
-                    const value = operand.value;
-                    if (value.isNumberLiteral()) {
-                      return value.value.toString(16) + "h"; // Valor inmediato en hexadecimal
-                    } else if (value.isLabel()) {
-                      return value.value; // Nombre de la etiqueta
-                    }
-                  } else if (operand.type === "direct-address") {
-                    const address = operand.value;
-                    if (address.isNumberLiteral()) {
-                      return address.value.toString(16) + "h"; // Valor en hexadecimal
-                    }
-                  }
-                  return "";
-                })
-                .join(", "); // Construir el nombre del segundo byte
-
-              entries.push({
-                address: secondByteAddress,
-                name: secondByteName, // Nombre del segundo byte
-                length: "", // Tamaño del segundo byte (0 si no es aplicable)
+              .slice(0, instruction.length - 1)
+              .forEach((operand, index) => {
+                entries.push({
+                  address: instruction.start.value + 1 + index,
+                  name: instructionText(code, operand.position),
+                  length: "",
+                });
               });
-            }
 
-            // Si la instrucción es mem<-imd y tiene tres bytes, agregar el tercer byte
-            if (instruction.length === 3) {
-              const thirdByteAddress = instruction.start.value + 2; // Dirección del tercer byte
-              const thirdByteName = instruction.operands
-                .filter(operand => operand.type === "number-expression")
-                .map(operand => {
-                  if (operand.type === "number-expression") {
-                    const value = operand.value;
-                    if (value.isNumberLiteral()) {
-                      return value.value.toString(16) + "h"; // Valor inmediato en hexadecimal
-                    }
-                  }
-                  return "";
-                })
-                .join(" "); // Construir el nombre del tercer byte
-
-              entries.push({
-                address: thirdByteAddress,
-                name: thirdByteName, // Nombre del tercer byte
-                length: "", // Tamaño del segundo byte (0 si no es aplicable)
-              });
-            }
-
-            return entries; // Retornar ambas entradas (instrucción principal y segundo byte, si aplica)
+            return entries;
           });
 
         const dataAddresses = result.data
