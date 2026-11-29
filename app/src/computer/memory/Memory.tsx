@@ -18,6 +18,15 @@ import { useChangeHighlight } from "@/hooks/useChangeHighlight";
 import { useTranslate } from "@/lib/i18n";
 
 import { InstructionBadges } from "./InstructionBadges";
+import {
+  describeVectorEntry,
+  isVectorAddress,
+  systemRoutineKindAt,
+  type VectorEntry,
+  vectorEntry,
+  type VectorRoutineKind,
+  vectorRoutineStyles,
+} from "./interrupt-vector";
 import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
 
 export function Memory() {
@@ -54,6 +63,10 @@ export function Memory() {
     }
     return rows;
   };
+
+  // Etiqueta del código en una dirección (para saber a qué rutina apunta el vector)
+  const codeLabelAt = (address: number) =>
+    programAddresses.find(entry => entry.address === address)?.codeLabel ?? null;
 
   const COLUMNS = 16;
   const ipRow = Math.floor(Number(ip.valueOf()) / COLUMNS);
@@ -140,6 +153,16 @@ export function Memory() {
                           cell.address.valueOf() >= 0xd0 &&
                           cell.address.valueOf() <= 0xe4)
                       }
+                      vector={
+                        showInterruptVector && isVectorAddress(cell.address.valueOf())
+                          ? vectorEntry(
+                              cell.address.valueOf(),
+                              Number(cell.value.unsigned),
+                              codeLabelAt,
+                            )
+                          : null
+                      }
+                      routineKind={systemRoutineKindAt(cell.address.valueOf())}
                       isWritten={writtenAddresses.has(cell.address.valueOf())}
                       label={
                         programAddresses.find(entry => entry.address === cell.address.value)
@@ -180,6 +203,8 @@ function MemoryCell({
   isProgramAddress,
   isDataAddress,
   isInterruptVector,
+  vector,
+  routineKind,
   isWritten,
   label,
   length,
@@ -194,6 +219,8 @@ function MemoryCell({
   isProgramAddress: boolean;
   isDataAddress: boolean;
   isInterruptVector?: boolean;
+  vector?: VectorEntry | null;
+  routineKind?: VectorRoutineKind | null;
   isWritten?: boolean;
   label: string | null;
   length: string | null;
@@ -207,14 +234,21 @@ function MemoryCell({
   const changed = useChangeHighlight(Number(value));
 
   const title = translate("computer.memory.cell", address);
+  const vectorStyle = vector ? vectorRoutineStyles[vector.kind] : null;
+  const vectorText = vector ? describeVectorEntry(vector) : null;
+  // Las entradas del vector y las rutinas del sistema comparten color: así se ve
+  // a qué rutina apunta cada entrada
+  const interruptBorder =
+    vectorStyle?.border ??
+    (routineKind ? vectorRoutineStyles[routineKind].border : "border-l-4 border-orange-500");
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <animated.div
           role="button"
-          title={changed ? `${title} (cambió en el último paso)` : title}
-          aria-label={`${title}: ${value.toString("hex")}${label ? ` (${label})` : ""}${changed ? ", cambió en el último paso" : ""}`}
+          title={`${title}${vectorText ? ` · ${vectorText}` : ""}${changed ? " (cambió en el último paso)" : ""}`}
+          aria-label={`${title}: ${value.toString("hex")}${label ? ` (${label})` : ""}${vectorText ? `, vector de interrupciones, ${vectorText}` : ""}${changed ? ", cambió en el último paso" : ""}`}
           data-changed={changed ? "true" : undefined}
           className={clsx(
             "relative flex size-10 cursor-pointer select-none items-center justify-center border font-mono text-base transition-all duration-200",
@@ -225,10 +259,14 @@ function MemoryCell({
                 ? "z-10 shadow-lg shadow-yellow-400/50 outline outline-2 outline-yellow-400 ring-2 ring-yellow-400 ring-offset-2"
                 : "",
             // Cambiar fondos de colores sólidos por fondo oscuro consistente
-            changed && !isIP && !isSP ? "bg-amber-950" : "bg-stone-800",
+            changed && !isIP && !isSP
+              ? "bg-amber-950"
+              : vectorStyle && !isSP && !isStackData
+                ? vectorStyle.cell
+                : "bg-stone-800",
             // Subrayado para celdas escritas recientemente
             isWritten ? "underline decoration-red-400 decoration-2 underline-offset-1" : "",
-            isInterruptVector && !isSP && !isStackData ? "border-l-4 border-orange-500" : "",
+            isInterruptVector && !isSP && !isStackData ? interruptBorder : "",
             isProgramAddress && !isSP && !isStackData && !isInterruptVector
               ? "border-l-4 border-blue-500"
               : "",
@@ -252,13 +290,18 @@ function MemoryCell({
           }
         >
           {/* Iconos para instrucciones, datos y vector de interrupciones */}
-          {isInterruptVector && !isProgramAddress && !isSP && !isStackData && (
+          {vector && vectorStyle && !isProgramAddress && !isSP && !isStackData && (
+            // Ícono de la rutina a la que apunta la entrada y número de interrupción
             <span
-              className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[10px] text-orange-400"
-              title="Vector de interrupción"
+              className={clsx(
+                "pointer-events-none absolute left-0.5 top-0.5 flex items-center gap-px rounded px-0.5 font-sans text-[10px] font-bold shadow",
+                vectorStyle.badge,
+              )}
+              title={vectorText ?? undefined}
               style={{ lineHeight: 1 }}
             >
-              ⚡
+              <span aria-hidden="true" className={clsx(vectorStyle.icon, "size-2.5")} />
+              {vector.int}
             </span>
           )}
           {isProgramAddress && !isSP && !isStackData && (
@@ -346,6 +389,26 @@ function MemoryCell({
             ""
           )}
         </p>
+        {vector && vectorStyle && (
+          <>
+            <hr className="border-stone-600" />
+            <div className="flex items-start gap-2 px-4 py-2 text-sm text-stone-200">
+              <span
+                className={clsx(
+                  "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded",
+                  vectorStyle.badge,
+                )}
+              >
+                <span aria-hidden="true" className={clsx(vectorStyle.icon, "size-4")} />
+              </span>
+              <span>
+                <b className="font-medium text-white">Vector de interrupciones</b>
+                <br />
+                {vectorText}
+              </span>
+            </div>
+          </>
+        )}
         <hr className="border-stone-600" />
         <ul className="px-4 py-2 text-sm">
           {(["hex", "bin", "uint", "int", "safe-ascii"] as const).map(rep => (
