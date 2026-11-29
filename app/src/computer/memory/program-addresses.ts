@@ -43,7 +43,7 @@ export function programAddressesFrom(instructions: Statements, code: string): Pr
 }
 
 /**
- * Rótulos de las rutinas del sistema (INT 5, 6 y 7). El simulador las carga en
+ * Rótulos de las rutinas del sistema (INT 6 y 7). El simulador las carga en
  * memoria cuando el programa tiene alguna instrucción INT, así que también se
  * rotulan para que se vea, por ejemplo, la rutina de pantalla desde D0h.
  */

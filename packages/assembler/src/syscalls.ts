@@ -6,7 +6,6 @@ import { Byte } from "@vonsim/common/byte";
  * @see {@link https://vonsim.github.io/docs/cpu/#llamadas-al-sistema}.
  */
 export const syscalls = [
-  [5, Byte.fromUnsigned(0xb0, 8)], // INT 5 retorna el control al sistema operativo (HLT)
   [6, Byte.fromUnsigned(0xc0, 8)],
   [7, Byte.fromUnsigned(0xd0, 8)],
 ] as const;
@@ -19,8 +18,6 @@ export type SyscallNumber = Syscalls[number][0];
  * These are addresses of the interrupt vector table that point to a syscall.
  */
 export const reservedAddressesForSyscalls: ReadonlySet<number> = new Set(
-  ...syscalls.map(([n]) => {
-    // Each element of the interrupt vector table is 1 byte.
-    return [n];
-  }),
+  // Each element of the interrupt vector table is 1 byte.
+  syscalls.map(([n]) => n),
 );
