@@ -19,7 +19,7 @@
     "@vonsim/common": "workspace:^"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vonsim/tsconfig": "workspace:^",
     "eslint": "^8.57.1",
     "eslint-config-vonsim": "workspace:^",
