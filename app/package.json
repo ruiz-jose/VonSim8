@@ -80,7 +80,7 @@
     "@vonsim/tsconfig": "workspace:^",
     "autoprefixer": "^10.7.0",
     "bundlewatch": "^1.2.0",
-    "eslint": "^8.57.1",
+    "eslint": "^10.15.0",
     "eslint-config-vonsim": "workspace:^",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^4.6.2",
