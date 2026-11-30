@@ -22,8 +22,8 @@ export const controlStepAtom = atom<ControlStep | null>(
   null as ControlStep | null,
 ) as PrimitiveAtom<ControlStep | null>;
 
-/** Mostrar la memoria de control y el secuenciador dentro de la unidad de control */
-export const showMicroprogramAtom = atom(true);
+/** Mostrar la memoria de control y el secuenciador dentro de la unidad de control (ocultos por defecto) */
+export const showMicroprogramAtom = atom(false);
 
 let lastIndex = -1;
 let seq = 0;
