@@ -24,7 +24,7 @@
     "@vonsim/tsconfig": "workspace:^",
     "eslint": "^8.57.1",
     "eslint-config-vonsim": "workspace:^",
-    "prettier": "~3.6.2",
+    "prettier": "~3.10.1",
     "type-fest": "^4.41.0",
     "typescript": "~5.3.3",
     "vitest": "^4.1.12"
