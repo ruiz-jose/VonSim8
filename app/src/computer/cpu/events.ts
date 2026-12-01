@@ -39,6 +39,7 @@ import {
   generateMBRtoMARPath,
   generateSimultaneousLeftRightPath,
 } from "./DataBus";
+import { flushInterruptCheck, recordInterruptCheck, resetInterruptCheck } from "./interrupt-check";
 import { aluOperationAtom, cycleAtom, MARAtom, MBRAtom, registerAtoms } from "./state";
 
 console.log("🔧 generateDataPath importado:", typeof generateDataPath);
@@ -566,6 +567,8 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         });
       }
 
+      flushInterruptCheck();
+
       // Sumar los ciclos de la instrucción actual al acumulador total
       const ciclosInstruccion = store.get(currentInstructionCycleCountAtom);
       store.set(totalCycleCountAtom, prev => prev + ciclosInstruccion);
@@ -597,6 +600,11 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
       return;
     }
 
+    case "cpu:int-check": {
+      recordInterruptCheck({ intr: event.intr, IF: event.IF });
+      return;
+    }
+
     case "cpu:cycle.interrupt": {
       store.set(cycleAtom, prev => {
         if (!("metadata" in prev)) return prev;
@@ -617,6 +625,7 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
 
     case "cpu:cycle.start": {
       ioAccessInProgress = false;
+      resetInterruptCheck();
       // Animar solo el secuenciador al iniciar ciclo
       void animateSequencerOnly(0.05);
 

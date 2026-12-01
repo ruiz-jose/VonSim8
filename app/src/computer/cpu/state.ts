@@ -45,6 +45,8 @@ export type CycleMessage = {
   /** Dirección que tenía MAR en este paso, y su variable si la hay (para el resumen). */
   marAddress?: number;
   marLabel?: string | null;
+  /** Chequeo de interrupción hecho al terminar la ejecución, después de este paso. */
+  intCheck?: { intr: boolean; IF: boolean };
 };
 export const messageHistoryAtom = atom<CycleMessage[]>([]);
 // true cuando la última instrucción del panel ya terminó (se muestra su resumen)
