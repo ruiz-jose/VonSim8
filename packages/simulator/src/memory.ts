@@ -44,7 +44,7 @@ export class Memory extends Component {
   constructor(options: ComponentInit) {
     super(options);
     if (options.data === "unchanged") {
-      this.#buffer = options.previous.memory.#buffer;
+      this.#buffer = new Uint8Array(options.previous.memory.#buffer);
     } else if (options.data === "randomize") {
       this.#buffer = new Uint8Array(Memory.SIZE).map(() => Byte.random(8).unsigned);
     } else {

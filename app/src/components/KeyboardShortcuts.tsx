@@ -15,6 +15,11 @@ const keyboardShortcuts: Shortcut[] = [
   // Controles de simulación
   { key: "F7", description: "Ejecutar un ciclo", category: "Simulación" },
   {
+    key: "Shift+F7",
+    description: "Retroceder un paso (volver a ver el paso anterior)",
+    category: "Simulación",
+  },
+  {
     key: "F6",
     description: "Avanzar hasta el final de la fase (búsqueda o ejecución)",
     category: "Simulación",

@@ -3,14 +3,17 @@ import {
   faInfinity,
   faPlay,
   faRedo,
+  faStepBackward,
   faStepForward,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import clsx from "clsx";
+import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useState } from "react";
 import { useKey } from "react-use";
 
-import { useSimulation } from "@/computer/simulation";
+import { stepBackPositionAtom, useSimulation } from "@/computer/simulation";
+import { programModifiedAtom } from "@/editor/state";
 import { useTranslate } from "@/lib/i18n";
 
 import { RunButton } from "./RunButton";
@@ -62,7 +65,7 @@ export function Controls({ className }: { className?: string }) {
     dispatch("cpu.run", "cycle-change");
   }, [status.type, dispatch]);
   useKey(
-    "F7",
+    ev => ev.key === "F7" && !ev.shiftKey,
     ev => {
       ev.preventDefault();
       runCycle();
@@ -114,6 +117,24 @@ export function Controls({ className }: { className?: string }) {
     },
     undefined,
     [runInfinity],
+  );
+
+  // Retroceder un paso: volver a donde se detuvo la simulación la vez anterior
+  const stepBackPosition = useAtomValue(stepBackPositionAtom);
+  const programModified = useAtomValue(programModifiedAtom);
+  const canStepBack = status.type !== "running" && stepBackPosition > 0 && !programModified;
+  const stepBack = useCallback(() => {
+    if (!canStepBack) return;
+    dispatch("cpu.stepBack");
+  }, [canStepBack, dispatch]);
+  useKey(
+    ev => ev.key === "F7" && ev.shiftKey,
+    ev => {
+      ev.preventDefault();
+      stepBack();
+    },
+    undefined,
+    [stepBack],
   );
 
   const handlePause = useCallback(() => {
@@ -188,6 +209,33 @@ export function Controls({ className }: { className?: string }) {
         className,
       )}
     >
+      <button
+        data-testid="step-back-button"
+        onClick={stepBack}
+        disabled={!canStepBack}
+        title={translate("control.action.step-back-hint")}
+        aria-label={translate("control.action.step-back-hint")}
+        className={clsx(
+          "group relative flex flex-col items-center rounded-lg transition hover:bg-sky-600/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-50",
+          screenSize === "mobile" ? "px-1 py-0.5" : "px-1.5 py-0.5",
+        )}
+      >
+        <span className="flex items-center justify-center">
+          <FontAwesomeIcon
+            icon={faStepBackward}
+            size="lg"
+            className="text-sky-400 transition group-hover:scale-110"
+          />
+          {showShortcuts && (
+            <span className="pointer-events-none ml-1 font-mono text-[10px] text-stone-300">
+              ⇧F7
+            </span>
+          )}
+        </span>
+        {showText && (
+          <span className="mt-0.5 text-xs">{translate("control.action.step-back")}</span>
+        )}
+      </button>
       <RunButton
         testId="cycle-button"
         icon={faPlay}

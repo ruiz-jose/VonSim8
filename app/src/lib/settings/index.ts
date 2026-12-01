@@ -2,6 +2,7 @@ import { atom, useAtom, useAtomValue } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
 import { store } from "@/lib/jotai";
+import { isReplaying } from "@/lib/replay-mode";
 
 import { defaultSettings, Settings, settingsSchema } from "./schema";
 
@@ -45,7 +46,11 @@ export const settingsAtom = atomWithStorage<Settings>(
   { getOnInit: true },
 );
 
-export const getSettings = () => store.get(settingsAtom);
+export const getSettings = () => {
+  const settings = store.get(settingsAtom);
+  // Al rehacer la ejecución para retroceder un paso, todo ocurre sin animaciones
+  return isReplaying() ? { ...settings, animations: false } : settings;
+};
 
 export const useSettings = () => useAtom(settingsAtom);
 

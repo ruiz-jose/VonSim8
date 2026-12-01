@@ -49,7 +49,7 @@ export class PIC extends IOModule<PICRegister> {
     this.#ISR = Byte.fromUnsigned(0x00, 8);
 
     if (options.data === "unchanged" && options.previous.io.pic) {
-      this.#lines = options.previous.io.pic.#lines;
+      this.#lines = [...options.previous.io.pic.#lines];
     } else if (options.data === "randomize") {
       this.#lines = new Array(PIC.LINES).fill(Byte.zero(8)).map(() => Byte.random(8));
     } else {

@@ -74,6 +74,8 @@ export const english = {
       stop: "Stop",
       reset: "Reset",
       pause: "Pause",
+      "step-back": "Back",
+      "step-back-hint": "Go back to the previous step to watch it again",
     },
     tabs: {
       editor: "Editor",
