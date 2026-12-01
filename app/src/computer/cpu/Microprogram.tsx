@@ -69,7 +69,7 @@ export function Microprogram() {
   const lead = controlStep?.leadMs ?? 0;
   const seq = controlStep?.seq ?? 0;
   const firstExecute = rows.findIndex(r => r.stage === "execute");
-  const routineName = activeRow?.stage === "execute" ? metadata?.name : "captación";
+  const routineName = activeRow?.stage === "execute" ? metadata?.name : "búsqueda";
 
   // Mantener la microinstrucción leída a la vista, sin mover la página
   useEffect(() => {
@@ -112,7 +112,7 @@ export function Microprogram() {
               <Fragment key={i}>
                 {(i === 0 || i === firstExecute) && (
                   <div className="px-1.5 pt-0.5 text-[8px] font-semibold uppercase tracking-wider text-fuchsia-300/80">
-                    {row.stage === "fetch" ? "Captación" : `Ejecución · ${metadata?.name ?? ""}`}
+                    {row.stage === "fetch" ? "Búsqueda" : `Ejecución · ${metadata?.name ?? ""}`}
                   </div>
                 )}
                 <div

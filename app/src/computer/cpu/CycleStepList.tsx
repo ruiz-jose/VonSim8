@@ -1,7 +1,8 @@
 import clsx from "clsx";
 import { Fragment } from "react";
 
-import { STAGE_DESCRIPTIONS } from "./cycle-explanations";
+import { PHASE_DESCRIPTIONS } from "./cycle-explanations";
+import { phaseOfStage } from "./cycle-phase";
 import { groupByInstruction, summarizeInstruction } from "./instruction-summary";
 import { InstructionSummaryCard } from "./InstructionSummaryCard";
 import { PracticeBadge, PracticeQuestion } from "./PracticeQuestion";
@@ -10,20 +11,13 @@ import type { PracticeResult, PracticeState } from "./usePracticeMode";
 
 type StageStyle = { icon: string; title: string; card: string; badge: string; text: string };
 
-const STAGE_STYLES: Record<string, StageStyle> = {
-  Captación: {
+const PHASE_STYLES: Record<string, StageStyle> = {
+  Búsqueda: {
     icon: "📥",
     title: "text-blue-300",
     card: "border-blue-400/40 bg-blue-900/20",
     badge: "bg-blue-600",
     text: "text-blue-100",
-  },
-  "Obtención de operandos": {
-    icon: "🔍",
-    title: "text-yellow-300",
-    card: "border-yellow-400/40 bg-yellow-900/20",
-    badge: "bg-yellow-600",
-    text: "text-yellow-100",
   },
   Ejecución: {
     icon: "⚡",
@@ -31,13 +25,6 @@ const STAGE_STYLES: Record<string, StageStyle> = {
     card: "border-green-400/40 bg-green-900/20",
     badge: "bg-green-600",
     text: "text-green-100",
-  },
-  Escritura: {
-    icon: "💾",
-    title: "text-purple-300",
-    card: "border-purple-400/40 bg-purple-900/20",
-    badge: "bg-purple-600",
-    text: "text-purple-100",
   },
   Interrupción: {
     icon: "🚨",
@@ -56,9 +43,10 @@ const DEFAULT_STYLE: StageStyle = {
   text: "text-stone-100",
 };
 
-const styleFor = (stage: string) => STAGE_STYLES[stage] ?? DEFAULT_STYLE;
+const styleFor = (stage: string) => PHASE_STYLES[phaseOfStage(stage).phase] ?? DEFAULT_STYLE;
 
-function StageHeader({ stage }: { stage: string }) {
+function PhaseHeader({ stage }: { stage: string }) {
+  const { phase } = phaseOfStage(stage);
   const style = styleFor(stage);
   return (
     <li className="mb-1.5 mt-3 flex list-none items-center gap-2 first:mt-0">
@@ -66,9 +54,9 @@ function StageHeader({ stage }: { stage: string }) {
         {style.icon}
       </span>
       <div className="min-w-0">
-        <h4 className={clsx("text-sm font-bold", style.title)}>{stage}</h4>
-        {STAGE_DESCRIPTIONS[stage] && (
-          <p className="text-xs leading-tight text-stone-400">{STAGE_DESCRIPTIONS[stage]}</p>
+        <h4 className={clsx("text-sm font-bold", style.title)}>{phase}</h4>
+        {PHASE_DESCRIPTIONS[phase] && (
+          <p className="text-xs leading-tight text-stone-400">{PHASE_DESCRIPTIONS[phase]}</p>
         )}
       </div>
     </li>
@@ -84,6 +72,7 @@ type StepCardProps = {
 
 function StepCard({ msg, isCurrent, result }: StepCardProps) {
   const style = styleFor(msg.stage);
+  const { detail } = phaseOfStage(msg.stage);
   return (
     <li
       aria-current={isCurrent ? "step" : undefined}
@@ -103,9 +92,10 @@ function StepCard({ msg, isCurrent, result }: StepCardProps) {
         {msg.cycle}
       </span>
       <div className="min-w-0 flex-1">
-        <code className={clsx("block font-mono text-xs font-semibold", style.text)}>
-          {msg.action}
-        </code>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <code className={clsx("font-mono text-xs font-semibold", style.text)}>{msg.action}</code>
+          {detail && <span className="text-[10px] italic text-stone-400">{detail}</span>}
+        </div>
         {msg.explanation && (
           <p
             className={clsx(
@@ -165,11 +155,12 @@ export function CycleStepList({
             )}
             {steps.map((msg, i) => {
               index++;
-              const isNewStage = i === 0 || steps[i - 1].stage !== msg.stage;
+              const isNewPhase =
+                i === 0 || phaseOfStage(steps[i - 1].stage).phase !== phaseOfStage(msg.stage).phase;
               const isCurrent = !liveStep && index === messages.length - 1;
               return (
                 <Fragment key={i}>
-                  {isNewStage && <StageHeader stage={msg.stage} />}
+                  {isNewPhase && <PhaseHeader stage={msg.stage} />}
                   <StepCard msg={msg} isCurrent={isCurrent} result={practice?.results[index]} />
                 </Fragment>
               );

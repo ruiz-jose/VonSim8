@@ -7,6 +7,7 @@ import { useTranslate } from "@/lib/i18n";
 import { store } from "@/lib/jotai";
 
 import { showMicroprogramAtom } from "./control-step";
+import { phaseOfCpu, phaseText } from "./cycle-phase";
 import { Microprogram } from "./Microprogram";
 import { cycleAtom } from "./state";
 
@@ -74,11 +75,9 @@ function phaseClasses(phase: string | undefined) {
       return "bg-blue-600/30 text-blue-300 ring-1 ring-blue-500/50";
     case "fetching-operands":
     case "fetching-operands-completed":
-      return "bg-yellow-600/30 text-yellow-300 ring-1 ring-yellow-500/50";
     case "executing":
-      return "bg-mantis-600/30 text-mantis-300 ring-1 ring-mantis-500/50";
     case "writeback":
-      return "bg-purple-600/30 text-purple-300 ring-1 ring-purple-500/50";
+      return "bg-mantis-600/30 text-mantis-300 ring-1 ring-mantis-500/50";
     case "interrupt":
     case "halting":
       return "bg-red-600/30 text-red-300 ring-1 ring-red-500/50";
@@ -88,24 +87,8 @@ function phaseClasses(phase: string | undefined) {
 }
 
 function phaseName(phase: string | undefined) {
-  switch (phase) {
-    case "fetching":
-      return "Captación";
-    case "fetching-operands":
-      return "Obtención de operandos";
-    case "fetching-operands-completed":
-      return "Operandos obtenidos";
-    case "executing":
-      return "Ejecución";
-    case "writeback":
-      return "Escritura";
-    case "interrupt":
-      return "Interrupción";
-    case "halting":
-      return "Detener CPU";
-    default:
-      return "Procesando";
-  }
+  if (phase === "halting") return "Detener CPU";
+  return phaseText(phaseOfCpu(phase)) || "Procesando";
 }
 
 /** Instrucción vigente: grande, o en una sola línea si se ve la memoria de control. */
