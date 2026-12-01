@@ -51,11 +51,10 @@ export function resolveStage(rawStage: string, phase: CpuPhase | undefined, acti
 
 const READS_NEXT_INSTRUCTION_BYTE = new Set(["MAR ← IP", "MBR ← read(Memoria[MAR]) | IP ← IP + 1"]);
 
-export const STAGE_DESCRIPTIONS: Record<string, string> = {
-  Captación: "La CPU trae la instrucción desde la memoria",
-  "Obtención de operandos": "La CPU busca los datos que necesita la instrucción",
-  Ejecución: "La CPU realiza la operación",
-  Escritura: "La CPU guarda el resultado",
+/** Descripción de cada fase del ciclo (Stallings: búsqueda y ejecución). */
+export const PHASE_DESCRIPTIONS: Record<string, string> = {
+  Búsqueda: "La CPU trae la instrucción desde la memoria y la deja en IR",
+  Ejecución: "La CPU hace lo que pide la instrucción: busca operandos, opera y guarda",
   Interrupción: "La CPU atiende una interrupción",
 };
 

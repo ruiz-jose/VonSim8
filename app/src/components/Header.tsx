@@ -12,6 +12,7 @@ import { HelpMenu } from "@/components/HelpMenu";
 import { settingsOpenAtom } from "@/components/Settings";
 import { IconButton } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { phaseOfCpu, phaseText } from "@/computer/cpu/cycle-phase";
 import { cycleAtom } from "@/computer/cpu/state";
 import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
@@ -92,27 +93,8 @@ const SimulationStatus = memo(
       // Solo mostrar el texto de la fase si las animaciones están activadas
       if (!settings.animations) return "";
 
-      switch (cycle.phase) {
-        case "fetching":
-          return "Captación";
-        case "fetching-operands":
-          return "Obtención de operandos";
-        case "fetching-operands-completed":
-          return "Operandos obtenidos";
-        case "executing":
-          return "Ejecución";
-        case "writeback":
-          return "Escritura";
-        case "interrupt":
-          return "Interrupción";
-        case "int6":
-        case "int7":
-          return "Interrupción";
-        case "halting":
-          return "Detener CPU";
-        default:
-          return "";
-      }
+      if (cycle.phase === "halting") return "Detener CPU";
+      return phaseText(phaseOfCpu(cycle.phase));
     }, [cycle, status.type, settings.animations]);
 
     // Función para obtener el color de la fase (estilo distintivo con borde izquierdo)
@@ -123,13 +105,10 @@ const SimulationStatus = memo(
         case "fetching":
           return "bg-slate-800/70 text-blue-300 border-l-blue-400";
         case "fetching-operands":
-          return "bg-slate-800/70 text-yellow-300 border-l-yellow-400";
         case "fetching-operands-completed":
-          return "bg-slate-800/70 text-yellow-300 border-l-yellow-400";
         case "executing":
-          return "bg-slate-800/70 text-green-300 border-l-green-400";
         case "writeback":
-          return "bg-slate-800/70 text-purple-300 border-l-purple-400";
+          return "bg-slate-800/70 text-green-300 border-l-green-400";
         case "interrupt":
           return "bg-slate-800/70 text-red-300 border-l-red-400";
         case "int6":

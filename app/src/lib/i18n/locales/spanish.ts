@@ -96,7 +96,7 @@ export const spanish: Locale = {
       stats: "Estadísticas CPU",
       "instruction-cycle": "Ciclo de instrucción",
       status: {
-        fetching: "Captación instrucción...",
+        fetching: "Buscando instrucción...",
         "fetching-operands": "Leyendo operandos...",
         "fetching-operands-completed": "Operandos obtenidos",
         executing: "Ejecutando...",

@@ -12,17 +12,17 @@ export const ejemplos = [
 ;  - Cada paso muestra qué registro cambia y por qué.
 ;  - Lo que cambió en el último paso queda marcado en ámbar.
 ;
-; Toda instrucción empieza igual, con la CAPTACIÓN (3 ciclos):
+; Toda instrucción empieza igual, con la BÚSQUEDA (3 ciclos):
 ;   1. MAR ← IP       la CPU indica qué celda de memoria quiere leer
 ;   2. MBR ← read     la memoria devuelve el byte e IP avanza
 ;   3. IR ← MBR       el byte pasa a IR y el decodificador sabe qué hacer
-; Después, cada instrucción hace pasos distintos.
+; Después viene la EJECUCIÓN: cada instrucción hace pasos distintos.
 
 x DB 3          ; variable x: mirá en la memoria la celda con la etiqueta "x"
 y DB 0          ; variable y: acá se va a guardar el resultado
 
 ; 1) Dato inmediato: el 5 viene dentro de la instrucción.
-;    Después de la captación, la CPU lee un byte más (el 5) y lo copia a AL.
+;    En la ejecución, la CPU lee un byte más (el 5) y lo copia a AL.
 MOV AL, 5
 
 ; 2) Dato en memoria: la instrucción trae la DIRECCIÓN de x, no su valor.
@@ -34,7 +34,7 @@ ADD AL, x
 ;    Mirá cómo cambia la celda "y" en el último paso (write).
 MOV y, AL
 
-; 4) HLT: solo la captación y la CPU se detiene.
+; 4) HLT: solo la búsqueda y la CPU se detiene.
 HLT`,
   },
   ...ejemplosCiclo,

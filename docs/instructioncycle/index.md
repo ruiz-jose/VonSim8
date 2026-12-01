@@ -12,7 +12,7 @@ destino ← origen
 <img src="/images/cicloinstruccion3.png" alt="Flujo del ciclo de instrucción en VonSim8" style="max-width:85%;" />
 </div>
 
-El ciclo se divide en dos etapas principales: **captación (fetch)** y **ejecución**.
+El ciclo se divide en dos etapas principales: **búsqueda (fetch)** y **ejecución**.
 
 Para una explicación detallada de todo el proceso, consulta la [introducción completa](./instructioncycle).
 

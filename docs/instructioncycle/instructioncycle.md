@@ -1,6 +1,6 @@
 # Ciclo de la instrucción Completo
 
-## Etapa 1: Captación
+## Etapa 1: Búsqueda
 
 Esta etapa es igual para todas las instrucciones. Su objetivo es leer la instrucción desde la memoria y cargarla en el **Registro de Instrucciones** (`IR`). Consta de tres microoperaciones:
 
