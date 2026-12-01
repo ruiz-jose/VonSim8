@@ -1,6 +1,9 @@
+import { atom } from "jotai";
+
+import { programAddressesAtom } from "@/computer/memory/state";
 import { store } from "@/lib/jotai";
 
-import { messageHistoryAtom } from "./state";
+import { hasINTInstructionAtom, mayUsePICAtom, messageHistoryAtom } from "./state";
 
 /**
  * Chequeo de interrupción que hace la CPU al final de la ejecución de cada
@@ -43,6 +46,25 @@ export function describeInterruptCheck(check: InterruptCheck): {
     next: "sigue la búsqueda de la próxima instrucción",
   };
 }
+
+/** Las rutinas del sistema (INT 6 en C0h, INT 7 en D0h) no cuentan como código del alumno. */
+const SYSTEM_ROUTINES_START = 0xc0;
+const INTERRUPT_FLAG_INSTRUCTIONS = ["CLI", "STI", "IRET"];
+
+/**
+ * El programa usa interrupciones (INT, CLI, STI, IRET o el PIC). Si no las
+ * usa, el chequeo siempre da "No" y la fila solo agrega ruido: no se muestra.
+ */
+export const showInterruptCheckAtom = atom(
+  get =>
+    get(hasINTInstructionAtom) ||
+    get(mayUsePICAtom) ||
+    get(programAddressesAtom).some(
+      entry =>
+        entry.address < SYSTEM_ROUTINES_START &&
+        INTERRUPT_FLAG_INSTRUCTIONS.includes(entry.mnemonic ?? ""),
+    ),
+);
 
 let pending: InterruptCheck | null = null;
 

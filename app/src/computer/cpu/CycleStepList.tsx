@@ -1,11 +1,17 @@
 import clsx from "clsx";
+import { useAtomValue } from "jotai";
 import { Fragment } from "react";
 
 import { PHASE_DESCRIPTIONS } from "./cycle-explanations";
 import { phaseOfStage } from "./cycle-phase";
 import { groupByInstruction, summarizeInstruction } from "./instruction-summary";
 import { InstructionSummaryCard } from "./InstructionSummaryCard";
-import { describeInterruptCheck, type InterruptCheck, interruptTaken } from "./interrupt-check";
+import {
+  describeInterruptCheck,
+  type InterruptCheck,
+  interruptTaken,
+  showInterruptCheckAtom,
+} from "./interrupt-check";
 import { PracticeBadge, PracticeQuestion } from "./PracticeQuestion";
 import type { CycleMessage } from "./state";
 import type { PracticeResult, PracticeState } from "./usePracticeMode";
@@ -174,6 +180,7 @@ export function CycleStepList({
   lastInstructionComplete?: boolean;
   practice?: PracticeState;
 }) {
+  const showInterruptCheck = useAtomValue(showInterruptCheckAtom) === true;
   const groups = groupByInstruction(messages);
   let index = -1;
   return (
@@ -201,7 +208,7 @@ export function CycleStepList({
                 <Fragment key={i}>
                   {isNewPhase && <PhaseHeader stage={msg.stage} />}
                   <StepCard msg={msg} isCurrent={isCurrent} result={practice?.results[index]} />
-                  {msg.intCheck && <InterruptCheckRow check={msg.intCheck} />}
+                  {showInterruptCheck && msg.intCheck && <InterruptCheckRow check={msg.intCheck} />}
                 </Fragment>
               );
             })}
