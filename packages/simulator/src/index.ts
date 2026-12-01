@@ -36,6 +36,25 @@ export class Simulator {
    */
   loadProgram(options: Omit<ComputerOptions, "previous">) {
     this.#computer = new Computer({ ...options, previous: this.#computer });
+    // Copia intacta del estado inicial, para poder volver a empezar igual
+    this.#lastLoad = {
+      options,
+      initial: new Computer({ ...options, data: "unchanged", previous: this.#computer }),
+    };
+  }
+
+  #lastLoad: { options: Omit<ComputerOptions, "previous">; initial: Computer } | null = null;
+
+  /**
+   * Vuelve a cargar el último programa con exactamente los mismos datos iniciales
+   * (memoria, registros y dispositivos) que tuvo al cargarse con {@link loadProgram},
+   * aunque esos datos hayan sido aleatorios o heredados de la ejecución anterior.
+   * Sirve para repetir una ejecución paso a paso.
+   */
+  reloadProgram() {
+    if (!this.#lastLoad) throw new SimulatorError("no-program");
+    const { options, initial } = this.#lastLoad;
+    this.#computer = new Computer({ ...options, data: "unchanged", previous: initial });
   }
 
   /**

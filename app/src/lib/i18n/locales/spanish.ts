@@ -75,6 +75,8 @@ export const spanish: Locale = {
       stop: "Detener",
       reset: "Reiniciar",
       pause: "Pausar",
+      "step-back": "Retroceder",
+      "step-back-hint": "Volver al paso anterior para verlo de nuevo",
     },
     tabs: {
       editor: "Editor",

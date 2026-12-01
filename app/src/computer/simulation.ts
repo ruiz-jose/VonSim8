@@ -22,6 +22,7 @@ import { programModifiedAtom } from "@/editor/state"; // Importar programModifie
 import { translate } from "@/lib/i18n";
 import { store } from "@/lib/jotai";
 import { posthog } from "@/lib/posthog";
+import { deferRendering, isReplaying, setReplaying } from "@/lib/replay-mode";
 import { getSettings, settingsAtom, useDevices } from "@/lib/settings";
 import { toast } from "@/lib/toast";
 
@@ -230,6 +231,264 @@ type SimulationStatus =
 
 export const simulationAtom = atom<SimulationStatus>({ type: "stopped" });
 
+// #region Retroceder un paso
+//
+// Para volver un paso atrás no se guardan copias de todo el estado de la
+// interfaz: se reinicia el programa con los mismos datos iniciales y se vuelve a
+// ejecutar, sin animaciones, hasta el punto donde la simulación se había
+// detenido antes. Así registros, memoria, buses, panel del ciclo y dispositivos
+// quedan exactamente como estaban, porque los calcula el mismo código.
+//
+// Para poder repetir la ejecución se anota, contando los eventos de la CPU:
+// - dónde se detuvo la simulación (cada "paso"),
+// - con qué botón se reanudó (Ciclo, Fase, Instrucción o Final), y
+// - qué hizo el alumno o los dispositivos mientras tanto (teclas, llaves,
+//   reloj, impresora), para repetirlo en el mismo punto.
+
+type ReplayInput = { at: number; steps: number[] } & (
+  | { kind: "tick" | "f10" | "print" | "screen.clean" | "printer.clean" }
+  | { kind: "switch"; index: number }
+  | { kind: "key"; char: string }
+);
+
+/**
+ * Durante la reproducción, un hilo de un dispositivo (reloj, llaves, teclado…)
+ * avanza solo cuando la CPU llega al punto donde lo había hecho la primera vez,
+ * así las interrupciones ocurren en la misma instrucción.
+ */
+type ReplayGate = { steps: number[]; busy: boolean };
+
+/** Cambia con cada ejecución nueva: los hilos de una ejecución anterior terminan. */
+let runId = 0;
+/** Eventos de la CPU procesados en la ejecución actual. */
+let cpuEventCount = 0;
+/**
+ * Se reanudó la simulación y la CPU todavía no procesó otro evento. Lo que hagan
+ * los dispositivos en ese momento ocurrió después de la pausa, no antes.
+ */
+let resumedSinceLastCpuEvent = false;
+/** Momento de la ejecución: los eventos de la CPU, y medio más tras reanudar. */
+const replayClock = () => cpuEventCount + (resumedSinceLastCpuEvent ? 0.5 : 0);
+/** Valores de `cpuEventCount` donde la simulación quedó detenida. */
+let pauseMarks: number[] = [];
+/** Cada vez que se inició o reanudó la ejecución, y hasta dónde. */
+let resumeLog: { at: number; until: RunUntil; start?: boolean }[] = [];
+let inputLog: ReplayInput[] = [];
+/** Valores de `cpuEventCount` justo antes de empezar cada instrucción. */
+let instructionStarts: number[] = [];
+
+let replayState: {
+  target: number;
+  /** Desde aquí se vuelve a dibujar la interfaz durante la reproducción. */
+  renderFrom: number;
+  marks: number[];
+  resumes: typeof resumeLog;
+  /** Entradas por repetir, con sus pasos de la primera vez. */
+  inputs: ReplayInput[];
+  /** Teclas por repetir, en orden. */
+  keys: ReplayInput[];
+  gates: ReplayGate[];
+} | null = null;
+
+let replayWaiters: (() => void)[] = [];
+/** Durante la reproducción, hasta qué momento pueden avanzar los dispositivos. */
+let replayAllowed = -1;
+
+/** Algo avanzó durante la reproducción: los hilos que esperan vuelven a mirar. */
+function notifyReplay() {
+  const waiters = replayWaiters;
+  replayWaiters = [];
+  waiters.forEach(resolve => resolve());
+}
+
+async function replayWaitFor(condition: () => boolean) {
+  while (!condition()) await new Promise<void>(resolve => replayWaiters.push(resolve));
+}
+
+/**
+ * Hasta dónde avanzó la ejecución actual (en eventos de la CPU). Si es 0, no hay
+ * ningún paso al que volver.
+ */
+export const stepBackPositionAtom = atom(0);
+
+function clearStepHistory() {
+  cpuEventCount = 0;
+  resumedSinceLastCpuEvent = false;
+  pauseMarks = [];
+  resumeLog = [];
+  inputLog = [];
+  instructionStarts = [];
+  store.set(stepBackPositionAtom, 0);
+}
+
+/** Anota una entrada de un dispositivo. Devuelve dónde anotar sus pasos. */
+function recordInput(input: ReplayInput): ReplayInput | undefined {
+  if (resumeLog.length === 0) return undefined;
+  inputLog.push(input);
+  return input;
+}
+
+function recordPauseMark() {
+  if (replayState) return;
+  if (pauseMarks.at(-1) !== cpuEventCount) pauseMarks.push(cpuEventCount);
+  store.set(stepBackPositionAtom, cpuEventCount);
+}
+
+/** Durante la reproducción, aplica los cambios de modo anotados hasta este punto. */
+function applyReplayResumes() {
+  if (!replayState) return;
+  while (replayState.resumes.length > 0 && replayState.resumes[0].at <= cpuEventCount) {
+    const { until, start } = replayState.resumes.shift()!;
+    store.set(simulationAtom, { type: "running", until, waitingForInput: false });
+    if (!start) resumedSinceLastCpuEvent = true;
+  }
+}
+
+/** Inicia, como la primera vez, el hilo de un dispositivo durante la reproducción. */
+function startReplayThread(
+  generator: EventGenerator | undefined | null,
+  input: ReplayInput,
+  allowConcurrent = false,
+) {
+  if (!generator || !replayState) return;
+  const gate: ReplayGate = { steps: input.steps, busy: false };
+  replayState.gates.push(gate);
+  const record = recordInput({ ...input, steps: [] });
+  startThread(generator, allowConcurrent, false, record, gate);
+}
+
+/** Durante la reproducción, repite lo que pasó con los dispositivos hasta `until`. */
+async function applyReplayInputs(until: number) {
+  while (replayState && replayState.inputs.length > 0 && replayState.inputs[0].at <= until) {
+    const input = replayState.inputs.shift()!;
+    switch (input.kind) {
+      case "tick":
+        startReplayThread(simulator.devices.clock.tick(), input, true);
+        break;
+      case "f10":
+        startReplayThread(simulator.devices.f10.press(), input);
+        break;
+      case "switch":
+        startReplayThread(simulator.devices.switches.toggle(input.index), input);
+        break;
+      case "screen.clean":
+        startReplayThread(simulator.devices.screen.clear(), input);
+        break;
+      case "printer.clean":
+        startReplayThread(simulator.devices.printer.clear(), input);
+        break;
+      case "print":
+        recordInput({ ...input, steps: [] });
+        await printOneChar();
+        break;
+      case "key":
+        break;
+    }
+  }
+}
+
+/** Durante la reproducción, espera a que los dispositivos alcancen a la CPU. */
+async function waitForReplayThreads(until: number) {
+  replayAllowed = until;
+  notifyReplay();
+  await replayWaitFor(
+    () =>
+      !replayState ||
+      replayState.gates.every(g => !g.busy && !(g.steps.length > 0 && g.steps[0] <= until)),
+  );
+}
+
+/**
+ * Durante la reproducción, repite en orden lo ocurrido en este punto de la
+ * ejecución: lo que hicieron los dispositivos antes de la pausa, la reanudación
+ * y lo que hicieron después.
+ */
+async function replayUpToNextCpuEvent() {
+  await applyReplayInputs(cpuEventCount);
+  await waitForReplayThreads(cpuEventCount);
+  applyReplayResumes();
+  await applyReplayInputs(cpuEventCount + 0.5);
+  await waitForReplayThreads(cpuEventCount + 0.5);
+}
+
+/**
+ * Durante la reproducción, la CPU pide una tecla: se usa la que el alumno había
+ * ingresado en ese momento, sin esperar.
+ */
+export function replayKeyboardInput() {
+  const input = replayState?.keys.shift();
+  if (!input || input.kind !== "key") return;
+  const result = simulator.devices.keyboard.readChar(Byte.fromChar(input.char));
+  if (result && typeof result === "object" && Symbol.iterator in result) {
+    // Como la primera vez, el teclado responde mientras la CPU todavía procesa
+    // el evento que pidió la tecla
+    replayAllowed = Math.max(replayAllowed, cpuEventCount);
+    startReplayThread(result as EventGenerator, input);
+  } else {
+    recordInput({ ...input, steps: [] });
+  }
+}
+
+function finishReplay() {
+  if (!replayState) return;
+  const { target, marks } = replayState;
+  pauseMarks = marks;
+  resumeLog = resumeLog.filter(r => r.at < target);
+  replayState = null;
+  setReplaying(false);
+  store.set(simulationAtom, { type: "paused" });
+  store.set(stepBackPositionAtom, cpuEventCount);
+  // Los hilos de dispositivos que seguían a la mitad continúan normalmente
+  notifyReplay();
+}
+
+/**
+ * Vuelve la simulación al punto donde se había detenido la vez anterior.
+ */
+async function stepBack() {
+  const status = store.get(simulationAtom);
+  if (status.type === "running" || replayState) return invalidAction();
+  if (store.get(programModifiedAtom) || cpuEventCount === 0 || resumeLog.length === 0) {
+    return invalidAction();
+  }
+
+  const target = [...pauseMarks].reverse().find(mark => mark < cpuEventCount) ?? 0;
+  // Solo lo ocurrido hasta la pausa buscada; lo de después se descarta
+  const upToTarget = (at: number) => at <= target;
+  const cut = (input: ReplayInput): ReplayInput => ({
+    ...input,
+    steps: input.steps.filter(upToTarget),
+  });
+  // Las dos últimas instrucciones se repiten dibujando la interfaz como la primera
+  // vez (algunos detalles visuales dependen de los pasos anteriores); lo demás, no.
+  instructionStarts = instructionStarts.filter(start => start < target);
+  const plan: NonNullable<typeof replayState> = {
+    target,
+    renderFrom: instructionStarts.at(-2) ?? 0,
+    marks: pauseMarks.filter(mark => mark < target),
+    resumes: resumeLog.filter(r => r.at < target),
+    inputs: inputLog.filter(i => i.kind !== "key" && upToTarget(i.at)).map(cut),
+    keys: inputLog.filter(i => i.kind === "key" && upToTarget(i.at)).map(cut),
+    gates: [],
+  };
+  const firstUntil = plan.resumes[0]?.until ?? "cycle-change";
+
+  finishSimulation();
+  replayState = plan;
+  setReplaying(true);
+  replayAllowed = -1;
+  deferRendering(plan.renderFrom > 0);
+  // El historial se vuelve a anotar mientras se repite la ejecución
+  inputLog = [];
+  await startRun(firstUntil, true);
+  // Si no se pudo volver a cargar el programa, salir del modo reproducción
+  if (replayState && store.get(simulationAtom).type !== "running") {
+    replayState = null;
+    setReplaying(false);
+  }
+}
+// #endregion
+
 // Atom para rastrear si la simulación se detuvo por HLT
 export const isHaltExecutionAtom = atom(false);
 
@@ -258,6 +517,7 @@ function tryNotifyGlobal(
 }
 
 function notifyError(error: SimulatorError<any>) {
+  if (isReplaying()) return;
   const lang = getSettings().language;
   const message = error.translate(lang);
   const hint = typeof error.hint === "function" ? error.hint(lang) : null;
@@ -280,6 +540,7 @@ export function notifyWarning(
   message: string,
   options?: { inline?: boolean; targetId?: string },
 ) {
+  if (isReplaying()) return;
   // Para notificaciones inline, usar un sistema diferente
   if (options?.inline && options?.targetId) {
     const event = new CustomEvent("showInlineNotification", {
@@ -351,6 +612,12 @@ function handleUnaryMemoryStep(
 }
 
 export function finishSimulation(error?: SimulatorError<any>) {
+  // Si algo detiene la simulación a mitad de un retroceso, salir de ese modo
+  if (replayState) {
+    replayState = null;
+    setReplaying(false);
+  }
+
   // Limpiar hilos activos
   mainCpuThreadActive = false;
   activeThreads.clear();
@@ -370,6 +637,8 @@ export function finishSimulation(error?: SimulatorError<any>) {
   setReadOnly(false);
   store.set(simulationAtom, { type: "stopped", error });
   store.set(cycleAtom, { phase: "stopped", error });
+  // Al terminar el programa todavía se puede retroceder
+  store.set(stepBackPositionAtom, cpuEventCount);
   stopAllAnimations();
   store.set(liveStepAtom, null);
 
@@ -380,7 +649,10 @@ export function finishSimulation(error?: SimulatorError<any>) {
 }
 
 export function pauseSimulation() {
+  // Al rehacer la ejecución para retroceder, no se detiene hasta llegar al paso buscado
+  if (replayState) return;
   store.set(simulationAtom, { type: "paused" });
+  store.set(stepBackPositionAtom, cpuEventCount);
   pauseAllAnimations();
 }
 
@@ -1167,7 +1439,13 @@ let mainCpuThreadActive = false;
  * Starts an execution thread for the given generator. This is, run all the
  * events until the generator is done or the simulation is stopped.
  */
-async function startThread(generator: EventGenerator, allowConcurrent = false): Promise<void> {
+async function startThread(
+  generator: EventGenerator,
+  allowConcurrent = false,
+  isCPU = false,
+  record?: ReplayInput,
+  gate?: ReplayGate,
+): Promise<void> {
   // Si ya hay un hilo principal del CPU ejecutándose, no iniciar hilos secundarios
   // EXCEPTO si allowConcurrent es true (para dispositivos críticos como el reloj)
   if (mainCpuThreadActive && generator !== simulator.startCPU() && !allowConcurrent) {
@@ -1185,7 +1463,7 @@ async function startThread(generator: EventGenerator, allowConcurrent = false): 
   }
 
   // Los hilos concurrentes (reloj/timer) no deben tocar los contadores de la CPU
-  const threadPromise = executeThread(generator, allowConcurrent);
+  const threadPromise = executeThread(generator, allowConcurrent, isCPU, record, gate);
   activeThreads.add(threadPromise);
 
   try {
@@ -1199,7 +1477,14 @@ async function startThread(generator: EventGenerator, allowConcurrent = false): 
   }
 }
 
-async function executeThread(generator: EventGenerator, isConcurrent = false): Promise<void> {
+async function executeThread(
+  generator: EventGenerator,
+  isConcurrent = false,
+  isCPU = false,
+  record?: ReplayInput,
+  gate?: ReplayGate,
+): Promise<void> {
+  const myRun = runId;
   try {
     let iterationCount = 0;
     const MAX_ITERATIONS = 500000; // Límite de seguridad para detectar bucles infinitos
@@ -1207,6 +1492,30 @@ async function executeThread(generator: EventGenerator, isConcurrent = false): P
     // eslint-disable-next-line no-constant-condition
     while (true) {
       iterationCount++;
+
+      // Una ejecución nueva (reinicio o retroceso) reemplazó a esta
+      if (myRun !== runId) return;
+
+      if (isCPU && replayState) {
+        if (cpuEventCount >= replayState.renderFrom) deferRendering(false);
+        if (cpuEventCount >= replayState.target) {
+          finishReplay();
+        } else {
+          await replayUpToNextCpuEvent();
+        }
+        if (myRun !== runId) return;
+      }
+
+      // Hilo de un dispositivo durante la reproducción: esperar a que la CPU
+      // llegue al punto donde este hilo avanzó la primera vez
+      if (gate) {
+        gate.busy = false;
+        notifyReplay();
+        await replayWaitFor(
+          () => !replayState || (gate.steps.length > 0 && gate.steps[0] <= replayAllowed),
+        );
+        if (myRun !== runId) return;
+      }
 
       // Protección contra bucle infinito
       if (iterationCount > MAX_ITERATIONS) {
@@ -1259,6 +1568,7 @@ async function executeThread(generator: EventGenerator, isConcurrent = false): P
         return; // RETURN en lugar de break para salir completamente
       }
       if (status.type === "paused") {
+        if (isCPU) recordPauseMark();
         // Wait until the simulation is resumed
         await new Promise<void>(resolve => {
           const unsubscribe = store.sub(simulationAtom, () => {
@@ -1272,6 +1582,22 @@ async function executeThread(generator: EventGenerator, isConcurrent = false): P
       // Handle event
       console.log("🔄 [DEBUG] Obteniendo siguiente evento del generador...");
       const event = generator.next();
+      if (isCPU && !event.done) {
+        cpuEventCount++;
+        resumedSinceLastCpuEvent = false;
+        // Como la primera vez, los dispositivos que avanzaron mientras la CPU
+        // procesaba este evento lo hacen ahora, a la par
+        if (replayState) replayAllowed = cpuEventCount;
+        notifyReplay();
+      }
+      if (gate && replayState) {
+        gate.steps.shift();
+        gate.busy = true;
+      }
+      if (record && !event.done) record.steps.push(replayClock());
+      if (isCPU && !replayState && event.value && event.value.type === "cpu:cycle.start") {
+        instructionStarts.push(cpuEventCount - 1);
+      }
       console.log("📋 [DEBUG] Evento obtenido:", {
         done: event.done,
         type: event.value ? (event.value as any).type : undefined,
@@ -3906,12 +4232,493 @@ async function executeThread(generator: EventGenerator, isConcurrent = false): P
   } catch (error) {
     const err = SimulatorError.from(error);
     finishSimulation(err);
+  } finally {
+    if (gate) {
+      gate.busy = false;
+      notifyReplay();
+    }
   }
+}
+
+/**
+ * Ensambla el programa del editor, lo carga y empieza a ejecutarlo.
+ *
+ * @param replay Rehacer la ejecución actual para retroceder un paso: carga el
+ * programa con los mismos datos iniciales y conserva el historial de pasos.
+ */
+async function startRun(until: RunUntil, replay = false) {
+  if (!window.codemirror) return;
+
+  runId++;
+  cpuEventCount = 0;
+  resumedSinceLastCpuEvent = false;
+  if (!replay) {
+    clearStepHistory();
+    resumeLog = [{ at: 0, until, start: true }];
+  }
+
+  cycleCount = 0; // Reiniciar el contador de ciclos
+  instructionCount = 0; // Reiniciar el contador de instrucciones
+  store.set(cycleCountAtom, cycleCount); // Actualizar el átomo
+  store.set(instructionCountAtom, instructionCount); // Actualizar el átomo
+  // Limpiar el historial de mensajes al reiniciar o ejecutar
+  store.set(messageHistoryAtom, []);
+  const code = window.codemirror.state.doc.toString();
+  const result = assemble(code);
+
+  if (!result.success) return assembleError();
+
+  //setReadOnly(true);
+
+  // Verificar si el programa contiene alguna instrucción que afecte al registro SP
+  const instructions = result.instructions.map(instruction => instruction.instruction);
+  const hasSPInstruction = instructions.some(instruction =>
+    ["CALL", "RET", "INT", "IRET", "POP", "PUSH"].includes(instruction),
+  );
+
+  // Actualizar el estado showSP en consecuencia
+  store.set(showSPAtom, hasSPInstruction);
+
+  const hasINT = instructions.includes("INT");
+
+  // Verificar si el programa tiene instrucciones que afectan al flag I (interrupción)
+  const hasInterruptFlagInstructions = instructions.some(instruction =>
+    ["INT", "CLI", "STI", "IRET"].includes(instruction),
+  );
+
+  // Verificar si el programa contiene INT 6, INT 7 o usa el teclado via IRQ1 (puerto 0x25)
+  const connectScreenAndKeyboard = result.instructions.some(instruction => {
+    if (instruction.instruction === "INT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression" && typeof operand.value.value === "number") {
+          return operand.value.value === 6 || operand.value.value === 7;
+        }
+        return false;
+      });
+    }
+    // Detectar teclado via PIC IRQ1 (puerto 0x25)
+    if (instruction.instruction === "OUT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression") {
+          if (typeof operand.value.value === "number") {
+            return operand.value.value === 0x25;
+          }
+          try {
+            if (operand.value && typeof operand.value.resolve === "function") {
+              const resolvedValue = operand.value.resolve();
+              if (typeof resolvedValue === "number") {
+                return resolvedValue === 0x25;
+              }
+            }
+          } catch (error) {
+            console.warn("No se pudo resolver operando IRQ1:", error);
+          }
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  // Verificar si el programa usa INT 6 específicamente (para colorear la rutina de interrupción)
+  const hasINT6 = result.instructions.some(instruction => {
+    if (instruction.instruction === "INT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression" && typeof operand.value.value === "number") {
+          return operand.value.value === 6;
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  // Verificar si el programa usa INT 7 específicamente (para colorear la rutina de interrupción)
+  const hasINT7 = result.instructions.some(instruction => {
+    if (instruction.instruction === "INT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression" && typeof operand.value.value === "number") {
+          return operand.value.value === 7;
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  // Verificar si el programa usa PIO (direcciones 30h-33h: PA, PB, CA, CB)
+  const usesPIO = result.instructions.some(instruction => {
+    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression" && typeof operand.value.value === "number") {
+          // 0x30-0x33 = 48-51 decimal (PA, PB, CA, CB)
+          return operand.value.value >= 0x30 && operand.value.value <= 0x33;
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  // Verificar si el programa usa PIC (registros 0x20-0x2B)
+  const usesPIC = result.instructions.some(instruction => {
+    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression") {
+          // Verificar valores directos
+          if (typeof operand.value.value === "number") {
+            const isPIC = operand.value.value >= 0x20 && operand.value.value <= 0x2b;
+            if (isPIC) {
+              console.log(
+                `🎯 PIC detectado: ${instruction.instruction} con operando ${operand.value.value.toString(16)}h`,
+              );
+            }
+            return isPIC;
+          }
+          // Verificar expresiones que se resuelven a direcciones PIC
+          try {
+            if (operand.value && typeof operand.value.resolve === "function") {
+              const resolvedValue = operand.value.resolve();
+              if (typeof resolvedValue === "number") {
+                const isPIC = resolvedValue >= 0x20 && resolvedValue <= 0x2b;
+                if (isPIC) {
+                  console.log(
+                    `🎯 PIC detectado: ${instruction.instruction} con operando resuelto ${resolvedValue.toString(16)}h`,
+                  );
+                }
+                return isPIC;
+              }
+            }
+          } catch (error) {
+            // Si no se puede resolver, continuar sin error
+            console.warn("No se pudo resolver operando PIC:", error);
+          }
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  console.log(`🔍 Análisis de instrucciones para PIC:`, {
+    totalInstructions: result.instructions.length,
+    inOutInstructions: result.instructions.filter(
+      i => i.instruction === "IN" || i.instruction === "OUT",
+    ).length,
+    usesPIC,
+    mayUsePICFromAssembler: result.mayUsePIC,
+    firstFewInstructions: result.instructions.slice(0, 5).map(i => ({
+      instruction: i.instruction,
+      operands: i.operands?.map((op: any) => ({
+        type: op.type,
+        value: op.type === "number-expression" ? op.value.value : op.value,
+      })),
+    })),
+  });
+
+  // Verificar si el programa usa Handshake (registros 0x40-0x41)
+  const usesHandshake = result.instructions.some(instruction => {
+    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression") {
+          // Verificar valores directos
+          if (typeof operand.value.value === "number") {
+            return operand.value.value === 0x40 || operand.value.value === 0x41;
+          }
+          // Verificar expresiones que se resuelven a direcciones Handshake
+          try {
+            if (operand.value && typeof operand.value.resolve === "function") {
+              const resolvedValue = operand.value.resolve();
+              if (typeof resolvedValue === "number") {
+                return resolvedValue === 0x40 || resolvedValue === 0x41;
+              }
+            }
+          } catch (error) {
+            // Si no se puede resolver, continuar sin error
+            console.warn("No se pudo resolver operando Handshake:", error);
+          }
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  // Verificar si el programa usa Timer (registros 0x10-0x11)
+  const usesTimer = result.instructions.some(instruction => {
+    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
+      return instruction.operands.some((operand: any) => {
+        if (operand.type === "number-expression") {
+          // Verificar valores directos
+          if (typeof operand.value.value === "number") {
+            return operand.value.value === 0x10 || operand.value.value === 0x11;
+          }
+          // Verificar expresiones que se resuelven a direcciones Timer
+          try {
+            if (operand.value && typeof operand.value.resolve === "function") {
+              const resolvedValue = operand.value.resolve();
+              if (typeof resolvedValue === "number") {
+                return resolvedValue === 0x10 || resolvedValue === 0x11;
+              }
+            }
+          } catch (error) {
+            // Si no se puede resolver, continuar sin error
+            console.warn("No se pudo resolver operando Timer:", error);
+          }
+        }
+        return false;
+      });
+    }
+    return false;
+  });
+
+  // Configurar dispositivos basado en detección
+  const currentSettings = getSettings();
+
+  // Verificar si el programa fue modificado para forzar reset de registros
+  const programModified = store.get(programModifiedAtom);
+  console.log("🔍 Verificando si programa fue modificado:", programModified);
+
+  // Combinar las detecciones: usesPIC (análisis de instrucciones) y result.mayUsePIC (análisis del ensamblador)
+  const shouldActivatePIC = usesPIC || (result.mayUsePIC ?? false);
+
+  // Notificar si se activa automáticamente el PIC
+  if (shouldActivatePIC && !currentSettings.devices.pic) {
+    notifyWarning(
+      "PIC activado automáticamente",
+      `Se detectó que el programa utiliza el PIC (direcciones 20h-2Bh). El módulo PIC se ha activado automáticamente, se ha reservado espacio para el vector de interrupciones y se ha configurado la visualización del flag I (interrupt flag).`,
+    );
+    console.log("🔧 PIC activado automáticamente debido a detección de uso en el código");
+    console.log("🔧 Flag I configurado para mostrarse automáticamente");
+  }
+
+  // Notificar si se activa la visualización del flag I por instrucciones de interrupción
+  // Solo mostrar la notificación la primera vez en la sesión actual
+  if (
+    hasInterruptFlagInstructions &&
+    !shouldActivatePIC &&
+    !currentSettings.devices.pic &&
+    !interruptFlagNotificationShown
+  ) {
+    notifyWarning("Flag I activado", "Se detectó uso de instrucciones de interrupción", {
+      inline: true,
+      targetId: "flag-i-indicator",
+    });
+    console.log(
+      "🔧 Flag I configurado para mostrarse debido a instrucciones de interrupción en el código",
+    );
+    // Marcar que ya se mostró la notificación para no repetirla
+    interruptFlagNotificationShown = true;
+  } else if (!hasInterruptFlagInstructions) {
+    // Resetear la bandera si el nuevo programa no tiene instrucciones de interrupción
+    // Esto permite que la notificación se muestre nuevamente si se carga otro programa con estas instrucciones
+    interruptFlagNotificationShown = false;
+  }
+
+  // Notificar si se activa automáticamente el Timer (que requiere PIC)
+  if (usesTimer && !currentSettings.devices.pic) {
+    notifyWarning(
+      "Timer y Reloj activados automáticamente",
+      `Se detectó que el programa utiliza el Timer (direcciones 10h-11h). El módulo PIC se ha activado automáticamente ya que el Timer requiere el PIC para funcionar.`,
+    );
+    console.log(
+      "🔧 PIC y Timer activados automáticamente debido a detección de uso del Timer en el código",
+    );
+  }
+
+  // Determinar si necesitamos mostrar el flag I
+  // Se debe mostrar si:
+  // 1. Se activa el PIC automáticamente y no estaba activado antes
+  // 2. El programa tiene instrucciones INT, CLI, STI o IRET
+  const shouldShowInterruptFlag =
+    ((shouldActivatePIC || usesTimer) && !currentSettings.devices.pic) ||
+    hasInterruptFlagInstructions;
+
+  store.set(settingsAtom, (prev: any) => ({
+    ...prev,
+    devices: {
+      ...prev.devices,
+      keyboardAndScreen: connectScreenAndKeyboard,
+      pio: usesPIO ? "switches-and-leds" : usesHandshake ? "printer" : prev.devices.pio,
+      handshake: usesHandshake ? "printer" : prev.devices.handshake,
+      pic: shouldActivatePIC || usesTimer || prev.devices.pic,
+      "switches-and-leds": usesPIO,
+    },
+    // Cambiar automáticamente la visibilidad de flags cuando se active el PIC o haya instrucciones de interrupción
+    flagsVisibility: shouldShowInterruptFlag
+      ? prev.flagsVisibility === "SF_OF_CF_ZF"
+        ? "IF_SF_OF_CF_ZF"
+        : prev.flagsVisibility === "CF_ZF"
+          ? "IF_CF_ZF"
+          : prev.flagsVisibility
+      : prev.flagsVisibility,
+  }));
+
+  // Actualizar el átomo con el valor de connectScreenAndKeyboard
+  store.set(connectScreenAndKeyboardAtom, connectScreenAndKeyboard);
+
+  // Determinar si se necesita mostrar el vector de interrupciones
+  // Se muestra SOLO si hay INT o si se usa PIC (no otros dispositivos como Handshake, Timer)
+  const hasINTOrInterruptDevices = hasINT || shouldActivatePIC;
+  store.set(hasINTInstructionAtom, hasINTOrInterruptDevices);
+  store.set(hasINT6InstructionAtom, hasINT6);
+  store.set(hasINT7InstructionAtom, hasINT7);
+  store.set(mayUsePICAtom, result.mayUsePIC ?? false);
+
+  console.log("🔍 DEBUG Vector de Interrupciones:", {
+    hasINT,
+    usesPIC,
+    shouldActivatePIC,
+    usesHandshake,
+    usesTimer,
+    connectScreenAndKeyboard,
+    hasINTOrInterruptDevices,
+    hasInterruptFlagInstructions,
+    shouldShowInterruptFlag,
+    currentHandshakeConfig: getSettings().devices.handshake,
+    currentPICConfig: getSettings().devices.pic,
+  });
+
+  console.log(
+    "Detectado - PIC:",
+    usesPIC,
+    "shouldActivatePIC:",
+    shouldActivatePIC,
+    "Handshake:",
+    usesHandshake,
+    "Timer:",
+    usesTimer,
+    "INT:",
+    hasINT,
+    "PIC Config:",
+    getSettings().devices.pic,
+  );
+  console.log("Habilitando vector de interrupciones:", hasINTOrInterruptDevices);
+  console.log(
+    "Timer se activará automáticamente:",
+    usesTimer,
+    "- PIC se activará para soportar Timer:",
+    usesTimer || shouldActivatePIC,
+  );
+
+  // Reset the simulator - usar settings actualizados después de modificar settingsAtom
+  const updatedSettings = getSettings(); // Obtener settings actualizados después de la modificación
+
+  // Determinar qué configuración de datos usar: si el programa fue modificado, siempre usar "clean"
+  const dataOnLoadConfig = programModified ? "clean" : currentSettings.dataOnLoad;
+  console.log(
+    "🔧 Configuración de carga de datos:",
+    dataOnLoadConfig,
+    "(programa modificado:",
+    programModified,
+    ")",
+  );
+
+  // Marcar el programa como no modificado después de procesarlo
+  if (programModified) {
+    store.set(programModifiedAtom, false);
+  }
+
+  if (replay) {
+    // Mismos datos iniciales que la ejecución que se está rehaciendo
+    simulator.reloadProgram();
+  } else
+    simulator.loadProgram({
+      program: result,
+      data: dataOnLoadConfig,
+      devices: {
+        keyboardAndScreen: updatedSettings.devices.keyboardAndScreen ?? false,
+        pic: updatedSettings.devices.pic ?? false,
+        pio: updatedSettings.devices.pio ?? null,
+        handshake: updatedSettings.devices.handshake ?? null,
+      },
+      hasORG: result.hasORG, // Pass the hasORG flag
+      hasORG20hAtStart: result.hasORG20hAtStart, // Pass the hasORG20hAtStart flag
+      hasINTOrInterruptDevices, // Pass interrupt vector information
+      mayUsePIC: result.mayUsePIC, // Pass the mayUsePIC flag
+    });
+  console.log("result:", result);
+
+  // Las rutinas del sistema van después: si el alumno escribe código en las
+  // mismas direcciones, la memoria muestra primero sus rótulos.
+  const programAddresses = [
+    ...programAddressesFrom(result.instructions, code),
+    ...systemRoutineAddresses(result.instructions),
+  ];
+
+  const dataAddresses = result.data
+    .filter(data => data.type === "data-directive") // Filtrar por el tipo correcto
+    .flatMap(data => {
+      // Obtener la dirección inicial y los valores definidos
+      const startAddress = data.start.value;
+      const values = data.getValues().map(value => {
+        // Verificar si el valor es un objeto con el método toNumber
+        if (
+          typeof value === "object" &&
+          value !== null &&
+          "toNumber" in value &&
+          typeof value.toNumber === "function"
+        ) {
+          return value.toNumber(); // Usar el método toNumber si está disponible
+        }
+
+        // Si el valor es un número, devolverlo directamente
+        if (typeof value === "number") {
+          return value;
+        }
+        return 0;
+      });
+
+      // Generar una entrada para cada byte de datos
+      return values.map((value: number, index: number) => ({
+        address: startAddress + index, // Calcular la dirección de cada byte
+        label: index === 0 ? originalLabel(code, data) : null, // Etiqueta solo para el primer byte
+        value, // Valor del byte
+      }));
+    });
+
+  console.log("Direcciones de las instrucciones:", programAddresses);
+  console.log("Direcciones de los datos:", dataAddresses);
+
+  store.set(programAddressesAtom, programAddresses);
+  store.set(
+    dataAddressesAtom,
+    dataAddresses.map(data => ({ ...data, length: "" })),
+  );
+  //console.log("Direcciones del programa cargadas en memoria:", programAddresses);
+
+  resetState(simulator.getComputerState());
+
+  // Track event
+  const event = [
+    "Start CPU",
+    {
+      until,
+      devices: getSettings().devices,
+      language: getSettings().language,
+      animations: getSettings().animations ? "yes" : "no",
+    },
+  ] as const;
+  //umami.track(...event);
+
+  if (!replay) posthog.capture(...event);
+
+  store.set(simulationAtom, { type: "running", until, waitingForInput: false });
+
+  // Inicializar solo el hilo principal del CPU
+  startThread(simulator.startCPU(), false, true);
+
+  // Inicializar dispositivos auxiliares (sin bucles infinitos)
+  console.log("🕐 [DEBUG] Iniciando reloj...");
+  startClock();
+  console.log("🖨️ [DEBUG] Iniciando impresora...");
+  startPrinter();
 }
 
 type Action =
   | [action: "cpu.run", until: RunUntil]
   | [action: "cpu.stop", reset?: boolean]
+  | [action: "cpu.stepBack"]
   | [action: "f10.press"]
   | [action: "switch.toggle", index: number]
   | [action: "keyboard.sendChar", char: string]
@@ -3929,461 +4736,11 @@ async function dispatch(...args: Action) {
       const until = args[1];
 
       if (status.type === "stopped") {
-        if (!window.codemirror) return;
-        cycleCount = 0; // Reiniciar el contador de ciclos
-        instructionCount = 0; // Reiniciar el contador de instrucciones
-        store.set(cycleCountAtom, cycleCount); // Actualizar el átomo
-        store.set(instructionCountAtom, instructionCount); // Actualizar el átomo
-        // Limpiar el historial de mensajes al reiniciar o ejecutar
-        store.set(messageHistoryAtom, []);
-        const code = window.codemirror.state.doc.toString();
-        const result = assemble(code);
-
-        if (!result.success) return assembleError();
-
-        //setReadOnly(true);
-
-        // Verificar si el programa contiene alguna instrucción que afecte al registro SP
-        const instructions = result.instructions.map(instruction => instruction.instruction);
-        const hasSPInstruction = instructions.some(instruction =>
-          ["CALL", "RET", "INT", "IRET", "POP", "PUSH"].includes(instruction),
-        );
-
-        // Actualizar el estado showSP en consecuencia
-        store.set(showSPAtom, hasSPInstruction);
-
-        const hasINT = instructions.includes("INT");
-
-        // Verificar si el programa tiene instrucciones que afectan al flag I (interrupción)
-        const hasInterruptFlagInstructions = instructions.some(instruction =>
-          ["INT", "CLI", "STI", "IRET"].includes(instruction),
-        );
-
-        // Verificar si el programa contiene INT 6, INT 7 o usa el teclado via IRQ1 (puerto 0x25)
-        const connectScreenAndKeyboard = result.instructions.some(instruction => {
-          if (instruction.instruction === "INT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression" && typeof operand.value.value === "number") {
-                return operand.value.value === 6 || operand.value.value === 7;
-              }
-              return false;
-            });
-          }
-          // Detectar teclado via PIC IRQ1 (puerto 0x25)
-          if (instruction.instruction === "OUT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression") {
-                if (typeof operand.value.value === "number") {
-                  return operand.value.value === 0x25;
-                }
-                try {
-                  if (operand.value && typeof operand.value.resolve === "function") {
-                    const resolvedValue = operand.value.resolve();
-                    if (typeof resolvedValue === "number") {
-                      return resolvedValue === 0x25;
-                    }
-                  }
-                } catch (error) {
-                  console.warn("No se pudo resolver operando IRQ1:", error);
-                }
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        // Verificar si el programa usa INT 6 específicamente (para colorear la rutina de interrupción)
-        const hasINT6 = result.instructions.some(instruction => {
-          if (instruction.instruction === "INT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression" && typeof operand.value.value === "number") {
-                return operand.value.value === 6;
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        // Verificar si el programa usa INT 7 específicamente (para colorear la rutina de interrupción)
-        const hasINT7 = result.instructions.some(instruction => {
-          if (instruction.instruction === "INT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression" && typeof operand.value.value === "number") {
-                return operand.value.value === 7;
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        // Verificar si el programa usa PIO (direcciones 30h-33h: PA, PB, CA, CB)
-        const usesPIO = result.instructions.some(instruction => {
-          if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression" && typeof operand.value.value === "number") {
-                // 0x30-0x33 = 48-51 decimal (PA, PB, CA, CB)
-                return operand.value.value >= 0x30 && operand.value.value <= 0x33;
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        // Verificar si el programa usa PIC (registros 0x20-0x2B)
-        const usesPIC = result.instructions.some(instruction => {
-          if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression") {
-                // Verificar valores directos
-                if (typeof operand.value.value === "number") {
-                  const isPIC = operand.value.value >= 0x20 && operand.value.value <= 0x2b;
-                  if (isPIC) {
-                    console.log(
-                      `🎯 PIC detectado: ${instruction.instruction} con operando ${operand.value.value.toString(16)}h`,
-                    );
-                  }
-                  return isPIC;
-                }
-                // Verificar expresiones que se resuelven a direcciones PIC
-                try {
-                  if (operand.value && typeof operand.value.resolve === "function") {
-                    const resolvedValue = operand.value.resolve();
-                    if (typeof resolvedValue === "number") {
-                      const isPIC = resolvedValue >= 0x20 && resolvedValue <= 0x2b;
-                      if (isPIC) {
-                        console.log(
-                          `🎯 PIC detectado: ${instruction.instruction} con operando resuelto ${resolvedValue.toString(16)}h`,
-                        );
-                      }
-                      return isPIC;
-                    }
-                  }
-                } catch (error) {
-                  // Si no se puede resolver, continuar sin error
-                  console.warn("No se pudo resolver operando PIC:", error);
-                }
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        console.log(`🔍 Análisis de instrucciones para PIC:`, {
-          totalInstructions: result.instructions.length,
-          inOutInstructions: result.instructions.filter(
-            i => i.instruction === "IN" || i.instruction === "OUT",
-          ).length,
-          usesPIC,
-          mayUsePICFromAssembler: result.mayUsePIC,
-          firstFewInstructions: result.instructions.slice(0, 5).map(i => ({
-            instruction: i.instruction,
-            operands: i.operands?.map((op: any) => ({
-              type: op.type,
-              value: op.type === "number-expression" ? op.value.value : op.value,
-            })),
-          })),
-        });
-
-        // Verificar si el programa usa Handshake (registros 0x40-0x41)
-        const usesHandshake = result.instructions.some(instruction => {
-          if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression") {
-                // Verificar valores directos
-                if (typeof operand.value.value === "number") {
-                  return operand.value.value === 0x40 || operand.value.value === 0x41;
-                }
-                // Verificar expresiones que se resuelven a direcciones Handshake
-                try {
-                  if (operand.value && typeof operand.value.resolve === "function") {
-                    const resolvedValue = operand.value.resolve();
-                    if (typeof resolvedValue === "number") {
-                      return resolvedValue === 0x40 || resolvedValue === 0x41;
-                    }
-                  }
-                } catch (error) {
-                  // Si no se puede resolver, continuar sin error
-                  console.warn("No se pudo resolver operando Handshake:", error);
-                }
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        // Verificar si el programa usa Timer (registros 0x10-0x11)
-        const usesTimer = result.instructions.some(instruction => {
-          if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-            return instruction.operands.some((operand: any) => {
-              if (operand.type === "number-expression") {
-                // Verificar valores directos
-                if (typeof operand.value.value === "number") {
-                  return operand.value.value === 0x10 || operand.value.value === 0x11;
-                }
-                // Verificar expresiones que se resuelven a direcciones Timer
-                try {
-                  if (operand.value && typeof operand.value.resolve === "function") {
-                    const resolvedValue = operand.value.resolve();
-                    if (typeof resolvedValue === "number") {
-                      return resolvedValue === 0x10 || resolvedValue === 0x11;
-                    }
-                  }
-                } catch (error) {
-                  // Si no se puede resolver, continuar sin error
-                  console.warn("No se pudo resolver operando Timer:", error);
-                }
-              }
-              return false;
-            });
-          }
-          return false;
-        });
-
-        // Configurar dispositivos basado en detección
-        const currentSettings = getSettings();
-
-        // Verificar si el programa fue modificado para forzar reset de registros
-        const programModified = store.get(programModifiedAtom);
-        console.log("🔍 Verificando si programa fue modificado:", programModified);
-
-        // Combinar las detecciones: usesPIC (análisis de instrucciones) y result.mayUsePIC (análisis del ensamblador)
-        const shouldActivatePIC = usesPIC || (result.mayUsePIC ?? false);
-
-        // Notificar si se activa automáticamente el PIC
-        if (shouldActivatePIC && !currentSettings.devices.pic) {
-          notifyWarning(
-            "PIC activado automáticamente",
-            `Se detectó que el programa utiliza el PIC (direcciones 20h-2Bh). El módulo PIC se ha activado automáticamente, se ha reservado espacio para el vector de interrupciones y se ha configurado la visualización del flag I (interrupt flag).`,
-          );
-          console.log("🔧 PIC activado automáticamente debido a detección de uso en el código");
-          console.log("🔧 Flag I configurado para mostrarse automáticamente");
-        }
-
-        // Notificar si se activa la visualización del flag I por instrucciones de interrupción
-        // Solo mostrar la notificación la primera vez en la sesión actual
-        if (
-          hasInterruptFlagInstructions &&
-          !shouldActivatePIC &&
-          !currentSettings.devices.pic &&
-          !interruptFlagNotificationShown
-        ) {
-          notifyWarning("Flag I activado", "Se detectó uso de instrucciones de interrupción", {
-            inline: true,
-            targetId: "flag-i-indicator",
-          });
-          console.log(
-            "🔧 Flag I configurado para mostrarse debido a instrucciones de interrupción en el código",
-          );
-          // Marcar que ya se mostró la notificación para no repetirla
-          interruptFlagNotificationShown = true;
-        } else if (!hasInterruptFlagInstructions) {
-          // Resetear la bandera si el nuevo programa no tiene instrucciones de interrupción
-          // Esto permite que la notificación se muestre nuevamente si se carga otro programa con estas instrucciones
-          interruptFlagNotificationShown = false;
-        }
-
-        // Notificar si se activa automáticamente el Timer (que requiere PIC)
-        if (usesTimer && !currentSettings.devices.pic) {
-          notifyWarning(
-            "Timer y Reloj activados automáticamente",
-            `Se detectó que el programa utiliza el Timer (direcciones 10h-11h). El módulo PIC se ha activado automáticamente ya que el Timer requiere el PIC para funcionar.`,
-          );
-          console.log(
-            "🔧 PIC y Timer activados automáticamente debido a detección de uso del Timer en el código",
-          );
-        }
-
-        // Determinar si necesitamos mostrar el flag I
-        // Se debe mostrar si:
-        // 1. Se activa el PIC automáticamente y no estaba activado antes
-        // 2. El programa tiene instrucciones INT, CLI, STI o IRET
-        const shouldShowInterruptFlag =
-          ((shouldActivatePIC || usesTimer) && !currentSettings.devices.pic) ||
-          hasInterruptFlagInstructions;
-
-        store.set(settingsAtom, (prev: any) => ({
-          ...prev,
-          devices: {
-            ...prev.devices,
-            keyboardAndScreen: connectScreenAndKeyboard,
-            pio: usesPIO ? "switches-and-leds" : usesHandshake ? "printer" : prev.devices.pio,
-            handshake: usesHandshake ? "printer" : prev.devices.handshake,
-            pic: shouldActivatePIC || usesTimer || prev.devices.pic,
-            "switches-and-leds": usesPIO,
-          },
-          // Cambiar automáticamente la visibilidad de flags cuando se active el PIC o haya instrucciones de interrupción
-          flagsVisibility: shouldShowInterruptFlag
-            ? prev.flagsVisibility === "SF_OF_CF_ZF"
-              ? "IF_SF_OF_CF_ZF"
-              : prev.flagsVisibility === "CF_ZF"
-                ? "IF_CF_ZF"
-                : prev.flagsVisibility
-            : prev.flagsVisibility,
-        }));
-
-        // Actualizar el átomo con el valor de connectScreenAndKeyboard
-        store.set(connectScreenAndKeyboardAtom, connectScreenAndKeyboard);
-
-        // Determinar si se necesita mostrar el vector de interrupciones
-        // Se muestra SOLO si hay INT o si se usa PIC (no otros dispositivos como Handshake, Timer)
-        const hasINTOrInterruptDevices = hasINT || shouldActivatePIC;
-        store.set(hasINTInstructionAtom, hasINTOrInterruptDevices);
-        store.set(hasINT6InstructionAtom, hasINT6);
-        store.set(hasINT7InstructionAtom, hasINT7);
-        store.set(mayUsePICAtom, result.mayUsePIC ?? false);
-
-        console.log("🔍 DEBUG Vector de Interrupciones:", {
-          hasINT,
-          usesPIC,
-          shouldActivatePIC,
-          usesHandshake,
-          usesTimer,
-          connectScreenAndKeyboard,
-          hasINTOrInterruptDevices,
-          hasInterruptFlagInstructions,
-          shouldShowInterruptFlag,
-          currentHandshakeConfig: getSettings().devices.handshake,
-          currentPICConfig: getSettings().devices.pic,
-        });
-
-        console.log(
-          "Detectado - PIC:",
-          usesPIC,
-          "shouldActivatePIC:",
-          shouldActivatePIC,
-          "Handshake:",
-          usesHandshake,
-          "Timer:",
-          usesTimer,
-          "INT:",
-          hasINT,
-          "PIC Config:",
-          getSettings().devices.pic,
-        );
-        console.log("Habilitando vector de interrupciones:", hasINTOrInterruptDevices);
-        console.log(
-          "Timer se activará automáticamente:",
-          usesTimer,
-          "- PIC se activará para soportar Timer:",
-          usesTimer || shouldActivatePIC,
-        );
-
-        // Reset the simulator - usar settings actualizados después de modificar settingsAtom
-        const updatedSettings = getSettings(); // Obtener settings actualizados después de la modificación
-
-        // Determinar qué configuración de datos usar: si el programa fue modificado, siempre usar "clean"
-        const dataOnLoadConfig = programModified ? "clean" : currentSettings.dataOnLoad;
-        console.log(
-          "🔧 Configuración de carga de datos:",
-          dataOnLoadConfig,
-          "(programa modificado:",
-          programModified,
-          ")",
-        );
-
-        // Marcar el programa como no modificado después de procesarlo
-        if (programModified) {
-          store.set(programModifiedAtom, false);
-        }
-
-        simulator.loadProgram({
-          program: result,
-          data: dataOnLoadConfig,
-          devices: {
-            keyboardAndScreen: updatedSettings.devices.keyboardAndScreen ?? false,
-            pic: updatedSettings.devices.pic ?? false,
-            pio: updatedSettings.devices.pio ?? null,
-            handshake: updatedSettings.devices.handshake ?? null,
-          },
-          hasORG: result.hasORG, // Pass the hasORG flag
-          hasORG20hAtStart: result.hasORG20hAtStart, // Pass the hasORG20hAtStart flag
-          hasINTOrInterruptDevices, // Pass interrupt vector information
-          mayUsePIC: result.mayUsePIC, // Pass the mayUsePIC flag
-        });
-        console.log("result:", result);
-
-        // Las rutinas del sistema van después: si el alumno escribe código en las
-        // mismas direcciones, la memoria muestra primero sus rótulos.
-        const programAddresses = [
-          ...programAddressesFrom(result.instructions, code),
-          ...systemRoutineAddresses(result.instructions),
-        ];
-
-        const dataAddresses = result.data
-          .filter(data => data.type === "data-directive") // Filtrar por el tipo correcto
-          .flatMap(data => {
-            // Obtener la dirección inicial y los valores definidos
-            const startAddress = data.start.value;
-            const values = data.getValues().map(value => {
-              // Verificar si el valor es un objeto con el método toNumber
-              if (
-                typeof value === "object" &&
-                value !== null &&
-                "toNumber" in value &&
-                typeof value.toNumber === "function"
-              ) {
-                return value.toNumber(); // Usar el método toNumber si está disponible
-              }
-
-              // Si el valor es un número, devolverlo directamente
-              if (typeof value === "number") {
-                return value;
-              }
-              return 0;
-            });
-
-            // Generar una entrada para cada byte de datos
-            return values.map((value: number, index: number) => ({
-              address: startAddress + index, // Calcular la dirección de cada byte
-              label: index === 0 ? originalLabel(code, data) : null, // Etiqueta solo para el primer byte
-              value, // Valor del byte
-            }));
-          });
-
-        console.log("Direcciones de las instrucciones:", programAddresses);
-        console.log("Direcciones de los datos:", dataAddresses);
-
-        store.set(programAddressesAtom, programAddresses);
-        store.set(
-          dataAddressesAtom,
-          dataAddresses.map(data => ({ ...data, length: "" })),
-        );
-        //console.log("Direcciones del programa cargadas en memoria:", programAddresses);
-
-        resetState(simulator.getComputerState());
-
-        // Track event
-        const event = [
-          "Start CPU",
-          {
-            until,
-            devices: getSettings().devices,
-            language: getSettings().language,
-            animations: getSettings().animations ? "yes" : "no",
-          },
-        ] as const;
-        //umami.track(...event);
-
-        posthog.capture(...event);
-
-        store.set(simulationAtom, { type: "running", until, waitingForInput: false });
-
-        // Inicializar solo el hilo principal del CPU
-        startThread(simulator.startCPU());
-
-        // Inicializar dispositivos auxiliares (sin bucles infinitos)
-        console.log("🕐 [DEBUG] Iniciando reloj...");
-        startClock();
-        console.log("🖨️ [DEBUG] Iniciando impresora...");
-        startPrinter();
+        await startRun(until);
       } else {
         store.set(simulationAtom, { type: "running", until, waitingForInput: false });
+        resumeLog.push({ at: cpuEventCount, until });
+        resumedSinceLastCpuEvent = true;
 
         resumeAllAnimations();
       }
@@ -4391,10 +4748,18 @@ async function dispatch(...args: Action) {
       return;
     }
 
+    case "cpu.stepBack": {
+      await stepBack();
+      return;
+    }
+
     case "cpu.stop": {
       const shouldReset = args[1];
       if (shouldReset) {
         finishSimulation();
+        // Después de reiniciar no hay pasos a los que volver
+        runId++;
+        clearStepHistory();
         resetState(simulator.getComputerState(), shouldReset); // Pasar el parámetro clearRegisters
 
         // Limpiar todas las animaciones de bus activas
@@ -4435,7 +4800,8 @@ async function dispatch(...args: Action) {
       // Prevent simultaneous presses
       if (eventIsRunning("f10:press")) return;
 
-      startThread(simulator.devices.f10.press()!);
+      const record = recordInput({ at: replayClock(), steps: [], kind: "f10" });
+      startThread(simulator.devices.f10.press()!, false, false, record);
       return;
     }
 
@@ -4456,7 +4822,8 @@ async function dispatch(...args: Action) {
 
       if (status.type === "running") {
         // Solo ejecuta el toggle en el simulador, el evento actualizará el átomo
-        startThread(simulator.devices.switches.toggle(index)!);
+        const record = recordInput({ at: replayClock(), steps: [], kind: "switch", index });
+        startThread(simulator.devices.switches.toggle(index)!, false, false, record);
       } else {
         // Si NO está corriendo, actualiza el átomo directamente
         store.set(switchesAtom, switches => switches.withBit(index, !switches.bit(index)));
@@ -4469,11 +4836,12 @@ async function dispatch(...args: Action) {
       if (status.type !== "running" || !status.waitingForInput) return invalidAction();
 
       // Save read character
+      const record = recordInput({ at: replayClock(), steps: [], kind: "key", char: args[1] });
       const result = simulator.devices.keyboard.readChar(Byte.fromChar(args[1]));
 
       // Si readChar devuelve un generador (PIOKeyboard), ejecutarlo
       if (result && typeof result === "object" && Symbol.iterator in result) {
-        startThread(result as EventGenerator);
+        startThread(result as EventGenerator, false, false, record);
       }
 
       store.set(simulationAtom, { ...status, waitingForInput: false });
@@ -4483,14 +4851,16 @@ async function dispatch(...args: Action) {
     case "screen.clean": {
       if (!simulator.devices.screen.connected()) return invalidAction();
 
-      startThread(simulator.devices.screen.clear()!);
+      const record = recordInput({ at: replayClock(), steps: [], kind: "screen.clean" });
+      startThread(simulator.devices.screen.clear()!, false, false, record);
       return;
     }
 
     case "printer.clean": {
       if (!simulator.devices.printer.connected()) return invalidAction();
 
-      startThread(simulator.devices.printer.clear()!);
+      const record = recordInput({ at: replayClock(), steps: [], kind: "printer.clean" });
+      startThread(simulator.devices.printer.clear()!, false, false, record);
       return;
     }
 
@@ -4502,41 +4872,53 @@ async function dispatch(...args: Action) {
 }
 
 async function startClock(): Promise<void> {
-  console.log("🕐 [DEBUG] startClock llamado, verificando conexión...");
-  if (!simulator.devices.clock.connected()) {
-    console.log("🕐 [DEBUG] Reloj NO conectado, saliendo");
-    return;
-  }
-  console.log("🕐 [DEBUG] Reloj conectado, iniciando bucle de ticks");
+  if (!simulator.devices.clock.connected()) return;
+  const myRun = runId;
 
   // Ejecutar bucle de ticks del reloj
-  while (store.get(simulationAtom).type !== "stopped") {
+  while (runId === myRun && store.get(simulationAtom).type !== "stopped") {
     const duration = getSettings().clockSpeed;
-    console.log("🕐 [DEBUG] Esperando", duration, "ms antes del próximo tick");
 
     // Esperar la duración del reloj
     await new Promise(resolve => setTimeout(resolve, duration));
 
+    // Al rehacer la ejecución para retroceder, los ticks se repiten donde ocurrieron
+    if (replayState) continue;
+
     // Verificar si aún está corriendo antes de hacer tick
-    if (store.get(simulationAtom).type !== "stopped") {
-      console.log("🕐 [DEBUG] Disparando tick del reloj");
+    if (runId === myRun && store.get(simulationAtom).type !== "stopped") {
       const clockGenerator = simulator.devices.clock.tick()!;
-      console.log("🕐 [DEBUG] Generador del reloj creado:", clockGenerator);
-      startThread(clockGenerator, true); // allowConcurrent = true para el reloj
+      const record = recordInput({ at: replayClock(), steps: [], kind: "tick" });
+      startThread(clockGenerator, true, false, record); // allowConcurrent = true para el reloj
     } else {
-      console.log("🕐 [DEBUG] Simulación detenida, saliendo del bucle de reloj");
       break;
     }
   }
-  console.log("🕐 [DEBUG] Bucle de reloj terminado");
+}
+
+/** Imprime un carácter del buffer de la impresora. */
+async function printOneChar() {
+  const printGenerator = simulator.devices.printer.print();
+  if (printGenerator) {
+    let result = printGenerator.next();
+    while (!result.done) {
+      if (result.value && typeof result.value !== "undefined") {
+        await handleEvent(result.value);
+      }
+      result = printGenerator.next();
+    }
+  }
 }
 
 async function startPrinter(): Promise<void> {
   if (!simulator.devices.printer.connected()) return;
-  console.log("🖨️ [DEBUG] startPrinter: Impresora conectada, iniciando procesamiento de buffer");
+  const myRun = runId;
 
   // Procesar buffer de impresora periódicamente sin bucle infinito
   const processPrinterBuffer = async () => {
+    // Una ejecución nueva (reinicio o retroceso) reemplazó a esta
+    if (runId !== myRun) return;
+
     const isStopped = store.get(simulationAtom).type === "stopped";
 
     // Salir solo cuando la simulación está detenida Y el buffer está vacío
@@ -4544,10 +4926,9 @@ async function startPrinter(): Promise<void> {
 
     let charPrinted = false;
 
-    // Solo procesar si hay caracteres pendientes en el buffer
-    if (simulator.devices.printer.hasPending()) {
-      console.log("🖨️ [DEBUG] Procesando caracteres pendientes en buffer de impresora");
-
+    // Solo procesar si hay caracteres pendientes en el buffer. Al rehacer la
+    // ejecución para retroceder, lo impreso se repite donde ocurrió.
+    if (simulator.devices.printer.hasPending() && !replayState) {
       const duration = getSettings().printerSpeed;
 
       if (!isStopped && getSettings().animations) {
@@ -4568,17 +4949,11 @@ async function startPrinter(): Promise<void> {
         await new Promise<void>(resolve => setTimeout(resolve, duration));
       }
 
+      if (runId !== myRun || replayState) return;
+
       // Procesar un carácter del buffer
-      const printGenerator = simulator.devices.printer.print();
-      if (printGenerator) {
-        let result = printGenerator.next();
-        while (!result.done) {
-          if (result.value && typeof result.value !== "undefined") {
-            await handleEvent(result.value);
-          }
-          result = printGenerator.next();
-        }
-      }
+      recordInput({ at: replayClock(), steps: [], kind: "print" });
+      await printOneChar();
 
       charPrinted = true;
     }

@@ -40,7 +40,7 @@ export abstract class Printer extends Component {
   constructor(options: ComponentInit) {
     super(options);
     if (options.data === "unchanged" && options.previous.io.printer) {
-      this.#buffer = options.previous.io.printer.#buffer;
+      this.#buffer = [...options.previous.io.printer.#buffer];
       this.#paper = options.previous.io.printer.#paper;
       this.#lastStrobe = options.previous.io.printer.#lastStrobe;
     } else {

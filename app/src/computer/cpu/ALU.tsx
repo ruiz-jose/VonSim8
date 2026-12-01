@@ -4,6 +4,7 @@ import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useState } from "react";
 
 import { animated, getSpring } from "@/computer/shared/springs";
+import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
 import { type DataRegister, generateDataPath } from "./DataBus";
@@ -37,14 +38,17 @@ export function ALU() {
   const mayUsePIC = useAtomValue(mayUsePICAtom);
   const [settings] = useSettings();
 
-  // Obtener la instrucción completa desde el ciclo actual (memorizada)
+  // Obtener la instrucción completa desde el ciclo actual. Se lee del store al
+  // recibir el evento: el valor del último render puede estar atrasado (por
+  // ejemplo, al retroceder un paso no se redibujan los pasos intermedios).
   const getCurrentInstruction = useCallback(() => {
-    if (cycle && "metadata" in cycle && cycle.metadata) {
-      const instruction = `${cycle.metadata.name}${cycle.metadata.operands.length ? " " + cycle.metadata.operands.join(", ") : ""}`;
+    const current = store.get(cycleAtom);
+    if (current && "metadata" in current && current.metadata) {
+      const instruction = `${current.metadata.name}${current.metadata.operands.length ? " " + current.metadata.operands.join(", ") : ""}`;
       return instruction;
     }
     return "";
-  }, [cycle]);
+  }, []);
 
   // Función para determinar si una instrucción involucra la ALU
   const involvesALU = (instruction: string): boolean => {

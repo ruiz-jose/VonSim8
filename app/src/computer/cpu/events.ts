@@ -29,6 +29,7 @@ import {
 } from "@/computer/simulation";
 import { highlightCurrentInstruction } from "@/editor/methods";
 import { store } from "@/lib/jotai";
+import { isReplaying } from "@/lib/replay-mode";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
 
@@ -2353,7 +2354,9 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         if (!(src === "ri" && dest === "IP")) {
           await drawDataPath(src as DataRegister, dest as DataRegister, instructionName, mode);
           // Espera un poco después de cualquier animación de bus para que se vea claramente
-          await new Promise(resolve => setTimeout(resolve, 150)); // 150 ms de retardo
+          if (!isReplaying()) {
+            await new Promise(resolve => setTimeout(resolve, 150)); // 150 ms de retardo
+          }
         }
       }
       // Copiar el valor en el frontend (para mantener sincronía visual)

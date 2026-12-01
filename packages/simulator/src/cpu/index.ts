@@ -49,7 +49,8 @@ export class CPU extends Component {
     super(options);
 
     if (options.data === "unchanged") {
-      this.#registers = options.previous.cpu.#registers;
+      // Copia: el estado de la computadora anterior no debe cambiar con esta
+      this.#registers = { ...options.previous.cpu.#registers };
       this.#MAR = options.previous.cpu.#MAR;
       this.#MBR = options.previous.cpu.#MBR;
       /*} else if (options.data === "randomize") {
