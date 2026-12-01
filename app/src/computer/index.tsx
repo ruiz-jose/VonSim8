@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { ReactZoomPanPinchRef, TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
+import { SimpleViewToggle } from "@/components/SimpleViewToggle";
 import { ZoomControls } from "@/components/ZoomControls";
 import { RegisterTransferMessages } from "@/computer/cpu/RegisterTransferMessages";
 import {
@@ -205,6 +206,7 @@ export function ComputerContainer() {
             <Screen />
           </div>
         </TransformComponent>
+        <SimpleViewToggle className="absolute left-3 top-3 z-30" />
         <ZoomControls
           wrapperRef={wrapperRef}
           onFit={() => {

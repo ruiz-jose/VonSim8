@@ -57,6 +57,9 @@ export const useSettings = () => useAtom(settingsAtom);
 const showInstructionCycleAtom = atom(get => get(settingsAtom).showCyclePanel);
 export const useShowInstructionCycle = () => useAtomValue(showInstructionCycleAtom);
 
+const simpleViewAtom = atom(get => get(settingsAtom).simpleView);
+export const useSimpleView = () => useAtomValue(simpleViewAtom);
+
 const showStatsCPUAtom = atom(get => get(settingsAtom).showStatsCPU);
 export const useShowStatsCPU = () => useAtomValue(showStatsCPUAtom);
 
