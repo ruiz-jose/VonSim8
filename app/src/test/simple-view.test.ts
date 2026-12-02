@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeExtras, joinSpanish, usesFlagReadingInstructions } from "@/computer/simple-view";
+import { describeExtras, joinSpanish, usesFlagInstructions } from "@/computer/simple-view";
 
 const none = {
   flags: false,
@@ -11,12 +11,14 @@ const none = {
 };
 
 describe("vista simple", () => {
-  it("muestra FLAGS solo si el programa lee las banderas", () => {
-    expect(usesFlagReadingInstructions(["MOV", "ADD", "HLT"])).toBe(false);
-    expect(usesFlagReadingInstructions(["MOV", "SUB", "JZ", "HLT"])).toBe(true);
-    expect(usesFlagReadingInstructions(["CMP", "HLT"])).toBe(true);
+  it("muestra FLAGS con sumas, restas o instrucciones que leen las banderas", () => {
+    expect(usesFlagInstructions(["MOV", "HLT"])).toBe(false);
+    expect(usesFlagInstructions(["MOV", "ADD", "HLT"])).toBe(true);
+    expect(usesFlagInstructions(["DEC"])).toBe(true);
+    expect(usesFlagInstructions(["MOV", "SUB", "JZ", "HLT"])).toBe(true);
+    expect(usesFlagInstructions(["CMP", "HLT"])).toBe(true);
     // JMP no depende de las banderas
-    expect(usesFlagReadingInstructions(["JMP"])).toBe(false);
+    expect(usesFlagInstructions(["JMP"])).toBe(false);
   });
 
   it("no agrega nada a un programa que solo usa CPU y memoria", () => {

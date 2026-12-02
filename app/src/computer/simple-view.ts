@@ -11,8 +11,16 @@ import type { Settings } from "@/lib/settings/schema";
  * (ver `startRun` en simulation.ts), igual que el registro SP.
  */
 
-/** Instrucciones que leen las banderas: sin ellas, FLAGS no aporta en una primera clase. */
-const FLAG_READING_INSTRUCTIONS = [
+/**
+ * Instrucciones que muestran FLAGS en la vista simple: sumas y restas (que
+ * las actualizan, como dice el panel del ciclo) y las que leen las banderas.
+ */
+const FLAG_INSTRUCTIONS = [
+  "ADD",
+  "SUB",
+  "INC",
+  "DEC",
+  "NEG",
   "CMP",
   "JZ",
   "JNZ",
@@ -28,11 +36,11 @@ const FLAG_READING_INSTRUCTIONS = [
   "POPF",
 ];
 
-export function usesFlagReadingInstructions(instructions: readonly string[]): boolean {
-  return instructions.some(name => FLAG_READING_INSTRUCTIONS.includes(name));
+export function usesFlagInstructions(instructions: readonly string[]): boolean {
+  return instructions.some(name => FLAG_INSTRUCTIONS.includes(name));
 }
 
-/** El programa cargado usa las banderas (saltos condicionales, CMP, interrupciones…). */
+/** El programa cargado usa las banderas (sumas, restas, saltos condicionales, CMP, interrupciones…). */
 export const programUsesFlagsAtom = atom(false);
 
 /** El programa cargado usa interrupciones (INT/CLI/STI/IRET o el PIC): se muestra el flag I. */
