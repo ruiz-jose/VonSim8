@@ -16,6 +16,8 @@ export type CPUMicroOperation =
     }
   | { type: "cpu:cycle.update"; phase: "execute" } // Start "execute" phase. Not necesary when "next" is "execute"
   | { type: "cpu:cycle.update"; phase: "writeback" } // Start "writeback" phase. Not necesary when "next" is "writeback"
+  // Interrupt check at the end of the execute phase: is INTR active, and is IF set?
+  | { type: "cpu:int-check"; intr: boolean; IF: boolean }
   | { type: "cpu:cycle.interrupt" }
   | { type: "cpu:cycle.end" } // End of a cycle
   | {
