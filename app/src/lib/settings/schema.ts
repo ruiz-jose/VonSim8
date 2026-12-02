@@ -5,13 +5,6 @@ import { DATA_ON_LOAD_VALUES, LANGUAGES } from "./consts";
 
 export const settingsSchema = z.object({
   /**
-   * Vista simple para principiantes: la computadora muestra solo CPU, buses
-   * y memoria. El PIC y los dispositivos aparecen solo cuando el
-   * programa los usa. Activada por defecto, pensada para las primeras clases.
-   */
-  simpleView: z.boolean().catch(true),
-
-  /**
    * Show or hide the "Ciclo de instrucción" panel.
    * Visible by default: it is the main aid to follow each step of the CPU.
    * (Renamed from `showInstructionCycle`, which defaulted to hidden, so that

@@ -56,13 +56,7 @@ import { resetPIOState } from "./pio/state";
 import { resetPrinterState } from "./printer/state";
 import { resetScreenState } from "./screen/state";
 import { anim, pauseAllAnimations, resumeAllAnimations, stopAllAnimations } from "./shared/animate";
-import {
-  describeExtras,
-  joinSpanish,
-  programDevicesAtom,
-  programUsesInterruptsAtom,
-  simpleViewExtrasAtom,
-} from "./simple-view";
+import { describeExtras, joinSpanish, programUsesInterruptsAtom } from "./simple-view";
 import { resetSwitchesState, switchesAtom } from "./switches/state";
 import { resetTimerState } from "./timer/state";
 
@@ -721,7 +715,6 @@ function resetState(state: ComputerState, clearRegisters = false) {
 
   // Resetear la bandera de rutina de interrupción
   isExecutingInterruptRoutine = false;
-  interruptFlagNotificationShown = false;
 }
 
 let currentInstructionName: string | null = null;
@@ -754,11 +747,8 @@ let lastMemoryOperationWasWrite = false; // Flag para rastrear si la última ope
 
 let shouldPauseAfterEvent = false; // Nueva bandera para pausar después del evento
 
-// Bandera para rastrear si ya se mostró la notificación del flag I
-let interruptFlagNotificationShown = false;
-
-// Lo que la vista simple agregó en la última ejecución, para avisar solo si cambia
-let lastSimpleViewExtras = "";
+// Componentes que agregó la última ejecución, para avisar solo si cambian
+let lastProgramExtras = "";
 
 // Bandera para rastrear si estamos ejecutando una rutina de interrupción (INT 6 o INT 7)
 let isExecutingInterruptRoutine = false;
@@ -4492,115 +4482,37 @@ async function startRun(until: RunUntil, replay = false) {
   // Combinar las detecciones: usesPIC (análisis de instrucciones) y result.mayUsePIC (análisis del ensamblador)
   const shouldActivatePIC = usesPIC || (result.mayUsePIC ?? false);
 
-  // Vista simple: se muestra solo lo que este programa usa (ver ./simple-view.ts).
-  // En la vista completa los dispositivos quedan conectados entre ejecuciones.
-  const simpleView = currentSettings.simpleView;
+  // La computadora muestra solo lo que este programa usa (ver ./simple-view.ts):
+  // los dispositivos que no usa se desconectan en cada ejecución.
   const needsPIC = shouldActivatePIC || usesTimer;
   store.set(programUsesInterruptsAtom, hasInterruptFlagInstructions || needsPIC);
 
-  const programDevices = {
-    keyboardAndScreen: connectScreenAndKeyboard,
-    pic: needsPIC,
-    pio: usesPIO ? "switches-and-leds" : usesHandshake ? "printer" : null,
-    handshake: usesHandshake ? "printer" : null,
-  } as const;
-  store.set(programDevicesAtom, programDevices);
   const extras = describeExtras({
     pic: needsPIC,
     keyboardAndScreen: connectScreenAndKeyboard,
     switchesAndLeds: usesPIO,
     printer: usesHandshake,
   });
-  store.set(simpleViewExtrasAtom, extras);
-
-  if (simpleView) {
-    // Un solo aviso, y solo cuando cambia lo que se agrega (no en cada ejecución)
-    const key = extras.join("|");
-    if (key !== lastSimpleViewExtras && extras.length > 0 && !replay) {
-      notifyWarning(
-        "Vista simple",
-        `Este programa usa ${joinSpanish(extras)}, así que ahora se muestran en la computadora.`,
-      );
-    }
-    lastSimpleViewExtras = key;
-  } else {
-    lastSimpleViewExtras = "";
-  }
-
-  // Notificar si se activa automáticamente el PIC
-  if (!simpleView && shouldActivatePIC && !currentSettings.devices.pic) {
+  // Un solo aviso, y solo cuando cambia lo que se agrega (no en cada ejecución)
+  const extrasKey = extras.join("|");
+  if (extrasKey !== lastProgramExtras && extras.length > 0 && !replay) {
     notifyWarning(
-      "PIC activado automáticamente",
-      `Se detectó que el programa utiliza el PIC (direcciones 20h-2Bh). El módulo PIC se ha activado automáticamente, se ha reservado espacio para el vector de interrupciones y se ha configurado la visualización del flag I (interrupt flag).`,
-    );
-    console.log("🔧 PIC activado automáticamente debido a detección de uso en el código");
-    console.log("🔧 Flag I configurado para mostrarse automáticamente");
-  }
-
-  // Notificar si se activa la visualización del flag I por instrucciones de interrupción
-  // Solo mostrar la notificación la primera vez en la sesión actual
-  if (
-    !simpleView &&
-    hasInterruptFlagInstructions &&
-    !shouldActivatePIC &&
-    !currentSettings.devices.pic &&
-    !interruptFlagNotificationShown
-  ) {
-    notifyWarning("Flag I activado", "Se detectó uso de instrucciones de interrupción", {
-      inline: true,
-      targetId: "flag-i-indicator",
-    });
-    console.log(
-      "🔧 Flag I configurado para mostrarse debido a instrucciones de interrupción en el código",
-    );
-    // Marcar que ya se mostró la notificación para no repetirla
-    interruptFlagNotificationShown = true;
-  } else if (!hasInterruptFlagInstructions) {
-    // Resetear la bandera si el nuevo programa no tiene instrucciones de interrupción
-    // Esto permite que la notificación se muestre nuevamente si se carga otro programa con estas instrucciones
-    interruptFlagNotificationShown = false;
-  }
-
-  // Notificar si se activa automáticamente el Timer (que requiere PIC)
-  if (!simpleView && usesTimer && !currentSettings.devices.pic) {
-    notifyWarning(
-      "Timer y Reloj activados automáticamente",
-      `Se detectó que el programa utiliza el Timer (direcciones 10h-11h). El módulo PIC se ha activado automáticamente ya que el Timer requiere el PIC para funcionar.`,
-    );
-    console.log(
-      "🔧 PIC y Timer activados automáticamente debido a detección de uso del Timer en el código",
+      "Componentes agregados",
+      `Este programa usa ${joinSpanish(extras)}, así que ahora se muestran en la computadora.`,
     );
   }
-
-  // Determinar si necesitamos mostrar el flag I
-  // Se debe mostrar si:
-  // 1. Se activa el PIC automáticamente y no estaba activado antes
-  // 2. El programa tiene instrucciones INT, CLI, STI o IRET
-  const shouldShowInterruptFlag =
-    ((shouldActivatePIC || usesTimer) && !currentSettings.devices.pic) ||
-    hasInterruptFlagInstructions;
+  lastProgramExtras = extrasKey;
 
   store.set(settingsAtom, (prev: any) => ({
     ...prev,
     devices: {
       ...prev.devices,
       keyboardAndScreen: connectScreenAndKeyboard,
-      // En la vista simple lo que el programa no usa se desconecta
-      pio: programDevices.pio ?? (simpleView ? null : prev.devices.pio),
-      handshake: programDevices.handshake ?? (simpleView ? null : prev.devices.handshake),
-      pic: needsPIC || (!simpleView && prev.devices.pic),
+      pio: usesPIO ? "switches-and-leds" : usesHandshake ? "printer" : null,
+      handshake: usesHandshake ? "printer" : null,
+      pic: needsPIC,
       "switches-and-leds": usesPIO,
     },
-    // Cambiar automáticamente la visibilidad de flags cuando se active el PIC o haya instrucciones de interrupción
-    // (en la vista simple el flag I se muestra según el programa, sin tocar la configuración)
-    flagsVisibility:
-      shouldShowInterruptFlag && !simpleView
-        ? prev.flagsVisibility === "SF_OF_CF_ZF"
-          ? "IF_SF_OF_CF_ZF"
-          : prev.flagsVisibility === "CF_ZF"
-            ? "IF_CF_ZF"
-            : prev.flagsVisibility
-        : prev.flagsVisibility,
   }));
 
   // Actualizar el átomo con el valor de connectScreenAndKeyboard
@@ -4623,7 +4535,6 @@ async function startRun(until: RunUntil, replay = false) {
     connectScreenAndKeyboard,
     hasINTOrInterruptDevices,
     hasInterruptFlagInstructions,
-    shouldShowInterruptFlag,
     currentHandshakeConfig: getSettings().devices.handshake,
     currentPICConfig: getSettings().devices.pic,
   });

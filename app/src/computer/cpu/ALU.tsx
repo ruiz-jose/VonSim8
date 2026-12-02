@@ -9,13 +9,7 @@ import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
 import { type DataRegister, generateDataPath } from "./DataBus";
-import {
-  aluOperationAtom,
-  connectScreenAndKeyboardAtom,
-  cycleAtom,
-  mayUsePICAtom,
-  registerAtoms,
-} from "./state";
+import { aluOperationAtom, cycleAtom, registerAtoms } from "./state";
 
 /**
  * ALU component, to be used inside <CPU />
@@ -35,16 +29,9 @@ export function ALU() {
   const [rightSource, setRightSource] = useState("");
   const [resultDestination, setResultDestination] = useState("");
 
-  const connectScreenAndKeyboard = useAtomValue(connectScreenAndKeyboardAtom);
-  const mayUsePIC = useAtomValue(mayUsePICAtom);
   const [settings] = useSettings();
-  const programUsesInterrupts = useAtomValue(programUsesInterruptsAtom);
-  const showInterruptFlag = settings.simpleView
-    ? programUsesInterrupts
-    : connectScreenAndKeyboard ||
-      mayUsePIC ||
-      settings.flagsVisibility === "IF_CF_ZF" ||
-      settings.flagsVisibility === "IF_SF_OF_CF_ZF";
+  // El flag I se muestra si el programa usa interrupciones
+  const showInterruptFlag = useAtomValue(programUsesInterruptsAtom);
 
   // Obtener la instrucción completa desde el ciclo actual. Se lee del store al
   // recibir el evento: el valor del último render puede estar atrasado (por

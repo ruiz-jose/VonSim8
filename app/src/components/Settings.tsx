@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import { atom } from "jotai";
 
-import { SIMPLE_VIEW_DESCRIPTION, useToggleSimpleView } from "@/components/SimpleViewToggle";
 import {
   Select,
   SelectContent,
@@ -27,25 +26,12 @@ function getTimerFrequency(clockSpeedMs: number): string {
 export function Settings({ className }: { className?: string }) {
   const translate = useTranslate();
   const [settings, setSettings] = useSettings();
-  const toggleSimpleView = useToggleSimpleView();
 
   return (
     <div className={clsx("overflow-auto scrollbar-stone-700", className)}>
       <h3 className="flex items-center gap-2 border-b border-stone-600 py-2 pl-4 text-xl font-semibold">
         <span className="icon-[lucide--settings] size-6" /> {translate("settings.title")}
       </h3>
-
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>
-            <span className="icon-[lucide--eye] size-6" />
-            Vista simple
-          </SettingTitle>
-          <SettingSubtitle>{SIMPLE_VIEW_DESCRIPTION}</SettingSubtitle>
-        </SettingInfo>
-
-        <Switch className="ml-8" checked={settings.simpleView} onCheckedChange={toggleSimpleView} />
-      </Setting>
 
       <Setting>
         <SettingInfo>
@@ -183,8 +169,7 @@ export function Settings({ className }: { className?: string }) {
           </SettingTitle>
           <SettingSubtitle>
             {translate("settings.devices.description")}
-            {settings.simpleView &&
-              " Con la vista simple activada, en cada ejecución se conectan solo los que usa el programa."}
+            {" En cada ejecución se conectan solo los que usa el programa."}
           </SettingSubtitle>
         </SettingInfo>
       </Setting>
