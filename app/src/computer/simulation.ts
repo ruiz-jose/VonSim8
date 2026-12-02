@@ -60,10 +60,8 @@ import {
   describeExtras,
   joinSpanish,
   programDevicesAtom,
-  programUsesFlagsAtom,
   programUsesInterruptsAtom,
   simpleViewExtrasAtom,
-  usesFlagInstructions,
 } from "./simple-view";
 import { resetSwitchesState, switchesAtom } from "./switches/state";
 import { resetTimerState } from "./timer/state";
@@ -4498,8 +4496,6 @@ async function startRun(until: RunUntil, replay = false) {
   // En la vista completa los dispositivos quedan conectados entre ejecuciones.
   const simpleView = currentSettings.simpleView;
   const needsPIC = shouldActivatePIC || usesTimer;
-  const usesFlags = usesFlagInstructions(instructions) || hasInterruptFlagInstructions || needsPIC;
-  store.set(programUsesFlagsAtom, usesFlags);
   store.set(programUsesInterruptsAtom, hasInterruptFlagInstructions || needsPIC);
 
   const programDevices = {
@@ -4510,7 +4506,6 @@ async function startRun(until: RunUntil, replay = false) {
   } as const;
   store.set(programDevicesAtom, programDevices);
   const extras = describeExtras({
-    flags: usesFlags,
     pic: needsPIC,
     keyboardAndScreen: connectScreenAndKeyboard,
     switchesAndLeds: usesPIO,

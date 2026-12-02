@@ -6,7 +6,7 @@ import { programDevicesAtom, simpleViewExtrasAtom } from "@/computer/simple-view
 import { useSettings } from "@/lib/settings";
 
 export const SIMPLE_VIEW_DESCRIPTION =
-  "Muestra solo la CPU, los buses y la memoria. El PIC, los dispositivos y FLAGS aparecen cuando el programa los usa.";
+  "Muestra solo la CPU, los buses y la memoria. El PIC y los dispositivos aparecen cuando el programa los usa.";
 
 /**
  * Activa o desactiva la vista simple. Al activarla, la computadora pasa a

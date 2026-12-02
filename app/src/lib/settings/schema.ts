@@ -6,7 +6,7 @@ import { DATA_ON_LOAD_VALUES, LANGUAGES } from "./consts";
 export const settingsSchema = z.object({
   /**
    * Vista simple para principiantes: la computadora muestra solo CPU, buses
-   * y memoria. El PIC, los dispositivos y FLAGS aparecen solo cuando el
+   * y memoria. El PIC y los dispositivos aparecen solo cuando el
    * programa los usa. Activada por defecto, pensada para las primeras clases.
    */
   simpleView: z.boolean().catch(true),
