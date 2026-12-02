@@ -240,8 +240,12 @@ export class CPU extends Component {
         return;
       }
 
-      // Check for interrupts
-      if (this.getFlag("IF") && this.computer.io.pic?.isINTRActive()) {
+      // Check for interrupts. The result is reported first, so the UI can show
+      // the check (it is not a new phase: it happens at the end of execution).
+      const IF = this.getFlag("IF");
+      const intr = this.computer.io.pic?.isINTRActive() ?? false;
+      yield { type: "cpu:int-check", intr, IF };
+      if (IF && intr) {
         // Start interrupt phase
         yield { type: "cpu:cycle.interrupt" };
         const intn = yield* this.computer.io.pic.handleINTR();

@@ -1,10 +1,17 @@
 import clsx from "clsx";
+import { useAtomValue } from "jotai";
 import { Fragment } from "react";
 
 import { PHASE_DESCRIPTIONS } from "./cycle-explanations";
 import { phaseOfStage } from "./cycle-phase";
 import { groupByInstruction, summarizeInstruction } from "./instruction-summary";
 import { InstructionSummaryCard } from "./InstructionSummaryCard";
+import {
+  describeInterruptCheck,
+  type InterruptCheck,
+  interruptTaken,
+  showInterruptCheckAtom,
+} from "./interrupt-check";
 import { PracticeBadge, PracticeQuestion } from "./PracticeQuestion";
 import type { CycleMessage } from "./state";
 import type { PracticeResult, PracticeState } from "./usePracticeMode";
@@ -118,6 +125,44 @@ function StepCard({ msg, isCurrent, result }: StepCardProps) {
 }
 
 /**
+ * Chequeo de interrupción al final de la ejecución. No es una fase ni un
+ * ciclo más: es la pregunta que decide qué se busca a continuación.
+ */
+function InterruptCheckRow({ check }: { check: InterruptCheck }) {
+  const taken = interruptTaken(check);
+  const { answer, reason, next } = describeInterruptCheck(check);
+  return (
+    <li
+      className={clsx(
+        "ml-6 flex list-none gap-2.5 rounded-lg border border-dashed py-1.5 pl-3 pr-2 text-xs",
+        taken ? "border-red-400/60 bg-red-950/30" : "border-stone-500/60 bg-stone-800/40",
+      )}
+      aria-label={`Chequeo de interrupción: ${answer}, ${next}`}
+    >
+      <span className="mt-0.5 text-sm" aria-hidden="true">
+        🔔
+      </span>
+      <div className="min-w-0 flex-1 leading-snug">
+        <p className="font-semibold text-stone-200">
+          ¿Hay una interrupción pendiente?{" "}
+          <span
+            className={clsx(
+              "rounded px-1.5 py-px font-bold text-white",
+              taken ? "bg-red-600" : "bg-stone-600",
+            )}
+          >
+            {answer}
+          </span>{" "}
+          <span aria-hidden="true">→</span>{" "}
+          <span className={taken ? "text-red-200" : "text-blue-200"}>{next}</span>
+        </p>
+        <p className="mt-0.5 text-stone-400">Chequeo al final de la ejecución: {reason}.</p>
+      </div>
+    </li>
+  );
+}
+
+/**
  * Lista de pasos del ciclo de instrucción, agrupados por instrucción y por
  * fase. El último paso registrado se destaca; si hay una animación en curso,
  * se muestra al final qué se está haciendo en ese momento. Cada instrucción
@@ -135,6 +180,7 @@ export function CycleStepList({
   lastInstructionComplete?: boolean;
   practice?: PracticeState;
 }) {
+  const showInterruptCheck = useAtomValue(showInterruptCheckAtom) === true;
   const groups = groupByInstruction(messages);
   let index = -1;
   return (
@@ -162,6 +208,7 @@ export function CycleStepList({
                 <Fragment key={i}>
                   {isNewPhase && <PhaseHeader stage={msg.stage} />}
                   <StepCard msg={msg} isCurrent={isCurrent} result={practice?.results[index]} />
+                  {showInterruptCheck && msg.intCheck && <InterruptCheckRow check={msg.intCheck} />}
                 </Fragment>
               );
             })}
