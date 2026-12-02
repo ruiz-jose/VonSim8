@@ -4,7 +4,7 @@ import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useState } from "react";
 
 import { animated, getSpring } from "@/computer/shared/springs";
-import { programUsesFlagsAtom, programUsesInterruptsAtom } from "@/computer/simple-view";
+import { programUsesInterruptsAtom } from "@/computer/simple-view";
 import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
@@ -38,10 +38,7 @@ export function ALU() {
   const connectScreenAndKeyboard = useAtomValue(connectScreenAndKeyboardAtom);
   const mayUsePIC = useAtomValue(mayUsePICAtom);
   const [settings] = useSettings();
-  const programUsesFlags = useAtomValue(programUsesFlagsAtom);
   const programUsesInterrupts = useAtomValue(programUsesInterruptsAtom);
-  // Vista simple: FLAGS aparece solo si el programa usa las banderas
-  const showFlags = !settings.simpleView || programUsesFlags;
   const showInterruptFlag = settings.simpleView
     ? programUsesInterrupts
     : connectScreenAndKeyboard ||
@@ -417,85 +414,83 @@ export function ALU() {
       )}
 
       {/* Flags mejoradas */}
-      {showFlags && (
-        <animated.div
-          className={clsx(
-            "absolute flex items-center justify-center gap-0.5 rounded border-2 border-amber-400 bg-transparent font-bold text-stone-200 shadow-lg ring-1 ring-amber-300",
-            settings.flagsVisibility === "SF_OF_CF_ZF"
-              ? "left-[210px] top-[190px] min-h-[40px] min-w-[60px] px-2"
-              : "left-[230px] top-[190px] min-h-[40px] min-w-[40px] px-1",
-          )}
-          style={getSpring("cpu.FLAGS")}
-        >
-          <span className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[7px] font-bold text-stone-300">
-            FLAGS
-          </span>
+      <animated.div
+        className={clsx(
+          "absolute flex items-center justify-center gap-0.5 rounded border-2 border-amber-400 bg-transparent font-bold text-stone-200 shadow-lg ring-1 ring-amber-300",
+          settings.flagsVisibility === "SF_OF_CF_ZF"
+            ? "left-[210px] top-[190px] min-h-[40px] min-w-[60px] px-2"
+            : "left-[230px] top-[190px] min-h-[40px] min-w-[40px] px-1",
+        )}
+        style={getSpring("cpu.FLAGS")}
+      >
+        <span className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[7px] font-bold text-stone-300">
+          FLAGS
+        </span>
 
-          {/* Contenido centrado en el registro */}
-          <div className="mt-3 flex items-center gap-0.5">
-            {showInterruptFlag && (
-              <span
-                id="flag-i-indicator"
-                className={clsx(
-                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                  IF
-                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                    : "border-stone-600 bg-stone-800 text-stone-300",
-                )}
-              >
-                I
-              </span>
-            )}
-
-            {(settings.flagsVisibility === "SF_OF_CF_ZF" ||
-              settings.flagsVisibility === "IF_SF_OF_CF_ZF") && (
-              <>
-                <span
-                  className={clsx(
-                    "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                    SF
-                      ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                      : "border-stone-600 bg-stone-800 text-stone-300",
-                  )}
-                >
-                  S
-                </span>
-                <span
-                  className={clsx(
-                    "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                    OF
-                      ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                      : "border-stone-600 bg-stone-800 text-stone-300",
-                  )}
-                >
-                  O
-                </span>
-              </>
-            )}
-
+        {/* Contenido centrado en el registro */}
+        <div className="mt-3 flex items-center gap-0.5">
+          {showInterruptFlag && (
             <span
+              id="flag-i-indicator"
               className={clsx(
                 "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                CF
+                IF
                   ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
                   : "border-stone-600 bg-stone-800 text-stone-300",
               )}
             >
-              C
+              I
             </span>
-            <span
-              className={clsx(
-                "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                ZF
-                  ? "border-yellow-400 bg-yellow-400 text-stone-950 shadow-[0_0_4px_rgba(250,204,21,0.6)]"
-                  : "border-stone-600 bg-stone-800 text-stone-300",
-              )}
-            >
-              Z
-            </span>
-          </div>
-        </animated.div>
-      )}
+          )}
+
+          {(settings.flagsVisibility === "SF_OF_CF_ZF" ||
+            settings.flagsVisibility === "IF_SF_OF_CF_ZF") && (
+            <>
+              <span
+                className={clsx(
+                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+                  SF
+                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                    : "border-stone-600 bg-stone-800 text-stone-300",
+                )}
+              >
+                S
+              </span>
+              <span
+                className={clsx(
+                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+                  OF
+                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                    : "border-stone-600 bg-stone-800 text-stone-300",
+                )}
+              >
+                O
+              </span>
+            </>
+          )}
+
+          <span
+            className={clsx(
+              "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+              CF
+                ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                : "border-stone-600 bg-stone-800 text-stone-300",
+            )}
+          >
+            C
+          </span>
+          <span
+            className={clsx(
+              "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+              ZF
+                ? "border-yellow-400 bg-yellow-400 text-stone-950 shadow-[0_0_4px_rgba(250,204,21,0.6)]"
+                : "border-stone-600 bg-stone-800 text-stone-300",
+            )}
+          >
+            Z
+          </span>
+        </div>
+      </animated.div>
     </>
   );
 }
