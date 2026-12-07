@@ -81,7 +81,59 @@ type ExplainContext = {
   stage: string;
   /** Nombre de la variable que está en la dirección de MAR, si la hay. */
   marLabel?: string | null;
+  /** Mnemónico de la instrucción en curso (INT, CALL, RET...). */
+  instruction?: string;
+  /** Dirección que tiene MAR en este paso. */
+  marAddress?: number;
 };
+
+const hex = (n: number) => `${n.toString(16).toUpperCase().padStart(2, "0")}h`;
+
+/** INT o una interrupción del PIC: la CPU guarda el estado y salta por el vector. */
+function isInterrupt(ctx: ExplainContext) {
+  return ctx.instruction === "INT" || ctx.stage === "Interrupción";
+}
+
+/**
+ * Pasos que se explican distinto según la instrucción: guardar la dirección de
+ * retorno, leer el vector de interrupciones y volver de una rutina.
+ */
+function explainStackOrVectorPart(p: string, ctx: ExplainContext): string | null {
+  const interrupt = isInterrupt(ctx);
+  const returning = ctx.instruction === "RET" || ctx.instruction === "IRET";
+
+  if (interrupt && p === "ri ← MBR") {
+    return "El número de interrupción se guarda en ri: indica qué entrada del vector de interrupciones hay que leer.";
+  }
+  if (p === "MBR ← FLAGS") {
+    return "Los FLAGS se copian a MBR para guardarlos en la pila: IRET los va a restaurar al volver.";
+  }
+  if ((interrupt || ctx.instruction === "CALL") && p === "MBR ← IP") {
+    return "IP tiene la dirección de retorno (la instrucción que sigue). Se copia a MBR para guardarla en la pila.";
+  }
+  if (interrupt && p === "MAR ← ri") {
+    const entry = ctx.marAddress !== undefined ? ` (${hex(ctx.marAddress)})` : "";
+    return `MAR recibe el número de interrupción${entry}: es la dirección de su entrada en el vector de interrupciones.`;
+  }
+  if (
+    interrupt &&
+    /^MBR ← read\(Memoria\[MAR\]\)$/.test(p) &&
+    ctx.marAddress !== undefined &&
+    ctx.marAddress < 8
+  ) {
+    return `Se lee la entrada ${ctx.marAddress} del vector de interrupciones: ahí está guardada la dirección de la rutina que atiende la interrupción.`;
+  }
+  if (interrupt && p === "IP ← MBR") {
+    return "IP toma la dirección de la rutina: la próxima instrucción será la primera de la rutina.";
+  }
+  if (returning && /^MBR ← read\(Memoria\[MAR\]\)$/.test(p)) {
+    return "Se lee el tope de la pila y el valor llega a MBR.";
+  }
+  if (returning && p === "IP ← MBR") {
+    return "IP recupera la dirección de retorno que estaba en la pila: el programa sigue donde había quedado.";
+  }
+  return null;
+}
 
 function variableSuffix(ctx: ExplainContext) {
   return ctx.marLabel ? ` (la variable ${ctx.marLabel})` : "";
@@ -92,6 +144,9 @@ function explainPart(part: string, ctx: ExplainContext): string | null {
   if (!p) return null;
 
   if (p === "Detenido") return "La CPU se detuvo: el programa terminó.";
+
+  const special = explainStackOrVectorPart(p, ctx);
+  if (special) return special;
 
   // Lecturas y escrituras
   if (/^MBR ← read\(Memoria\[MAR\]\)$/.test(p)) {

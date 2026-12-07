@@ -6,6 +6,7 @@ import { atom } from "jotai";
 import { store } from "@/lib/jotai";
 
 import { resetStackOrigins } from "./stack-origin";
+import { resetVectorLookup } from "./vector-lookup";
 
 export type ProgramAddress = {
   address: number;
@@ -78,4 +79,5 @@ export function resetMemoryState(computer: ComputerState, resetMemoryState = fal
   // Limpiar las direcciones escritas recientemente
   store.set(writtenAddressesAtom, new Set<number>());
   resetStackOrigins();
+  resetVectorLookup();
 }

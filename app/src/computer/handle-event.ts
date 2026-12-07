@@ -11,6 +11,7 @@ import { handleKeyboardEvent } from "./keyboard/events";
 import { handleLedsEvent } from "./leds/events";
 import { handleMemoryEvent } from "./memory/events";
 import { recordStackEvent } from "./memory/stack-origin";
+import { recordVectorEvent } from "./memory/vector-lookup";
 import { handlePICEvent } from "./pic/events";
 import { handlePIOEvent } from "./pio/events";
 import { handlePrinterEvent } from "./printer/events";
@@ -39,6 +40,8 @@ export async function handleEvent(event: SimulatorEvent) {
 
   // Anotar qué registro se guardó en cada byte de la pila
   recordStackEvent(event);
+  // Anotar qué entrada del vector de interrupciones se leyó
+  recordVectorEvent(event);
 
   const [ns] = event.type.split(":", 2) as Split<EventType, ":">;
 

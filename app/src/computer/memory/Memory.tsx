@@ -35,6 +35,7 @@ import {
   stackSourceShort,
 } from "./stack-origin";
 import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
+import { vectorLookupAtom } from "./vector-lookup";
 
 export function Memory() {
   const translate = useTranslate();
@@ -51,6 +52,7 @@ export function Memory() {
   const mayUsePIC = useAtomValue(mayUsePICAtom);
   const writtenAddresses = useAtomValue(writtenAddressesAtom);
   const stackOrigins = useAtomValue(stackOriginsAtom);
+  const vectorLookup = useAtomValue(vectorLookupAtom);
 
   // Determinar si se debe mostrar el vector de interrupciones
   // Solo mostrar si hay instrucciones INT o si el programa usa PIC
@@ -142,6 +144,7 @@ export function Memory() {
                       address={cell.address}
                       value={cell.value}
                       isIP={cell.address.valueOf() === ip.valueOf()}
+                      isVectorLookup={vectorLookup?.entry === cell.address.valueOf()}
                       stackSource={stackOrigins[cell.address.valueOf()] ?? null}
                       stackRole={
                         showSP ? stackRoleAt(cell.address.valueOf(), Number(sp.valueOf())) : null
@@ -210,6 +213,7 @@ function MemoryCell({
   isIP,
   stackRole,
   stackSource,
+  isVectorLookup,
   isProgramAddress,
   isDataAddress,
   isInterruptVector,
@@ -226,6 +230,7 @@ function MemoryCell({
   isIP: boolean;
   stackRole?: StackRole | null;
   stackSource?: StackSource | null;
+  isVectorLookup?: boolean;
   isProgramAddress: boolean;
   isDataAddress: boolean;
   isInterruptVector?: boolean;
@@ -301,6 +306,9 @@ function MemoryCell({
             "hover:z-20 hover:scale-110 hover:shadow-xl",
             // Resaltado persistente de lo que cambió en el último paso
             changed && !isIP && !isSP && "z-10 ring-2 ring-inset ring-amber-300",
+            // Entrada del vector que la CPU acaba de leer para atender una interrupción
+            isVectorLookup &&
+              "z-10 shadow-lg shadow-violet-400/60 outline outline-2 outline-violet-300 ring-2 ring-violet-400 ring-offset-2",
           )}
           style={
             address.value === operatingAddress.value
@@ -366,6 +374,15 @@ function MemoryCell({
               style={{ lineHeight: 1 }}
             >
               SP
+            </span>
+          )}
+          {isVectorLookup && (
+            <span
+              className="pointer-events-none absolute right-0.5 top-0.5 whitespace-nowrap rounded bg-violet-300 px-0.5 font-sans text-[9px] font-bold text-stone-900 shadow"
+              title="La CPU leyó esta entrada del vector: su valor pasa a IP"
+              style={{ lineHeight: 1 }}
+            >
+              →IP
             </span>
           )}
           {changed && (

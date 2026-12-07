@@ -77,3 +77,34 @@ describe("describeLiveEvent", () => {
     expect(describeLiveEvent({ type: "cpu:cycle.end" })).toBeNull();
   });
 });
+
+describe("explainStep en INT, CALL, RET e IRET", () => {
+  it("explica la lectura del vector de interrupciones en INT", () => {
+    const ctx = { stage: "Ejecución", instruction: "INT", marAddress: 2 };
+    expect(explainStep("MAR ← ri", ctx)).toContain("vector de interrupciones");
+    expect(explainStep("MBR ← read(Memoria[MAR])", ctx)).toContain("entrada 2 del vector");
+    expect(explainStep("IP ← MBR", ctx)).toContain("primera de la rutina");
+  });
+
+  it("explica que CALL guarda la dirección de retorno", () => {
+    expect(
+      explainStep("MBR ← IP | SP ← SP - 1", { stage: "Ejecución", instruction: "CALL" }),
+    ).toContain("dirección de retorno");
+  });
+
+  it("explica que RET recupera la dirección de retorno", () => {
+    expect(explainStep("IP ← MBR", { stage: "Ejecución", instruction: "RET" })).toContain(
+      "dirección de retorno",
+    );
+  });
+
+  it("no cambia la lectura de un MOV con [BL] en el vector", () => {
+    expect(
+      explainStep("MBR ← read(Memoria[MAR])", {
+        stage: "Ejecución",
+        instruction: "MOV",
+        marAddress: 2,
+      }),
+    ).not.toContain("vector");
+  });
+});
