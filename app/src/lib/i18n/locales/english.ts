@@ -163,6 +163,11 @@ export const english = {
       label: "Instruction Cycle",
     },
 
+    stackPanel: {
+      label: "Stack panel",
+      description: "Shows the stack, top first, when the program uses it.",
+    },
+
     busValues: {
       label: "Values on buses",
       description: "Shows the value travelling along the bus in each animation.",

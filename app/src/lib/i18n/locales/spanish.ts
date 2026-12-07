@@ -165,6 +165,11 @@ export const spanish: Locale = {
       label: "Ciclo de Instrucción",
     },
 
+    stackPanel: {
+      label: "Panel Pila",
+      description: "Muestra la pila con el tope arriba cuando el programa la usa.",
+    },
+
     busValues: {
       label: "Valores en los buses",
       description: "Muestra el dato que viaja por el bus en cada animación.",
