@@ -13,6 +13,7 @@ import {
   showInterruptCheckAtom,
 } from "./interrupt-check";
 import { PracticeBadge, PracticeQuestion } from "./PracticeQuestion";
+import { StackQuestion } from "./StackQuestion";
 import type { CycleMessage } from "./state";
 import type { PracticeResult, PracticeState } from "./usePracticeMode";
 
@@ -216,6 +217,8 @@ export function CycleStepList({
           </Fragment>
         );
       })}
+      {/* Antes de una instrucción de pila o de INT, una pregunta sobre la pila */}
+      {practice && lastInstructionComplete && !liveStep && <StackQuestion />}
       {practice?.question && !liveStep && (
         <PracticeQuestion question={practice.question} onChoose={practice.onChoose} />
       )}
