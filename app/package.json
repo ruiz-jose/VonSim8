@@ -6,8 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit && eslint --ignore-path .gitignore . --fix",
-    "lint:fix": "tsc --noEmit && eslint --ignore-path .gitignore . --fix",
+    "lint": "tsc --noEmit && eslint . --fix",
+    "lint:fix": "tsc --noEmit && eslint . --fix",
     "format": "prettier --write . && pnpm lint",
     "format:check": "prettier --check .",
     "test": "vitest --run",
@@ -79,11 +79,10 @@
     "@vitest/ui": "^4.1.12",
     "@vonsim/tsconfig": "workspace:^",
     "autoprefixer": "^10.7.0",
-    "bundlewatch": "^1.2.0",
-    "eslint": "^8.57.1",
+    "eslint": "^9.39.5",
     "eslint-config-vonsim": "workspace:^",
     "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^4.6.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-tailwindcss": "3.18.0",
     "jsdom": "^27.4.0",
     "postcss": "^8.5.33",
@@ -97,6 +96,7 @@
     "vite": "^7.3.8",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.12",
+    "workbox-build": "^7.4.1",
     "workbox-window": "^7.4.1"
   }
 }

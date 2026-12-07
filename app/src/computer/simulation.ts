@@ -1496,7 +1496,6 @@ async function executeThread(
     let iterationCount = 0;
     const MAX_ITERATIONS = 500000; // Límite de seguridad para detectar bucles infinitos
 
-    // eslint-disable-next-line no-constant-condition
     while (true) {
       iterationCount++;
 

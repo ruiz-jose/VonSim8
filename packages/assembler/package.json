@@ -6,8 +6,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "tsc --noEmit && eslint --ignore-path .gitignore .",
-    "lint:fix": "tsc --noEmit && eslint --ignore-path .gitignore . --fix",
+    "lint": "tsc --noEmit && eslint .",
+    "lint:fix": "tsc --noEmit && eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "bench": "vitest bench --run",
@@ -21,7 +21,7 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.12",
     "@vonsim/tsconfig": "workspace:^",
-    "eslint": "^8.57.1",
+    "eslint": "^9.39.5",
     "eslint-config-vonsim": "workspace:^",
     "prettier": "~3.6.2",
     "type-fest": "^4.41.0",

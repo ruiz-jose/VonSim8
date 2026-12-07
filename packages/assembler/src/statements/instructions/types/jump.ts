@@ -64,7 +64,7 @@ export class JumpInstruction extends InstructionStatement {
   toBytes(): Uint8Array {
     const bytes: number[] = [];
 
-    const opcodes: { [key in JumpInstructionName]: number } = {
+    const opcodes: Record<JumpInstructionName, number> = {
       JC: 0b1100_0011,
       JNC: 0b1100_0100,
       JZ: 0b1100_0001,

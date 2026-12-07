@@ -44,7 +44,7 @@ export class StackInstruction extends InstructionStatement {
    * @see https://vonsim.github.io/docs/reference/codification/
    */
   toBytes(): Uint8Array {
-    const opcodes: { [key in StackInstructionName]: number } = {
+    const opcodes: Record<StackInstructionName, number> = {
       PUSH: 0b1101_00_00,
       POP: 0b1101_01_00,
     };

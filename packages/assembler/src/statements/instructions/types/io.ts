@@ -65,7 +65,7 @@ export class IOInstruction extends InstructionStatement {
   toBytes(): Uint8Array {
     const bytes: number[] = [];
 
-    const opcodes: { [key in IOInstructionName]: number } = {
+    const opcodes: Record<IOInstructionName, number> = {
       IN: 0b1101_10_00,
       OUT: 0b1101_11_00,
     };
