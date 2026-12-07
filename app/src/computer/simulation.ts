@@ -107,7 +107,14 @@ export function setMessageAndAddToHistory(message: string): void {
   const stage = resolveStage(rawStage.trim(), cycleState.phase, action);
   const marAddress = Number(store.get(MARAtom).unsigned);
   const marLabel = store.get(dataAddressesAtom).find(d => d.address === marAddress)?.label;
-  const explanation = explainStep(action, { stage, marLabel });
+  const instructionName =
+    "metadata" in cycleState && cycleState.metadata ? cycleState.metadata.name : undefined;
+  const explanation = explainStep(action, {
+    stage,
+    marLabel,
+    instruction: instructionName,
+    marAddress,
+  });
   const instruction =
     "metadata" in cycleState && cycleState.metadata
       ? [cycleState.metadata.name, cycleState.metadata.operands.join(", ")].join(" ").trim()
