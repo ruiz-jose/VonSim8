@@ -27,6 +27,7 @@ import {
   type VectorRoutineKind,
   vectorRoutineStyles,
 } from "./interrupt-vector";
+import { describeStackRole, type StackRole, stackRoleAt } from "./stack";
 import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
 
 export function Memory() {
@@ -134,8 +135,9 @@ export function Memory() {
                       address={cell.address}
                       value={cell.value}
                       isIP={cell.address.valueOf() === ip.valueOf()}
-                      isSP={showSP && cell.address.valueOf() === sp.valueOf()}
-                      isStackData={showSP && cell.address.valueOf() > sp.valueOf()}
+                      stackRole={
+                        showSP ? stackRoleAt(cell.address.valueOf(), Number(sp.valueOf())) : null
+                      }
                       isProgramAddress={
                         !!programAddresses.find(entry => entry.address === cell.address.value)
                       }
@@ -198,8 +200,7 @@ function MemoryCell({
   address,
   value,
   isIP,
-  isSP,
-  isStackData,
+  stackRole,
   isProgramAddress,
   isDataAddress,
   isInterruptVector,
@@ -214,8 +215,7 @@ function MemoryCell({
   address: MemoryAddress;
   value: Byte<8>;
   isIP: boolean;
-  isSP?: boolean;
-  isStackData?: boolean;
+  stackRole?: StackRole | null;
   isProgramAddress: boolean;
   isDataAddress: boolean;
   isInterruptVector?: boolean;
@@ -229,6 +229,10 @@ function MemoryCell({
 }) {
   const translate = useTranslate();
   const operatingAddress = useAtomValue(operatingAddressAtom);
+  // SP apunta a esta celda (tope, o fondo si la pila está vacía)
+  const isSP = stackRole === "top" || stackRole === "empty";
+  const isStackData = stackRole === "data";
+  const stackText = stackRole ? describeStackRole(stackRole) : null;
 
   // Resaltar la celda si su valor cambió en el último paso
   const changed = useChangeHighlight(Number(value));
@@ -247,8 +251,8 @@ function MemoryCell({
       <PopoverTrigger asChild>
         <animated.div
           role="button"
-          title={`${title}${vectorText ? ` · ${vectorText}` : ""}${changed ? " (cambió en el último paso)" : ""}`}
-          aria-label={`${title}: ${value.toString("hex")}${label ? ` (${label})` : ""}${vectorText ? `, vector de interrupciones, ${vectorText}` : ""}${changed ? ", cambió en el último paso" : ""}`}
+          title={`${title}${vectorText ? ` · ${vectorText}` : ""}${stackText ? ` · ${stackText}` : ""}${changed ? " (cambió en el último paso)" : ""}`}
+          aria-label={`${title}: ${value.toString("hex")}${label ? ` (${label})` : ""}${vectorText ? `, vector de interrupciones, ${vectorText}` : ""}${stackText ? `, ${stackText}` : ""}${changed ? ", cambió en el último paso" : ""}`}
           data-changed={changed ? "true" : undefined}
           className={clsx(
             "relative flex size-10 cursor-pointer select-none items-center justify-center border font-mono text-base transition-all duration-200",
@@ -319,24 +323,30 @@ function MemoryCell({
               {label ?? "📦"}
             </span>
           )}
-          {/* Nuevo: Icono para datos de la pila */}
-          {isStackData && !isSP && (
+          {/* Datos de la pila: capas apiladas, como los datos que se van guardando */}
+          {isStackData && (
             <span
-              className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[10px] text-yellow-400"
+              className="pointer-events-none absolute left-0.5 top-0.5 flex items-center rounded bg-yellow-500 px-0.5 text-stone-900 shadow"
               title="Dato de la pila"
               style={{ lineHeight: 1 }}
             >
-              📚
+              <span aria-hidden="true" className="icon-[lucide--layers] size-2.5" />
             </span>
           )}
-          {/* Nuevo: Icono para SP */}
+          {/* SP: el registro que apunta a esta celda */}
           {isSP && (
             <span
-              className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[10px] text-yellow-300"
-              title="Stack Pointer"
+              className={clsx(
+                "pointer-events-none absolute left-0.5 top-0.5 flex items-center gap-px rounded px-0.5 font-sans text-[10px] font-bold shadow",
+                stackRole === "empty"
+                  ? "border border-dashed border-yellow-400 bg-stone-900 text-yellow-300"
+                  : "bg-yellow-400 text-stone-900",
+              )}
+              title={stackRole === "empty" ? "SP (pila vacía)" : "SP (tope de la pila)"}
               style={{ lineHeight: 1 }}
             >
-              📍
+              <span aria-hidden="true" className="icon-[lucide--arrow-right] size-2.5" />
+              SP
             </span>
           )}
           {changed && (
@@ -358,15 +368,6 @@ function MemoryCell({
             <span
               className="absolute right-0 top-0 text-xs text-red-500"
               title="IP"
-              style={{ lineHeight: 1 }}
-            >
-              ▲
-            </span>
-          )}
-          {isSP && (
-            <span
-              className="absolute right-0 top-0 text-xs text-yellow-500"
-              title="SP"
               style={{ lineHeight: 1 }}
             >
               ▲
@@ -405,6 +406,27 @@ function MemoryCell({
                 <b className="font-medium text-white">Vector de interrupciones</b>
                 <br />
                 {vectorText}
+              </span>
+            </div>
+          </>
+        )}
+        {stackRole && (
+          <>
+            <hr className="border-stone-600" />
+            <div className="flex items-start gap-2 px-4 py-2 text-sm text-stone-200">
+              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded bg-yellow-400 text-stone-900">
+                <span
+                  aria-hidden="true"
+                  className={clsx(
+                    stackRole === "data" ? "icon-[lucide--layers]" : "icon-[lucide--arrow-right]",
+                    "size-4",
+                  )}
+                />
+              </span>
+              <span>
+                <b className="font-medium text-white">Pila</b>
+                <br />
+                {stackText}
               </span>
             </div>
           </>
