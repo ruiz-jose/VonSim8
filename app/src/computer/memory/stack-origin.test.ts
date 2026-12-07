@@ -3,7 +3,7 @@ import { Byte } from "@vonsim/common/byte";
 import { describe, expect, it } from "vitest";
 
 import type { SimulatorEvent } from "../shared/types";
-import { type StackTracking, stackSourceFromRegister, trackStackEvent } from "./stack-origin";
+import { stackSourceFromRegister, type StackTracking, trackStackEvent } from "./stack-origin";
 
 const start: StackTracking = { marFromSP: false, mbrSource: null };
 

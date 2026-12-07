@@ -30,8 +30,8 @@ import {
 import { describeStackRole, type StackRole, stackRoleAt } from "./stack";
 import {
   describeStackSource,
-  type StackSource,
   stackOriginsAtom,
+  type StackSource,
   stackSourceShort,
 } from "./stack-origin";
 import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
