@@ -1,15 +1,21 @@
 {
   "name": "eslint-config-vonsim",
   "license": "AGPL-3.0-only",
-  "main": "index.cjs",
+  "main": "index.js",
   "dependencies": {
-    "@typescript-eslint/eslint-plugin": "^6.21.0",
-    "@typescript-eslint/parser": "^6.21.0",
-    "eslint": "^8.57.1",
-    "eslint-config-prettier": "^9.1.2",
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-regexp": "^2.10.0",
-    "eslint-plugin-simple-import-sort": "^10.0.0",
-    "typescript": "~5.3.3"
+    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "globals": "^16.5.0",
+    "typescript": "~5.3.3",
+    "typescript-eslint": "^8.46.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
   }
 }

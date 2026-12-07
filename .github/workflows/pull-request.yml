@@ -55,7 +55,7 @@ jobs:
         run: pnpm audit --audit-level moderate
 
       - name: 📊 Bundle size analysis
-        run: pnpm build && npx bundlewatch --config .bundlewatch.json
+        run: pnpm build && node scripts/check-bundle-size.mjs bundle-size.json
 
   # Job de tests rápidos
   quick-tests:
