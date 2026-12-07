@@ -19,6 +19,11 @@ export const settingsSchema = z.object({
   practiceMode: z.boolean().catch(false),
 
   /**
+   * Mostrar el panel "Pila" (solo aparece si el programa usa la pila).
+   */
+  showStackPanel: z.boolean().catch(true),
+
+  /**
    * Mostrar el valor que viaja por los buses durante cada animación
    * (por ejemplo "0A" moviéndose de MBR a AL).
    */

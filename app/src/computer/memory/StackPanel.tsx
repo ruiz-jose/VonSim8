@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { useAtomValue } from "jotai";
 
 import { registerAtoms, showSPAtom } from "@/computer/cpu/state";
+import { useSimulation } from "@/computer/simulation";
+import { useSettings } from "@/lib/settings";
 
 import { STACK_BOTTOM } from "./stack";
 import { describeStackSource, stackOriginsAtom, type StackSource } from "./stack-origin";
@@ -38,8 +40,41 @@ export function StackPanel() {
   const sp = Number(useAtomValue(registerAtoms.SP).valueOf());
   const memory = useAtomValue(memoryAtom);
   const origins = useAtomValue(stackOriginsAtom);
+  const [settings, setSettings] = useSettings();
+  const { devices } = useSimulation();
 
   if (!showSP) return null;
+
+  // A la derecha del panel "Ciclo de instrucción". Con el PIC ese panel pasa a
+  // la izquierda de la CPU, así que la pila va debajo de él; si el panel del
+  // ciclo está oculto, la pila ocupa su lugar.
+  const position = !settings.showCyclePanel
+    ? "left-[20px] top-[520px]"
+    : devices.pic
+      ? "left-[-460px] top-[460px]"
+      : "left-[460px] top-[520px]";
+
+  const setVisible = (visible: boolean) =>
+    setSettings(prev => ({ ...prev, showStackPanel: visible }));
+
+  // Oculto: queda un botón chico para volver a mostrarlo
+  if (!settings.showStackPanel) {
+    return (
+      <button
+        type="button"
+        onClick={() => setVisible(true)}
+        className={clsx(
+          "absolute z-10 flex items-center gap-1 rounded-lg border border-yellow-500/70 bg-stone-900 px-2 py-1 text-sm font-medium text-yellow-300 shadow-lg hover:bg-stone-800",
+          position,
+        )}
+        title="Mostrar el panel Pila"
+        data-testid="stack-panel-show"
+      >
+        <span aria-hidden="true" className="icon-[lucide--layers] size-4" />
+        Mostrar pila
+      </button>
+    );
+  }
 
   const rows: { address: number; value: number; source: StackSource | undefined }[] = [];
   for (let address = sp; address < STACK_BOTTOM; address++) {
@@ -51,12 +86,26 @@ export function StackPanel() {
 
   return (
     <div
-      className="absolute left-[1610px] top-[-160px] z-10 w-[230px] rounded-lg border border-stone-600 bg-stone-900 shadow-2xl [&_*]:z-20"
+      className={clsx(
+        "absolute z-10 w-[230px] rounded-lg border border-stone-600 bg-stone-900 shadow-2xl [&_*]:z-20",
+        position,
+      )}
       data-testid="stack-panel"
     >
-      <span className="block w-min whitespace-nowrap rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-yellow-500 px-2 py-1 text-2xl text-stone-900 shadow">
-        Pila
-      </span>
+      <div className="flex items-start justify-between">
+        <span className="block w-min whitespace-nowrap rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-yellow-500 px-2 py-1 text-2xl text-stone-900 shadow">
+          Pila
+        </span>
+        <button
+          type="button"
+          onClick={() => setVisible(false)}
+          className="m-1.5 flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-stone-400 hover:bg-stone-700 hover:text-white"
+          title="Ocultar el panel Pila (se vuelve a mostrar desde el botón o la configuración)"
+        >
+          <span aria-hidden="true" className="icon-[lucide--eye-off] size-3.5" />
+          Ocultar
+        </button>
+      </div>
 
       <div className="p-3 font-sans text-sm text-stone-200">
         <p className="mb-2 text-xs text-stone-400">
