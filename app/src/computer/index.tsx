@@ -20,6 +20,7 @@ import { Handshake } from "./handshake/Handshake";
 import { Keyboard } from "./keyboard/Keyboard";
 import { Leds } from "./leds/Leds";
 import { Memory } from "./memory/Memory";
+import { StackPanel } from "./memory/StackPanel";
 import { PIC } from "./pic/PIC";
 import { PIO } from "./pio/PIO";
 import { Printer } from "./printer/Printer";
@@ -191,6 +192,7 @@ export function ComputerContainer() {
             <CPU />
             <RegisterTransferMessages />
             <Memory />
+            <StackPanel />
 
             <Handshake />
             <PIC />
