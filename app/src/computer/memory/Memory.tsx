@@ -28,6 +28,12 @@ import {
   vectorRoutineStyles,
 } from "./interrupt-vector";
 import { describeStackRole, type StackRole, stackRoleAt } from "./stack";
+import {
+  describeStackSource,
+  type StackSource,
+  stackOriginsAtom,
+  stackSourceShort,
+} from "./stack-origin";
 import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
 
 export function Memory() {
@@ -44,6 +50,7 @@ export function Memory() {
   const hasINT7 = useAtomValue(hasINT7InstructionAtom);
   const mayUsePIC = useAtomValue(mayUsePICAtom);
   const writtenAddresses = useAtomValue(writtenAddressesAtom);
+  const stackOrigins = useAtomValue(stackOriginsAtom);
 
   // Determinar si se debe mostrar el vector de interrupciones
   // Solo mostrar si hay instrucciones INT o si el programa usa PIC
@@ -135,6 +142,7 @@ export function Memory() {
                       address={cell.address}
                       value={cell.value}
                       isIP={cell.address.valueOf() === ip.valueOf()}
+                      stackSource={stackOrigins[cell.address.valueOf()] ?? null}
                       stackRole={
                         showSP ? stackRoleAt(cell.address.valueOf(), Number(sp.valueOf())) : null
                       }
@@ -201,6 +209,7 @@ function MemoryCell({
   value,
   isIP,
   stackRole,
+  stackSource,
   isProgramAddress,
   isDataAddress,
   isInterruptVector,
@@ -216,6 +225,7 @@ function MemoryCell({
   value: Byte<8>;
   isIP: boolean;
   stackRole?: StackRole | null;
+  stackSource?: StackSource | null;
   isProgramAddress: boolean;
   isDataAddress: boolean;
   isInterruptVector?: boolean;
@@ -232,7 +242,12 @@ function MemoryCell({
   // SP apunta a esta celda (tope, o fondo si la pila está vacía)
   const isSP = stackRole === "top" || stackRole === "empty";
   const isStackData = stackRole === "data";
-  const stackText = stackRole ? describeStackRole(stackRole) : null;
+  // Qué registro se guardó en este byte (solo si todavía es parte de la pila)
+  const source = stackRole === "top" || stackRole === "data" ? (stackSource ?? null) : null;
+  const sourceText = source ? describeStackSource(source, Number(value.unsigned)) : null;
+  const stackText = stackRole
+    ? `${describeStackRole(stackRole)}${sourceText ? ` ${sourceText}` : ""}`
+    : null;
 
   // Resaltar la celda si su valor cambió en el último paso
   const changed = useChangeHighlight(Number(value));
@@ -323,29 +338,33 @@ function MemoryCell({
               {label ?? "📦"}
             </span>
           )}
-          {/* Datos de la pila: capas apiladas, como los datos que se van guardando */}
-          {isStackData && (
+          {/* Datos de la pila: qué registro se guardó (AL, IP, FLAGS...) o, si no se
+              sabe, capas apiladas */}
+          {(isStackData || source) && (
             <span
-              className="pointer-events-none absolute left-0.5 top-0.5 flex items-center rounded bg-yellow-500 px-0.5 text-stone-900 shadow"
-              title="Dato de la pila"
+              className="pointer-events-none absolute left-0.5 top-0.5 flex items-center rounded bg-yellow-500 px-0.5 font-sans text-[9px] font-bold text-stone-900 shadow"
+              title={sourceText ?? "Dato de la pila"}
               style={{ lineHeight: 1 }}
             >
-              <span aria-hidden="true" className="icon-[lucide--layers] size-2.5" />
+              {source ? (
+                stackSourceShort(source)
+              ) : (
+                <span aria-hidden="true" className="icon-[lucide--layers] size-2.5" />
+              )}
             </span>
           )}
           {/* SP: el registro que apunta a esta celda */}
           {isSP && (
             <span
               className={clsx(
-                "pointer-events-none absolute left-0.5 top-0.5 flex items-center gap-px rounded px-0.5 font-sans text-[10px] font-bold shadow",
+                "pointer-events-none absolute right-0.5 top-0.5 flex items-center gap-px rounded px-0.5 font-sans text-[9px] font-bold shadow",
                 stackRole === "empty"
                   ? "border border-dashed border-yellow-400 bg-stone-900 text-yellow-300"
-                  : "bg-yellow-400 text-stone-900",
+                  : "bg-yellow-300 text-stone-900 ring-1 ring-stone-900",
               )}
               title={stackRole === "empty" ? "SP (pila vacía)" : "SP (tope de la pila)"}
               style={{ lineHeight: 1 }}
             >
-              <span aria-hidden="true" className="icon-[lucide--arrow-right] size-2.5" />
               SP
             </span>
           )}
