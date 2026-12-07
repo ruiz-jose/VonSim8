@@ -42,7 +42,7 @@
   "pnpm": {
     "overrides": {
       "vitepress>vite": "^6.4.4",
-      "@typescript-eslint/typescript-estree>minimatch": "^11.0.9",
+      "@typescript-eslint/typescript-estree>minimatch": "^11.0.10",
       "serialize-javascript": "^7.1.3",
       "satori>fflate": "^0.7.5",
       "yaml@>=2.0.0 <2.8.3": "^2.8.3",

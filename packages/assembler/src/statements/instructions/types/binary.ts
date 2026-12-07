@@ -119,7 +119,7 @@ export class BinaryInstruction extends InstructionStatement {
     const { mode, size, out, src } = this.operation;
     const bytes: number[] = [];
 
-    const opcodes: { [key in BinaryInstructionName]: number } = {
+    const opcodes: Record<BinaryInstructionName, number> = {
       MOV: 0b0000_0000,
       AND: 0b1111_0000,
       OR: 0b1111_0000,

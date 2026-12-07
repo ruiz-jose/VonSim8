@@ -18,7 +18,6 @@ type CodemirrorType = {
 
 declare global {
   // Usar type en vez de interface para Window
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   type WindowWithCodemirror = Window & { codemirror?: CodemirrorType };
   // Extender la interface Window global
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions

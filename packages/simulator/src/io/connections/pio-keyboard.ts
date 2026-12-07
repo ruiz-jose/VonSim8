@@ -20,7 +20,6 @@ import { PIO, PIORegister } from "../modules/pio";
  */
 export class PIOKeyboard extends PIO {
   readonly keyboard: Keyboard;
-  #lastChar: Byte<8> | null = null;
 
   constructor(options: ComponentInit) {
     super(options);
@@ -41,8 +40,6 @@ export class PIOKeyboard extends PIO {
    * la memoria de E/S refleje el cambio y la CPU pueda leerlo con IN.
    */
   *setKeyPressed(char: Byte<8>): EventGenerator {
-    this.#lastChar = char;
-
     // Escribir directamente en los puertos usando write() para que
     // se emitan los eventos correctos y la memoria de E/S se actualice
 
@@ -78,7 +75,6 @@ export class PIOKeyboard extends PIO {
       // para que se emitan los eventos correctos
       yield* this.write("CA", Byte.fromUnsigned(0, 8));
       yield* this.write("PA", Byte.fromUnsigned(0, 8));
-      this.#lastChar = null;
     } else if (register === "PB") {
       value = this.PB;
     } else if (register === "CB") {
