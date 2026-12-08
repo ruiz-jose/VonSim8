@@ -283,8 +283,9 @@ function MemoryCell({
                 ? "z-10 shadow-lg shadow-yellow-400/50 outline outline-2 outline-yellow-400 ring-2 ring-yellow-400 ring-offset-2"
                 : "",
             // Cambiar fondos de colores sólidos por fondo oscuro consistente
+            // Celeste (no ámbar) para que no se confunda con el amarillo de la pila
             changed && !isIP && !isSP
-              ? "bg-amber-950"
+              ? "bg-sky-950"
               : vectorStyle && !isSP && !isStackData
                 ? vectorStyle.cell
                 : "bg-stone-800",
@@ -305,7 +306,7 @@ function MemoryCell({
             // Hover y animación de destello
             "hover:z-20 hover:scale-110 hover:shadow-xl",
             // Resaltado persistente de lo que cambió en el último paso
-            changed && !isIP && !isSP && "z-10 ring-2 ring-inset ring-amber-300",
+            changed && !isIP && !isSP && "z-10 ring-2 ring-inset ring-sky-300",
             // Entrada del vector que la CPU acaba de leer para atender una interrupción
             isVectorLookup &&
               "z-10 shadow-lg shadow-violet-400/60 outline outline-2 outline-violet-300 ring-2 ring-violet-400 ring-offset-2",
@@ -388,14 +389,14 @@ function MemoryCell({
           {changed && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0.5 right-0.5 size-2 rounded-full bg-amber-300"
+              className="pointer-events-none absolute bottom-0.5 right-0.5 size-2 rounded-full bg-sky-300"
             />
           )}
           {/* Valor de la celda */}
           <span
             className={clsx(
               "z-10 mt-3 block font-mono text-lg font-bold",
-              changed && "text-amber-200",
+              changed && "text-sky-200",
             )}
           >
             {value.toString("hex")}
