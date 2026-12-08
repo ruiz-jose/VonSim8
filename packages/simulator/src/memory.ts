@@ -51,8 +51,8 @@ export class Memory extends Component {
       this.#buffer = new Uint8Array(Memory.SIZE).fill(0);
     }
 
-    // Inicializar la posición FFh (255) en 1 (dato cargado por el sistema operativo)
-    this.#buffer[0xff] = 1;
+    // FFh es el fondo de la pila (SP empieza ahí y nunca se escribe): queda en 0
+    // como el resto de la memoria para no mostrar un dato que nadie guardó.
 
     // Verificar si el programa contiene alguna instrucción INT
     const hasINTInstruction = options.program.instructions.some(
