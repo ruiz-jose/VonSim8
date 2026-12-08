@@ -297,11 +297,10 @@ export function StatusBar() {
                     </div>
                     <div className="custom-scrollbar grid max-h-64 gap-1 overflow-y-auto pr-1">
                       {ejemplos.map((ejemplo, index) => (
-                        <Button
+                        <button
                           key={ejemplo.filename}
-                          variant="ghost"
-                          size="sm"
-                          className="group h-auto w-full justify-start rounded-lg border border-transparent px-2 py-2.5 text-left transition-all duration-200 hover:border-stone-600/30 hover:bg-stone-800/60"
+                          type="button"
+                          className="group flex w-full items-center rounded-lg border border-transparent px-2 py-2.5 text-left text-xs font-medium text-stone-300 transition-colors duration-200 hover:border-stone-600/30 hover:bg-stone-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
                           onClick={() => openExample(ejemplo)}
                         >
                           <div className="flex w-full items-center gap-3">
@@ -315,7 +314,7 @@ export function StatusBar() {
                             </div>
                             <span className="icon-[lucide--chevron-right] size-4 shrink-0 text-stone-500 transition-colors group-hover:text-amber-400" />
                           </div>
-                        </Button>
+                        </button>
                       ))}
                     </div>
                   </div>
