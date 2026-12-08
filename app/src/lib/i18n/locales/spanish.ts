@@ -225,6 +225,13 @@ export const spanish: Locale = {
       },
     },
 
+    theme: {
+      label: "Modo claro",
+      description: "Fondo blanco, ideal para el proyector o una sala con mucha luz.",
+      toLight: "Pasar a modo claro",
+      toDark: "Pasar a modo oscuro",
+    },
+
     animations: {
       label: "Animaciones",
       description: ["Habilitación de animaciones."].join(" "),

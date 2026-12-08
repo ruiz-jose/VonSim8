@@ -359,9 +359,9 @@ export function ALU() {
         {/* ALU con gradiente mejorado */}
         <defs>
           <linearGradient id="aluGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#374151" />
-            <stop offset="50%" stopColor="#4B5563" />
-            <stop offset="100%" stopColor="#1F2937" />
+            <stop offset="0%" style={{ stopColor: "rgb(var(--c-gray-700))" }} />
+            <stop offset="50%" style={{ stopColor: "rgb(var(--c-gray-600))" }} />
+            <stop offset="100%" style={{ stopColor: "rgb(var(--c-gray-800))" }} />
           </linearGradient>
           <filter id="aluShadow">
             <feDropShadow dx="2" dy="2" stdDeviation="3" floodColor="rgba(0,0,0,0.3)" />
@@ -372,14 +372,21 @@ export function ALU() {
         <path
           d="M 220 60 v 50 l 20 12 l -20 12 v 50 l 60 -36 v -52 Z"
           fill="url(#aluGradient)"
-          stroke="#6B7280"
+          className="stroke-gray-500"
           strokeWidth="2"
           strokeLinejoin="round"
           filter="url(#aluShadow)"
         />
 
         {/* Etiqueta ALU centrada */}
-        <text x="250" y="105" fill="#E5E7EB" fontSize="12" fontWeight="bold" textAnchor="middle">
+        <text
+          x="250"
+          y="105"
+          className="fill-gray-200"
+          fontSize="12"
+          fontWeight="bold"
+          textAnchor="middle"
+        >
           ALU
         </text>
       </svg>

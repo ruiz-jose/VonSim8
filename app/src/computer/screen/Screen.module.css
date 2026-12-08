@@ -2,8 +2,9 @@
 .container {
   @apply relative h-48 rounded-lg border border-stone-600 m-4;
 
-  background-color: theme(colors.stone.900);
-  background-image: radial-gradient(theme(colors.mantis.500 / 75%), theme(colors.stone.900) 120%);
+  /* La pantalla es un monitor: queda oscura también en modo claro (colores fijos) */
+  background-color: #1c1917;
+  background-image: radial-gradient(rgb(97 161 70 / 75%), #1c1917 120%);
   text-shadow: 0 0 5px #c8c8c8;
 
   &::after {
@@ -20,7 +21,8 @@
 }
 
 .text {
-  @apply whitespace-pre-wrap break-all font-mono text-lg text-white max-h-48 p-1 overflow-auto scrollbar-stone-800;
+  color: #ffffff;
+  @apply whitespace-pre-wrap break-all font-mono text-lg max-h-48 p-1 overflow-auto scrollbar-stone-800;
 
   ::selection {
     background-color: #0080ff;

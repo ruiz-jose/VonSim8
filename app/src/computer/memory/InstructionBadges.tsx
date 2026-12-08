@@ -1,5 +1,7 @@
 import clsx from "clsx";
 
+import { kindColors } from "@/computer/shared/kind-colors";
+
 /**
  * Rótulos de una celda de programa, como los de las variables (DB): el mnemónico
  * en el primer byte de la instrucción, el operando en los bytes siguientes y la
@@ -31,7 +33,7 @@ export function InstructionBadges({
         className={clsx(
           "pointer-events-none absolute left-0.5 max-w-[34px] truncate rounded px-0.5 font-sans text-[10px] font-semibold",
           codeLabel ? "top-1.5" : "top-0.5",
-          mnemonic ? "bg-blue-900/80 text-blue-200" : "bg-stone-900/80 text-blue-300",
+          mnemonic ? kindColors.code.badge : "bg-stone-900/80 text-blue-300",
         )}
         title={mnemonic ? `Instrucción ${operand ?? mnemonic}` : `Operando ${operand ?? ""}`}
         style={{ lineHeight: 1 }}

@@ -11,6 +11,22 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#1c1917" />
+    <script>
+      // Tema claro u oscuro antes de pintar (ver src/lib/theme.ts).
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem("vonsim8-theme");
+        } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        if (t === "light") {
+          document.documentElement.classList.add("light");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#fafaf9");
+        }
+      })();
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ruiz-jose.github.io/VonSim8/" />

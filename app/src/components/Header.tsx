@@ -10,6 +10,7 @@ import { firstStepsOpenAtom } from "@/components/FirstStepsTour";
 import { HelpMenu } from "@/components/HelpMenu";
 // Eliminada referencia a NotificationCenter
 import { settingsOpenAtom } from "@/components/Settings";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { IconButton } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { phaseOfCpu, phaseText } from "@/computer/cpu/cycle-phase";
@@ -238,6 +239,8 @@ const ActionButtons = memo(
         </Tooltip>
 
         <HelpMenu onShowFirstSteps={onShowFirstSteps} onShowTour={onShowTour} />
+
+        <ThemeToggle />
 
         <Tooltip content={translate("settings.title")} position="bottom">
           <IconButton

@@ -223,6 +223,13 @@ export const english = {
       },
     },
 
+    theme: {
+      label: "Light mode",
+      description: "White background, good for projectors or bright rooms.",
+      toLight: "Switch to light mode",
+      toDark: "Switch to dark mode",
+    },
+
     animations: {
       label: "Animations",
       description: ["Enabling animations."].join(" "),

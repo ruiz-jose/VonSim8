@@ -6,6 +6,8 @@
  * (por ejemplo, las que atienden al PIC).
  */
 
+import { kindColors } from "@/computer/shared/kind-colors";
+
 export type VectorRoutineKind = "keyboard" | "screen" | "user" | "empty" | "unknown";
 
 export type VectorRoutineStyle = {
@@ -33,16 +35,16 @@ export const vectorRoutineStyles: Record<VectorRoutineKind, VectorRoutineStyle> 
   keyboard: {
     icon: "icon-[lucide--keyboard]",
     name: "Leer una tecla",
-    badge: "bg-sky-600 text-white",
-    cell: "bg-sky-950/70",
-    border: "border-l-4 border-sky-500",
+    badge: kindColors.io.badge,
+    cell: "bg-fuchsia-950/60",
+    border: kindColors.io.border,
   },
   screen: {
     icon: "icon-[lucide--monitor]",
     name: "Mostrar en pantalla",
-    badge: "bg-emerald-600 text-white",
-    cell: "bg-emerald-950/70",
-    border: "border-l-4 border-emerald-500",
+    badge: kindColors.io.badge,
+    cell: "bg-fuchsia-950/60",
+    border: kindColors.io.border,
   },
   user: {
     icon: "icon-[lucide--bell-ring]",
@@ -61,9 +63,9 @@ export const vectorRoutineStyles: Record<VectorRoutineKind, VectorRoutineStyle> 
   unknown: {
     icon: "icon-[lucide--corner-down-right]",
     name: "Dirección de una rutina",
-    badge: "bg-orange-600 text-white",
-    cell: "bg-orange-950/60",
-    border: "border-l-4 border-orange-500",
+    badge: "bg-fuchsia-800 text-fuchsia-100",
+    cell: "bg-fuchsia-950/40",
+    border: kindColors.io.border,
   },
 };
 
