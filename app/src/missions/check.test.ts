@@ -80,6 +80,72 @@ Bucle:  MOV AL, [BL]
         JMP Fin
 Esta:   MOV DL, 1
 Fin:    HLT`,
+  "copiar-registros": `N DB 7
+MOV AL, N
+MOV BL, AL
+MOV CL, AL
+MOV DL, AL
+INC DL
+HLT`,
+  intercambiar: `X DB 4
+Y DB 9
+MOV AL, X
+MOV BL, Y
+MOV X, BL
+MOV Y, AL
+HLT`,
+  tercero: `TABLA DB 10, 20, 30, 40
+RES   DB 0
+MOV BL, OFFSET TABLA
+ADD BL, 2
+MOV AL, [BL]
+MOV RES, AL
+HLT`,
+  "pila-intercambio": `A DB 1
+B DB 2
+MOV AL, A
+MOV BL, B
+PUSH AL
+PUSH BL
+POP AL
+POP BL
+HLT`,
+  subrutina: `A  DB 3
+B  DB 10
+RA DB 0
+RB DB 0
+        MOV AL, A
+        CALL DOBLE
+        MOV RA, AL
+        MOV AL, B
+        CALL DOBLE
+        MOV RB, AL
+        HLT
+DOBLE:
+        ADD AL, AL
+        RET`,
+  semaforo: `VEL DB 80
+        MOV AL, 60
+        CMP AL, VEL
+        JC Rojo
+        MOV AL, 4
+        JMP Fin
+Rojo:   MOV AL, 1
+Fin:    OUT 50h, AL
+        HLT`,
+  mensaje: `MSG DB "Hola!"
+MOV BL, OFFSET MSG
+MOV AL, 5
+INT 7
+HLT`,
+  "propia-int": `N DB 6
+        MOV BL, 3
+        MOV [BL], rutina
+        INT 3
+        HLT
+rutina: MOV CL, N
+        ADD CL, CL
+        IRET`,
 };
 
 describe("checkMission", () => {
@@ -100,6 +166,12 @@ describe("checkMission", () => {
     // Si no, el alumno ve en el simulador datos distintos a los del caso que falló.
     for (const m of missions) {
       for (const [name, values] of Object.entries(m.cases[0])) {
+        if (m.textInputs?.includes(name)) {
+          expect(m.starter, `${m.id}: ${name}`).toContain(
+            `${name} DB "${String.fromCharCode(...values)}"`,
+          );
+          continue;
+        }
         expect(m.starter, `${m.id}: ${name}`).toMatch(
           new RegExp(`^${name}\\s+DB\\s+${values.join(",\\s*")}\\s*$`, "im"),
         );
@@ -163,5 +235,33 @@ describe("checkMission", () => {
   it("corta un bucle infinito", () => {
     const result = checkMission(mission("suma"), "A DB 5\nB DB 3\nBucle: JMP Bucle\nHLT");
     expect(result).toMatchObject({ ok: false, message: expect.stringContaining("no terminó") });
+  });
+
+  it("pide las instrucciones del tema (PUSH y POP en la pila)", () => {
+    const result = checkMission(
+      mission("pila-intercambio"),
+      "A DB 1\nB DB 2\nMOV AL, B\nMOV BL, A\nHLT",
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      message: "Esta misión pide usar PUSH y POP, y tu programa no usa PUSH y POP.",
+    });
+  });
+
+  it("revisa el semáforo y la pantalla", () => {
+    const light = checkMission(mission("semaforo"), "VEL DB 80\nMOV AL, 4\nOUT 50h, AL\nHLT");
+    expect(light).toMatchObject({
+      ok: false,
+      message: "El semáforo tenía que quedar en 1 (01h), pero quedó en 4 (04h).",
+    });
+    const screen = checkMission(
+      mission("mensaje"),
+      'MSG DB "Hola!"\nMOV BL, OFFSET MSG\nMOV AL, 4\nINT 7\nHLT',
+    );
+    expect(screen).toMatchObject({
+      ok: false,
+      message: 'La pantalla tenía que mostrar "Hola!", pero mostró "Hola".',
+    });
+    expect(describeData(screen.data!, ["MSG"])).toBe('MSG = "Hola!"');
   });
 });
