@@ -1,0 +1,186 @@
+import clsx from "clsx";
+import { useAtom, useSetAtom } from "jotai";
+import { useEffect, useState } from "react";
+
+import { checkMission, describeData } from "./check";
+import { missions } from "./missions";
+import {
+  activeMissionIdAtom,
+  completedMissionsAtom,
+  currentCode,
+  findMission,
+  leaveMissionCode,
+  loadMissionCode,
+  missionResultAtom,
+  restartMissionCode,
+  saveMissionCode,
+} from "./state";
+
+/**
+ * Tarjeta de la misión abierta, arriba del editor: enunciado, botón Verificar
+ * y el resultado (✔ o ✘ con una pista).
+ */
+export function MissionCard() {
+  const [activeId, setActiveId] = useAtom(activeMissionIdAtom);
+  const [result, setResult] = useAtom(missionResultAtom);
+  const setCompleted = useSetAtom(completedMissionsAtom);
+  const [hintsShown, setHintsShown] = useState(0);
+  const mission = findMission(activeId);
+
+  useEffect(() => setHintsShown(0), [activeId]);
+
+  if (!mission) return null;
+
+  const verify = () => {
+    saveMissionCode(mission.id);
+    const outcome = checkMission(mission, currentCode());
+    setResult(outcome);
+    if (outcome.ok) {
+      setCompleted(prev => (prev.includes(mission.id) ? prev : [...prev, mission.id]));
+    } else {
+      // Al fallar, se muestra al menos la primera pista.
+      setHintsShown(n => Math.max(n, 1));
+    }
+  };
+
+  const leave = () => {
+    leaveMissionCode(mission.id);
+    setActiveId(null);
+    setResult(null);
+  };
+
+  const restart = () => {
+    if (!confirm("¿Volver a empezar la misión? Se borra lo que escribiste.")) return;
+    restartMissionCode(mission);
+    setResult(null);
+  };
+
+  const next = missions[missions.findIndex(m => m.id === mission.id) + 1] ?? null;
+  const goNext = () => {
+    if (!next) return;
+    loadMissionCode(next, mission.id);
+    setActiveId(next.id);
+    setResult(null);
+  };
+
+  const hints = mission.hints.slice(0, hintsShown);
+
+  return (
+    <section
+      aria-label={`Misión: ${mission.title}`}
+      data-testid="mission-card"
+      className="border-b border-sky-500/30 bg-sky-950/40 px-3 py-2 text-sm"
+    >
+      <div className="flex items-start gap-2">
+        <span className="icon-[lucide--target] mt-0.5 size-4 shrink-0 text-sky-400" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-semibold text-sky-100">Misión: {mission.title}</span>
+            <span className="text-[11px] uppercase tracking-wider text-stone-500">
+              {mission.level}
+            </span>
+          </div>
+          <p className="text-stone-200">{mission.statement}</p>
+        </div>
+        <button
+          type="button"
+          onClick={restart}
+          className="rounded p-1 text-stone-400 hover:bg-stone-800 hover:text-white"
+          title="Volver a empezar"
+          aria-label="Volver a empezar la misión"
+        >
+          <span className="icon-[lucide--rotate-ccw] size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={leave}
+          className="rounded p-1 text-stone-400 hover:bg-stone-800 hover:text-white"
+          title="Salir de la misión (vuelve tu programa anterior)"
+          aria-label="Salir de la misión"
+        >
+          <span className="icon-[lucide--x] size-4" />
+        </button>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={verify}
+          data-testid="mission-verify"
+          className="flex items-center gap-1.5 rounded-lg bg-mantis-600 px-3 py-1 font-medium text-white hover:bg-mantis-500 focus:outline-none focus:ring-2 focus:ring-mantis-300"
+        >
+          <span className="icon-[lucide--check-check] size-4" />
+          Verificar
+        </button>
+        {result?.ok && next && (
+          <button
+            type="button"
+            onClick={goNext}
+            className="flex items-center gap-1 rounded-lg border border-sky-500/40 px-3 py-1 font-medium text-sky-200 hover:bg-sky-500/15"
+          >
+            Siguiente misión: {next.title}
+            <span className="icon-[lucide--arrow-right] size-4" />
+          </button>
+        )}
+        {!result?.ok && hintsShown < mission.hints.length && (
+          <button
+            type="button"
+            onClick={() => setHintsShown(n => n + 1)}
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-amber-300 hover:bg-amber-500/10"
+          >
+            <span className="icon-[lucide--lightbulb] size-4" />
+            {hintsShown === 0 ? "Pista" : "Otra pista"}
+          </button>
+        )}
+      </div>
+
+      {result && (
+        <div
+          role="status"
+          data-testid="mission-result"
+          className={clsx(
+            "mt-2 rounded-lg border px-3 py-2",
+            result.ok
+              ? "border-mantis-500/40 bg-mantis-500/15 text-mantis-100"
+              : "border-red-500/40 bg-red-500/10 text-red-100",
+          )}
+        >
+          {result.ok ? (
+            <p>
+              <span className="mr-1 font-bold text-mantis-300">✔ ¡Misión cumplida!</span>
+              Probé tu programa con {result.total} juegos de datos distintos y en todos dio bien.
+            </p>
+          ) : (
+            <>
+              <p>
+                <span className="mr-1 font-bold text-red-300">✘ Todavía no.</span>
+                {result.message}
+              </p>
+              {result.data && (
+                <p className="mt-1 text-xs text-stone-300">
+                  Probé con <span className="font-mono">{describeData(result.data)}</span>
+                  {result.passed > 0 &&
+                    ` (con ${result.passed === 1 ? "el primer juego de datos" : `los primeros ${result.passed}`} sí funcionó)`}
+                  . Cargá esos valores en el código y corré el programa para ver qué pasa.
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {hints.length > 0 && !result?.ok && (
+        <ul className="mt-2 space-y-1">
+          {hints.map(hint => (
+            <li key={hint} className="flex gap-1.5 text-amber-100">
+              <span className="icon-[lucide--lightbulb] mt-0.5 size-4 shrink-0 text-amber-400" />
+              <span>
+                <strong className="text-amber-300">Pista:</strong> {hint}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
