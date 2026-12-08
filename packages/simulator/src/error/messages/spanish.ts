@@ -13,6 +13,8 @@ const DEVICE_NAMES: Record<string, string> = {
   handshake: "El Handshake",
   timer: "El Timer",
   printer: "La impresora",
+  trafficLight: "El semáforo",
+  sevenSegment: "El display de 7 segmentos",
 };
 
 export function deviceName(device: string): string {

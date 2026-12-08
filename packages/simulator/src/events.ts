@@ -10,6 +10,7 @@ import type { SwitchesEvent } from "./io/devices/switches";
 import type { HandshakeOperation } from "./io/modules/handshake";
 import type { PICOperation } from "./io/modules/pic";
 import type { PIOOperation } from "./io/modules/pio";
+import type { SevenSegmentOperation, TrafficLightOperation } from "./io/modules/simple-outputs";
 import type { TimerOperation } from "./io/modules/timer";
 import type { MemoryOperation } from "./memory";
 /**
@@ -30,7 +31,9 @@ export type SimulatorEvent =
   | PIOOperation // pio:*
   | PrinterEvent // printer:*
   | ScreenEvent // screen:*
+  | SevenSegmentOperation // sevenSegment:*
   | SwitchesEvent // switches:*
-  | TimerOperation; // timer:*
+  | TimerOperation // timer:*
+  | TrafficLightOperation; // trafficLight:*
 
 export type EventGenerator<TReturn = void> = Generator<SimulatorEvent, TReturn>;

@@ -25,8 +25,10 @@ import { PIC } from "./pic/PIC";
 import { PIO } from "./pio/PIO";
 import { Printer } from "./printer/Printer";
 import { Screen } from "./screen/Screen";
+import { SevenSegment } from "./seven-segment/SevenSegment";
 import { Switches } from "./switches/Switches";
 import { Timer } from "./timer/Timer";
+import { TrafficLight } from "./traffic-light/TrafficLight";
 
 // Notes about Z index:
 // - The SystemBus should have a z-index of 5.
@@ -181,7 +183,7 @@ export function ComputerContainer() {
         onPinchingStart={markUserAdjusted}
       >
         <TransformComponent wrapperClass="!w-full !h-full" contentClass="!p-[200px]">
-          <div ref={contentRef} className="relative h-[1300px] w-[1900px]">
+          <div ref={contentRef} className="relative h-[1450px] w-[1900px]">
             <SystemBus />
 
             {/* CPUStats posicionado arriba a la izquierda del CPU (ubicación original) */}
@@ -205,6 +207,8 @@ export function ComputerContainer() {
             <Printer />
             <Switches />
             <Screen />
+            <TrafficLight />
+            <SevenSegment />
           </div>
         </TransformComponent>
         <ZoomControls

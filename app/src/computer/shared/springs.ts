@@ -74,6 +74,8 @@ const springs = {
     pic: SimplePath(),
     pio: SimplePath(),
     timer: SimplePath(),
+    trafficLight: SimplePath(),
+    sevenSegment: SimplePath(),
 
     intr: SimplePath(),
     inta: SimplePath(),
@@ -214,6 +216,8 @@ const springs = {
     CONT: Register(),
     COMP: Register(),
   },
+  trafficLight: { PORT: Register() },
+  sevenSegment: { PORT: Register() },
 } as const;
 
 type Springs = typeof springs;

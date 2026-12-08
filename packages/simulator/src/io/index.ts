@@ -19,6 +19,7 @@ import type { Switches } from "./devices/switches";
 import { Handshake } from "./modules/handshake";
 import { PIC } from "./modules/pic";
 import { PIO } from "./modules/pio";
+import { SevenSegment, TrafficLight } from "./modules/simple-outputs";
 import { Timer } from "./modules/timer";
 
 /**
@@ -51,6 +52,8 @@ export class IOInterface extends Component {
   readonly pic: PIC | null = null;
   readonly pio: PIO | null = null;
   readonly timer: Timer | null = null;
+  readonly trafficLight: TrafficLight | null = null;
+  readonly sevenSegment: SevenSegment | null = null;
 
   constructor(options: ComponentInit) {
     super(options);
@@ -86,6 +89,9 @@ export class IOInterface extends Component {
       }
       this.handshake = new Handshake(options);
     }
+
+    if (options.devices.trafficLight) this.trafficLight = new TrafficLight(options);
+    if (options.devices.sevenSegment) this.sevenSegment = new SevenSegment(options);
   }
 
   /**
@@ -119,6 +125,18 @@ export class IOInterface extends Component {
     if (timer) {
       yield { type: "bus:io.selected", chip: "timer" };
       return { chip: "timer", register: timer };
+    }
+
+    const trafficLight = this.trafficLight?.chipSelect(address);
+    if (trafficLight) {
+      yield { type: "bus:io.selected", chip: "trafficLight" };
+      return { chip: "trafficLight", register: trafficLight };
+    }
+
+    const sevenSegment = this.sevenSegment?.chipSelect(address);
+    if (sevenSegment) {
+      yield { type: "bus:io.selected", chip: "sevenSegment" };
+      return { chip: "sevenSegment", register: sevenSegment };
     }
 
     yield { type: "bus:io.error", error: new SimulatorError("io-memory-not-connected", address) };
@@ -181,6 +199,8 @@ export class IOInterface extends Component {
       pic: this.pic?.toJSON() ?? null,
       pio: this.pio?.toJSON() ?? null,
       timer: this.timer?.toJSON() ?? null,
+      trafficLight: this.trafficLight?.toJSON() ?? null,
+      sevenSegment: this.sevenSegment?.toJSON() ?? null,
     } satisfies JsonObject;
   }
 }

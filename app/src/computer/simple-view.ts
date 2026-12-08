@@ -17,7 +17,33 @@ type ProgramNeeds = {
   keyboardAndScreen: boolean;
   switchesAndLeds: boolean;
   printer: boolean;
+  trafficLight: boolean;
+  sevenSegment: boolean;
 };
+
+/** Puertos de las salidas simples (sin PIO ni configuración previa). */
+export const TRAFFIC_LIGHT_PORT = 0x50;
+export const SEVEN_SEGMENT_PORT = 0x51;
+
+type IOInstruction = { instruction: string };
+
+/** Puerto fijo de una instrucción IN/OUT ya ensamblada (también con constantes EQU). */
+function fixedPort(instruction: IOInstruction): number | null {
+  if (instruction.instruction !== "IN" && instruction.instruction !== "OUT") return null;
+  try {
+    const operation = (instruction as { operation?: { port: string; address?: unknown } })
+      .operation;
+    if (operation?.port !== "fixed") return null;
+    return Number(operation.address);
+  } catch {
+    return null;
+  }
+}
+
+/** ¿Alguna instrucción IN/OUT del programa usa este puerto? */
+export function usesIOPort(instructions: readonly IOInstruction[], port: number): boolean {
+  return instructions.some(i => fixedPort(i) === port);
+}
 
 /** Nombres, para el alumno, de lo que se agrega porque el programa lo usa. */
 export function describeExtras(needs: ProgramNeeds): string[] {
@@ -27,6 +53,8 @@ export function describeExtras(needs: ProgramNeeds): string[] {
   if (needs.keyboardAndScreen) extras.push("teclado y pantalla");
   if (needs.switchesAndLeds) extras.push("llaves y luces (PIO)");
   if (needs.printer) extras.push("impresora (Handshake)");
+  if (needs.trafficLight) extras.push("semáforo");
+  if (needs.sevenSegment) extras.push("display de 7 segmentos");
   return extras;
 }
 

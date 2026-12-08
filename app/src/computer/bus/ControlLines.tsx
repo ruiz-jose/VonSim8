@@ -3,12 +3,15 @@ import { useEffect, useRef, useState } from "react";
 
 import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
 import { animated, getSpring, SimplePathKey } from "@/computer/shared/springs";
+import { outputLayout } from "@/computer/simple-outputs/layout";
+import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
 export function ControlLines() {
   const { devices } = useSimulation();
+  const outputs = useOutputPaths();
   const showReadAnim = useAtomValue(showReadBusAnimationAtom);
   const showWriteAnim = useAtomValue(showWriteBusAnimationAtom);
 
@@ -25,6 +28,7 @@ export function ControlLines() {
     devices.pio && "M 780 420 V 805 H 900",
     devices.timer && "M 780 420 V 805 H 583 V 875",
     devices.handshake && "M 780 420 V 1015 H 900",
+    ...outputs.map(paths => paths.rd),
   ]
     .filter(Boolean)
     .join(" ");
@@ -35,6 +39,7 @@ export function ControlLines() {
     devices.pio && "M 790 440 V 815 H 900",
     devices.timer && "M 790 440 V 815 H 573 V 875",
     devices.handshake && "M 790 440 V 1025 H 900",
+    ...outputs.map(paths => paths.wr),
   ]
     .filter(Boolean)
     .join(" ");
@@ -152,6 +157,9 @@ export function ControlLines() {
         {devices.pic && <ControlLine springs="bus.pic" d="M 521 595 V 730 H 450" />}
         {devices.timer && <ControlLine springs="bus.timer" d="M 563 595 V 875" />}
         {devices.handshake && <ControlLine springs="bus.handshake" d="M 710 595 V 950 H 900" />}
+        {outputs.map(paths => (
+          <ControlLine key={paths.device} springs={`bus.${paths.device}`} d={paths.cs} />
+        ))}
 
         {/* CPU/PIC */}
         {devices.pic && (
@@ -279,6 +287,17 @@ export function ControlLinesLegends() {
         </>
       )}
 
+      {devices.trafficLight && (
+        <VerticalLegend x={outputLayout("trafficLight", devices).csX}>
+          {translate("computer.chip-select.trafficLight")}
+        </VerticalLegend>
+      )}
+      {devices.sevenSegment && (
+        <VerticalLegend x={outputLayout("sevenSegment", devices).csX}>
+          {translate("computer.chip-select.sevenSegment")}
+        </VerticalLegend>
+      )}
+
       {devices.pic && (
         <>
           <ControlLineLegend className="left-[75px] top-[482px]">intr</ControlLineLegend>
@@ -294,6 +313,18 @@ export function ControlLinesLegends() {
         </>
       )}
     </>
+  );
+}
+
+/** Rótulo vertical junto a una línea de chip select que baja del bloque "Chip select". */
+function VerticalLegend({ x, children }: { x: number; children: React.ReactNode }) {
+  return (
+    <span
+      className="pointer-events-none absolute z-50 block font-mono text-xs font-bold tracking-wider text-stone-400 [writing-mode:vertical-rl]"
+      style={{ left: x - 16, top: 600 }}
+    >
+      {children}
+    </span>
   );
 }
 

@@ -19,6 +19,10 @@ export type DevicesConfiguration = {
   pic: boolean; // includes clock, f10 and timer
   pio: null | "switches-and-leds" | "printer";
   handshake: null | "printer";
+  /** Semáforo en el puerto 50h */
+  trafficLight?: boolean;
+  /** Display de 7 segmentos en el puerto 51h */
+  sevenSegment?: boolean;
 };
 
 /**
