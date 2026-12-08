@@ -16,6 +16,7 @@ import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
 
 import { useEditorFontSize } from "@/lib/settings";
+import { MissionCard } from "@/missions/MissionCard";
 
 import { getSavedProgram, syncStatePlugin } from "./files";
 import { lineHighlightField, readOnly } from "./methods";
@@ -138,6 +139,7 @@ export function Editor({ className }: { className?: string }) {
         className,
       )}
     >
+      <MissionCard />
       <div
         ref={ref}
         className="grow overflow-auto rounded-t-lg font-mono"
