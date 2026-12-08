@@ -11,7 +11,8 @@ export const ejemplos = [
 ; Cómo usarlo:
 ;  - Presioná F7 para avanzar UN ciclo y mirá el panel "Ciclo de instrucción".
 ;  - Cada paso muestra qué registro cambia y por qué.
-;  - Lo que cambió en el último paso queda marcado en ámbar.
+;  - Lo que cambió en el último paso queda marcado: registros en ámbar,
+;    celdas de memoria en celeste.
 ;
 ; Toda instrucción empieza igual, con la BÚSQUEDA (3 ciclos):
 ;   1. MAR ← IP       la CPU indica qué celda de memoria quiere leer

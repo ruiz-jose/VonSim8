@@ -19,6 +19,7 @@ import { programAddressesFrom, systemRoutineAddresses } from "@/computer/memory/
 import { dataAddressesAtom, programAddressesAtom } from "@/computer/memory/state";
 import { highlightCurrentInstruction, highlightLine, setReadOnly } from "@/editor/methods";
 import { programModifiedAtom } from "@/editor/state"; // Importar programModifiedAtom
+import { instructionEpochAtom } from "@/hooks/change-epoch";
 import { translate } from "@/lib/i18n";
 import { store } from "@/lib/jotai";
 import { posthog } from "@/lib/posthog";
@@ -1740,6 +1741,8 @@ async function executeThread(
         continue;
       }
       if (event.value.type === "cpu:cycle.start") {
+        // Nueva instrucción: borrar el resaltado de lo que cambió en la anterior
+        store.set(instructionEpochAtom, n => n + 1);
         currentInstructionName = event.value.instruction.name;
         currentInstructionModeid = event.value.instruction.willUse.id ? true : false;
         currentInstructionModeri = event.value.instruction.willUse.ri ? true : false;
