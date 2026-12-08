@@ -156,6 +156,19 @@ export function Settings({ className }: { className?: string }) {
 
       <Setting>
         <SettingInfo>
+          <SettingTitle>{translate("settings.explainLines.label")}</SettingTitle>
+          <SettingSubtitle>{translate("settings.explainLines.description")}</SettingSubtitle>
+        </SettingInfo>
+
+        <Switch
+          className="ml-8"
+          checked={settings.explainLines}
+          onCheckedChange={value => setSettings(prev => ({ ...prev, explainLines: value }))}
+        />
+      </Setting>
+
+      <Setting>
+        <SettingInfo>
           <SettingTitle>{translate("settings.statsCPU.label")}</SettingTitle>
         </SettingInfo>
 

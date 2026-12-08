@@ -30,6 +30,12 @@ export const settingsSchema = z.object({
   showBusValues: z.boolean().catch(true),
 
   /**
+   * Show the "explain this line" card when hovering (or tapping) an
+   * instruction in the editor.
+   */
+  explainLines: z.boolean().catch(true),
+
+  /**
    * Show or hide the CPU statistics.
    * Controls whether the CPU statistics are visible in the UI.
    */
