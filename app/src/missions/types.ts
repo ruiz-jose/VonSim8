@@ -14,9 +14,14 @@ export type MissionExpectation = {
   registers?: Partial<Record<MissionRegister, number>>;
   /** Variable → valor que tiene que quedar en su primer byte. */
   memory?: Record<string, number>;
+  /** Valor que tiene que quedar en el puerto del semáforo (50h). */
+  trafficLight?: number;
+  /** Texto que tiene que quedar en la pantalla (INT 7). */
+  screen?: string;
 };
 
-export type MissionLevel = "Primeros pasos" | "Decisiones" | "Bucles y tablas";
+/** Niveles del mapa, en el orden del programa de la materia. */
+export type MissionLevel = "registros" | "memoria" | "saltos" | "pila" | "interrupciones";
 
 export type Mission = {
   id: string;
@@ -30,6 +35,10 @@ export type Mission = {
   inputs: Record<string, number>;
   /** Variables donde el programa guarda resultados (tienen que existir). */
   outputs?: string[];
+  /** Instrucciones que el programa tiene que usar (por ejemplo PUSH y POP en la pila). */
+  requires?: string[];
+  /** Variables de entrada que son texto: se muestran entre comillas. */
+  textInputs?: string[];
   /** Juegos de datos con los que se prueba el programa. */
   cases: MissionData[];
   /** Resultado esperado para un juego de datos. */

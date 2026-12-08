@@ -1,8 +1,9 @@
 import clsx from "clsx";
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
 
 import { checkMission, describeData } from "./check";
+import { findLevel, type LevelInfo, newlyEarnedLevel } from "./levels";
 import { missions } from "./missions";
 import {
   activeMissionIdAtom,
@@ -23,11 +24,16 @@ import {
 export function MissionCard() {
   const [activeId, setActiveId] = useAtom(activeMissionIdAtom);
   const [result, setResult] = useAtom(missionResultAtom);
-  const setCompleted = useSetAtom(completedMissionsAtom);
+  const [completed, setCompleted] = useAtom(completedMissionsAtom);
   const [hintsShown, setHintsShown] = useState(0);
+  /** Insignia ganada con la última verificación (para festejarla). */
+  const [badge, setBadge] = useState<LevelInfo | null>(null);
   const mission = findMission(activeId);
 
-  useEffect(() => setHintsShown(0), [activeId]);
+  useEffect(() => {
+    setHintsShown(0);
+    setBadge(null);
+  }, [activeId]);
 
   if (!mission) return null;
 
@@ -35,6 +41,7 @@ export function MissionCard() {
     saveMissionCode(mission.id);
     const outcome = checkMission(mission, currentCode());
     setResult(outcome);
+    setBadge(outcome.ok ? newlyEarnedLevel(completed, mission.id) : null);
     if (outcome.ok) {
       setCompleted(prev => (prev.includes(mission.id) ? prev : [...prev, mission.id]));
     } else {
@@ -64,6 +71,7 @@ export function MissionCard() {
   };
 
   const hints = mission.hints.slice(0, hintsShown);
+  const level = findLevel(mission.level);
 
   return (
     <section
@@ -76,8 +84,14 @@ export function MissionCard() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="font-semibold text-sky-100">Misión: {mission.title}</span>
-            <span className="text-[11px] uppercase tracking-wider text-stone-500">
-              {mission.level}
+            <span
+              className={clsx(
+                "flex items-center gap-1 text-[11px] uppercase tracking-wider",
+                level.colors.text,
+              )}
+            >
+              <span className={clsx(level.icon, "size-3")} />
+              {level.title}
             </span>
           </div>
           <p className="text-stone-200">{mission.statement}</p>
@@ -146,10 +160,31 @@ export function MissionCard() {
           )}
         >
           {result.ok ? (
-            <p>
-              <span className="mr-1 font-bold text-mantis-300">✔ ¡Misión cumplida!</span>
-              Probé tu programa con {result.total} juegos de datos distintos y en todos dio bien.
-            </p>
+            <>
+              <p>
+                <span className="mr-1 font-bold text-mantis-300">✔ ¡Misión cumplida!</span>
+                Probé tu programa con {result.total} juegos de datos distintos y en todos dio bien.
+              </p>
+              {badge && (
+                <p
+                  data-testid="mission-badge"
+                  className="mt-2 flex items-center gap-2 font-medium text-stone-100"
+                >
+                  <span
+                    className={clsx(
+                      "flex size-8 shrink-0 items-center justify-center rounded-full border-2",
+                      badge.colors.earned,
+                    )}
+                  >
+                    <span className={clsx(badge.icon, "size-4", badge.colors.text)} />
+                  </span>
+                  <span>
+                    ¡Ganaste la insignia <strong>{badge.badge}</strong>! Completaste el nivel{" "}
+                    {badge.title}.
+                  </span>
+                </p>
+              )}
+            </>
           ) : (
             <>
               <p>
@@ -158,7 +193,8 @@ export function MissionCard() {
               </p>
               {result.data && (
                 <p className="mt-1 text-xs text-stone-300">
-                  Probé con <span className="font-mono">{describeData(result.data)}</span>
+                  Probé con{" "}
+                  <span className="font-mono">{describeData(result.data, mission.textInputs)}</span>
                   {result.passed > 0 &&
                     ` (con ${result.passed === 1 ? "el primer juego de datos" : `los primeros ${result.passed}`} sí funcionó)`}
                   . Cargá esos valores en el código y corré el programa para ver qué pasa.

@@ -13,11 +13,24 @@ const hex = (n: number) => `${(n & 0xff).toString(16).toUpperCase().padStart(2, 
 /** En decimal (como se escriben los datos en el código) y en hexa (como los muestra la memoria). */
 const show = (n: number) => `${n & 0xff} (${hex(n)})`;
 
-/** "A = 10 · B = 20" o "TABLA = 0, 3, 0", en decimal como en el código inicial. */
-export function describeData(data: MissionData): string {
+/**
+ * "A = 10 · B = 20" o "TABLA = 0, 3, 0", en decimal como en el código inicial.
+ * Las variables de texto van entre comillas: MSG = "Hola!".
+ */
+export function describeData(data: MissionData, textInputs: string[] = []): string {
   return Object.entries(data)
-    .map(([name, values]) => `${name} = ${values.map(v => v & 0xff).join(", ")}`)
+    .map(([name, values]) =>
+      textInputs.includes(name)
+        ? `${name} = "${String.fromCharCode(...values)}"`
+        : `${name} = ${values.map(v => v & 0xff).join(", ")}`,
+    )
     .join(" · ");
+}
+
+/** "PUSH", "PUSH y POP", "INT, IRET y OUT". */
+function listWords(words: string[]): string {
+  if (words.length <= 1) return words.join("");
+  return `${words.slice(0, -1).join(", ")} y ${words[words.length - 1]}`;
 }
 
 function lineOf(source: string, offset: number): number {
@@ -50,7 +63,13 @@ function withInputs(program: AssembleResultSuccess, data: MissionData): Assemble
 }
 
 type RunOutcome =
-  | { kind: "halted"; registers: Record<MissionRegister, number>; memory: number[] }
+  | {
+      kind: "halted";
+      registers: Record<MissionRegister, number>;
+      memory: number[];
+      trafficLight: number;
+      screen: string;
+    }
   | { kind: "error"; message: string }
   | { kind: "timeout" };
 
@@ -60,7 +79,15 @@ function run(program: AssembleResultSuccess): RunOutcome {
   simulator.loadProgram({
     program,
     data: "clean",
-    devices: { keyboardAndScreen: false, pic: false, pio: null, handshake: null },
+    devices: {
+      // La pantalla se conecta para las misiones con INT 7.
+      keyboardAndScreen: usesINT,
+      pic: false,
+      pio: null,
+      handshake: null,
+      trafficLight: true,
+      sevenSegment: true,
+    },
     hasORG: program.hasORG,
     hasORG20hAtStart: program.hasORG20hAtStart,
     hasINTOrInterruptDevices: usesINT,
@@ -82,6 +109,8 @@ function run(program: AssembleResultSuccess): RunOutcome {
           DL: cpuState.DX & 0xff,
         },
         memory: state.memory as number[],
+        trafficLight: Number(state.io.trafficLight ?? 0) & 0xff,
+        screen: typeof state.io.screen === "string" ? state.io.screen : "",
       };
     }
     const event = step.value as SimulatorEvent;
@@ -148,6 +177,15 @@ export function checkMission(mission: Mission, source: string): MissionResult {
       );
     }
   }
+  const missing = (mission.requires ?? []).filter(
+    name => !program.instructions.some(i => i.instruction === name),
+  );
+  if (missing.length > 0) {
+    return fail(
+      `Esta misión pide usar ${listWords(mission.requires!)}, y tu programa no usa ${listWords(missing)}.`,
+      null,
+    );
+  }
   for (const name of mission.outputs ?? []) {
     if (!findVariable(program, name)) {
       return fail(`Falta la variable ${name}, donde tiene que quedar el resultado.`, null);
@@ -187,6 +225,22 @@ export function checkMission(mission: Mission, source: string): MissionResult {
           passed,
         );
       }
+    }
+    if (expected.trafficLight !== undefined && outcome.trafficLight !== expected.trafficLight) {
+      return fail(
+        `El semáforo tenía que quedar en ${show(expected.trafficLight)}, pero quedó en ${show(outcome.trafficLight)}.`,
+        data,
+        passed,
+      );
+    }
+    if (expected.screen !== undefined && outcome.screen !== expected.screen) {
+      return fail(
+        outcome.screen === ""
+          ? `La pantalla tenía que mostrar "${expected.screen}", pero quedó vacía.`
+          : `La pantalla tenía que mostrar "${expected.screen}", pero mostró "${outcome.screen}".`,
+        data,
+        passed,
+      );
     }
     passed++;
   }
