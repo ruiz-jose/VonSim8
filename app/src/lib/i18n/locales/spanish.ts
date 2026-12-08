@@ -179,6 +179,12 @@ export const spanish: Locale = {
       description: "Muestra el dato que viaja por el bus en cada animación.",
     },
 
+    explainLines: {
+      label: "Explicame esta línea",
+      description:
+        "Al pasar el mouse o tocar una instrucción del editor, muestra qué hace, qué cambia y un ejemplo.",
+    },
+
     statsCPU: {
       label: "Estadísticas CPU",
     },

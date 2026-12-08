@@ -1,0 +1,63 @@
+/** Nombre en lenguaje común de cada puerto de E/S de VonSim8. */
+export function portName(address: number | null): string {
+  if (address === null) return "un dispositivo";
+  switch (address) {
+    case 0x10:
+      return "CONT del timer: cuenta los segundos";
+    case 0x11:
+      return "COMP del timer: valor con el que interrumpe";
+    case 0x20:
+      return "EOI del PIC: avisa que terminó la interrupción";
+    case 0x21:
+      return "IMR del PIC: qué interrupciones están bloqueadas";
+    case 0x22:
+      return "IRR del PIC: interrupciones pedidas";
+    case 0x23:
+      return "ISR del PIC: interrupción que se está atendiendo";
+    case 0x30:
+      return "PA del PIO: las llaves";
+    case 0x31:
+      return "PB del PIO: las luces (LEDs)";
+    case 0x32:
+      return "CA del PIO: configura PA (1 = entrada, 0 = salida)";
+    case 0x33:
+      return "CB del PIO: configura PB (1 = entrada, 0 = salida)";
+    case 0x40:
+      return "DATO del Handshake: carácter para la impresora";
+    case 0x41:
+      return "ESTADO del Handshake: impresora ocupada o lista";
+    case 0x50:
+      return "el semáforo";
+    case 0x51:
+      return "el display de 7 segmentos";
+  }
+  if (address >= 0x24 && address <= 0x2b)
+    return `INT${address - 0x24} del PIC: número de interrupción de esa línea`;
+  return "un puerto sin dispositivo";
+}
+
+const LIGHTS = ["rojo", "amarillo", "verde"];
+const SEGMENTS = ["a", "b", "c", "d", "e", "f", "g"];
+
+/** Qué se ve en el dispositivo después de escribir `value` (solo salidas visibles). */
+export function outputEffect(address: number | null, value: number): string | null {
+  const on = (names: string[]) => names.filter((_, bit) => value & (1 << bit));
+  if (address === 0x50) {
+    const lit = on(LIGHTS);
+    return lit.length ? `Se enciende: ${lit.join(" y ")}.` : "Se apagan las tres luces.";
+  }
+  if (address === 0x51) {
+    const lit = on(SEGMENTS);
+    const dot = value & 0x80 ? " y el punto" : "";
+    return lit.length || dot
+      ? `Segmentos encendidos: ${lit.join(", ") || "ninguno"}${dot}.`
+      : "El display queda apagado.";
+  }
+  if (address === 0x31) {
+    const lit = [0, 1, 2, 3, 4, 5, 6, 7].filter(bit => value & (1 << bit));
+    return lit.length
+      ? `Se encienden los LEDs ${lit.join(", ")} (si PB está configurado como salida).`
+      : "Se apagan todos los LEDs.";
+  }
+  return null;
+}

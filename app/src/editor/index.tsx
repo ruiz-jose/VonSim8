@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useEditorFontSize } from "@/lib/settings";
 import { MissionCard } from "@/missions/MissionCard";
 
+import { explainLines } from "./explain";
 import { getSavedProgram, syncStatePlugin } from "./files";
 import { lineHighlightField, readOnly } from "./methods";
 import { StatusBar } from "./StatusBar";
@@ -124,6 +125,7 @@ export function Editor({ className }: { className?: string }) {
             ...vscodeKeymap.filter(binding => !(binding.key === "Tab" && binding.shift)),
           ]),
           VonSim(),
+          explainLines(),
         ],
       }),
       parent: element,

@@ -177,6 +177,12 @@ export const english = {
       description: "Shows the value travelling along the bus in each animation.",
     },
 
+    explainLines: {
+      label: "Explain this line",
+      description:
+        "Hovering or tapping an instruction in the editor shows what it does, what it changes and an example.",
+    },
+
     statsCPU: {
       label: "CPU Statistics",
     },
