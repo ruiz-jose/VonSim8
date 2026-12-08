@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useAtomValue } from "jotai";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 
 import { PHASE_DESCRIPTIONS } from "./cycle-explanations";
 import { phaseOfStage } from "./cycle-phase";
@@ -53,7 +53,7 @@ const DEFAULT_STYLE: StageStyle = {
 
 const styleFor = (stage: string) => PHASE_STYLES[phaseOfStage(stage).phase] ?? DEFAULT_STYLE;
 
-function PhaseHeader({ stage }: { stage: string }) {
+function PhaseHeader({ stage, showDescription }: { stage: string; showDescription: boolean }) {
   const { phase } = phaseOfStage(stage);
   const style = styleFor(stage);
   return (
@@ -62,8 +62,10 @@ function PhaseHeader({ stage }: { stage: string }) {
         {style.icon}
       </span>
       <div className="min-w-0">
-        <h4 className={clsx("text-sm font-bold", style.title)}>{phase}</h4>
-        {PHASE_DESCRIPTIONS[phase] && (
+        <h4 className={clsx("text-sm font-bold", style.title)} title={PHASE_DESCRIPTIONS[phase]}>
+          {phase}
+        </h4>
+        {showDescription && PHASE_DESCRIPTIONS[phase] && (
           <p className="text-xs leading-tight text-stone-400">{PHASE_DESCRIPTIONS[phase]}</p>
         )}
       </div>
@@ -81,14 +83,21 @@ type StepCardProps = {
 function StepCard({ msg, isCurrent, result }: StepCardProps) {
   const style = styleFor(msg.stage);
   const { detail } = phaseOfStage(msg.stage);
+  // Solo el paso actual muestra su explicación; los anteriores la muestran al tocarlos
+  const [open, setOpen] = useState(false);
+  const showExplanation = isCurrent || open;
+  const canToggle = !isCurrent && Boolean(msg.explanation);
   return (
     <li
       aria-current={isCurrent ? "step" : undefined}
       className={clsx(
-        "ml-6 flex gap-2.5 rounded-lg border-l-2 py-1.5 pl-3 pr-2 transition-colors",
+        "ml-6 flex gap-2.5 rounded-xl border-l-2 py-1.5 pl-3 pr-2 transition-colors",
         style.card,
         isCurrent ? "ring-2 ring-white/40" : "opacity-75",
+        canToggle && "cursor-pointer hover:opacity-100",
       )}
+      onClick={canToggle ? () => setOpen(o => !o) : undefined}
+      title={canToggle ? (open ? "Ocultar explicación" : "Ver explicación") : undefined}
     >
       <span
         className={clsx(
@@ -104,7 +113,7 @@ function StepCard({ msg, isCurrent, result }: StepCardProps) {
           <code className={clsx("font-mono text-xs font-semibold", style.text)}>{msg.action}</code>
           {detail && <span className="text-[10px] italic text-stone-400">{detail}</span>}
         </div>
-        {msg.explanation && (
+        {showExplanation && msg.explanation && (
           <p
             className={clsx(
               "mt-0.5 text-xs leading-snug",
@@ -189,6 +198,44 @@ export function CycleStepList({
       {groups.map((steps, groupIndex) => {
         const isLastGroup = groupIndex === groups.length - 1;
         const showSummary = !isLastGroup || lastInstructionComplete;
+        if (!isLastGroup) {
+          // Instrucciones anteriores: una sola línea; los pasos se ven al abrirla
+          const firstIndex = index + 1;
+          index += steps.length;
+          return (
+            <li key={groupIndex} className="list-none">
+              <details className="group rounded-xl border border-stone-700 bg-stone-800/40">
+                <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-1.5 text-xs text-stone-300 hover:text-white [&::-webkit-details-marker]:hidden">
+                  <span
+                    aria-hidden="true"
+                    className="icon-[lucide--chevron-right] size-3.5 shrink-0 transition-transform group-open:rotate-90"
+                  />
+                  <span className="font-mono font-bold text-mantis-300">
+                    {steps[0].instruction ?? "Instrucción"}
+                  </span>
+                  <span className="ml-auto text-stone-400">
+                    {steps.length} {steps.length === 1 ? "ciclo" : "ciclos"}
+                  </span>
+                </summary>
+                <ol className="space-y-1.5 px-1 pb-2 pt-1">
+                  {steps.map((msg, i) => (
+                    <Fragment key={i}>
+                      <StepCard
+                        msg={msg}
+                        isCurrent={false}
+                        result={practice?.results[firstIndex + i]}
+                      />
+                      {showInterruptCheck && msg.intCheck && (
+                        <InterruptCheckRow check={msg.intCheck} />
+                      )}
+                    </Fragment>
+                  ))}
+                  {showSummary && <InstructionSummaryCard summary={summarizeInstruction(steps)} />}
+                </ol>
+              </details>
+            </li>
+          );
+        }
         return (
           <Fragment key={groupIndex}>
             {steps[0].instruction && (
@@ -207,7 +254,16 @@ export function CycleStepList({
               const isCurrent = !liveStep && index === messages.length - 1;
               return (
                 <Fragment key={i}>
-                  {isNewPhase && <PhaseHeader stage={msg.stage} />}
+                  {isNewPhase && (
+                    <PhaseHeader
+                      stage={msg.stage}
+                      // La descripción de la fase solo en la fase que se está viendo
+                      showDescription={
+                        phaseOfStage(msg.stage).phase ===
+                        phaseOfStage(steps[steps.length - 1].stage).phase
+                      }
+                    />
+                  )}
                   <StepCard msg={msg} isCurrent={isCurrent} result={practice?.results[index]} />
                   {showInterruptCheck && msg.intCheck && <InterruptCheckRow check={msg.intCheck} />}
                 </Fragment>
