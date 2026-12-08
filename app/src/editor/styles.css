@@ -1,8 +1,13 @@
 .cm-editor {
   height: 100%;
   width: 100%;
-  background: linear-gradient(to bottom right, #1c1917, #292524, #1c1917);
-  color: white;
+  background: linear-gradient(
+    to bottom right,
+    rgb(var(--c-stone-900)),
+    rgb(var(--c-stone-800)),
+    rgb(var(--c-stone-900))
+  );
+  color: rgb(var(--c-white));
 
   .cm-scroller {
     overflow: auto;
@@ -13,11 +18,11 @@
   .cm-activeLine {
     background: linear-gradient(
       to right,
-      rgba(132, 204, 22, 0.08),
-      rgba(132, 204, 22, 0.05),
+      rgb(var(--c-lime-500) / 0.08),
+      rgb(var(--c-lime-500) / 0.05),
       transparent
     );
-    border-left: 2px solid rgba(132, 204, 22, 0.4);
+    border-left: 2px solid rgb(var(--c-lime-500) / 0.4);
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     position: relative;
   }
@@ -29,7 +34,7 @@
     top: 0;
     bottom: 0;
     width: 2px;
-    background: linear-gradient(to bottom, transparent, #84cc16, transparent);
+    background: linear-gradient(to bottom, transparent, rgb(var(--c-lime-500)), transparent);
     opacity: 0.6;
   }
 
@@ -146,7 +151,7 @@
   .cm-current-instruction .cm-line {
     text-shadow: 0 0 3px rgba(147, 197, 253, 0.4);
     font-weight: 600;
-    color: rgba(255, 255, 255, 1);
+    color: rgb(var(--c-white) / 1);
     background: rgba(59, 130, 246, 0.05);
     padding: 1px 4px;
     border-radius: 2px;
@@ -276,49 +281,49 @@
   &:not(.cm-focused) .cm-activeLine {
     background: linear-gradient(
       to right,
-      rgba(120, 113, 108, 0.15),
-      rgba(120, 113, 108, 0.08),
+      rgb(var(--c-stone-500) / 0.15),
+      rgb(var(--c-stone-500) / 0.08),
       transparent
     );
-    border-left: 2px solid rgba(120, 113, 108, 0.4);
+    border-left: 2px solid rgb(var(--c-stone-500) / 0.4);
   }
 
   &:not(.cm-focused) .cm-activeLine::before {
-    background: linear-gradient(to bottom, transparent, #78716c, transparent);
+    background: linear-gradient(to bottom, transparent, rgb(var(--c-stone-500)), transparent);
     opacity: 0.4;
   }
 
   .cm-content {
-    caret-color: #84cc16;
+    caret-color: rgb(var(--c-lime-500));
   }
 
   &.cm-focused {
     outline: none !important;
-    box-shadow: 0 0 0 1px rgba(132, 204, 22, 0.2);
+    box-shadow: 0 0 0 1px rgb(var(--c-lime-500) / 0.2);
   }
 
   &.cm-focused .cm-cursor {
-    border-left: 2px solid #84cc16;
+    border-left: 2px solid rgb(var(--c-lime-500));
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   }
 
   &.cm-focused .cm-selectionBackground,
   ::selection {
-    background-color: rgba(132, 204, 22, 0.2) !important;
+    background-color: rgb(var(--c-lime-500) / 0.2) !important;
   }
 
   &:not(.cm-focused) .cm-selectionBackground {
-    background-color: rgba(120, 113, 108, 0.3);
+    background-color: rgb(var(--c-stone-500) / 0.3);
   }
 
   .cm-gutters {
-    border-right: 1px solid rgba(120, 113, 108, 0.5);
-    background: linear-gradient(to bottom, #292524, #1c1917);
+    border-right: 1px solid rgb(var(--c-stone-500) / 0.5);
+    background: linear-gradient(to bottom, rgb(var(--c-stone-800)), rgb(var(--c-stone-900)));
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   }
 
   .cm-gutterElement {
-    color: #a8a29e;
+    color: rgb(var(--c-stone-400));
     padding-left: 12px !important;
     padding-right: 12px !important;
     font-family:
@@ -330,11 +335,11 @@
   .cm-activeLineGutter {
     background: linear-gradient(
       to right,
-      rgba(132, 204, 22, 0.15),
-      rgba(132, 204, 22, 0.08),
+      rgb(var(--c-lime-500) / 0.15),
+      rgb(var(--c-lime-500) / 0.08),
       transparent
     );
-    color: #d9f99d;
+    color: rgb(var(--c-lime-200));
     font-weight: 600;
     position: relative;
   }
@@ -346,31 +351,31 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background: linear-gradient(to bottom, transparent, #84cc16, transparent);
+    background: linear-gradient(to bottom, transparent, rgb(var(--c-lime-500)), transparent);
     opacity: 0.5;
   }
 
   &:not(.cm-focused) .cm-activeLineGutter {
     background: linear-gradient(
       to right,
-      rgba(120, 113, 108, 0.2),
-      rgba(120, 113, 108, 0.1),
+      rgb(var(--c-stone-500) / 0.2),
+      rgb(var(--c-stone-500) / 0.1),
       transparent
     );
-    color: #e7e5e4;
+    color: rgb(var(--c-stone-200));
   }
 
   &:not(.cm-focused) .cm-activeLineGutter::before {
-    background: linear-gradient(to bottom, transparent, #78716c, transparent);
+    background: linear-gradient(to bottom, transparent, rgb(var(--c-stone-500)), transparent);
     opacity: 0.3;
   }
 
   .cm-tooltip {
-    border: 1px solid #78716c;
-    background: linear-gradient(to bottom right, #1c1917, #292524);
+    border: 1px solid rgb(var(--c-stone-500));
+    background: linear-gradient(to bottom right, rgb(var(--c-stone-900)), rgb(var(--c-stone-800)));
     max-width: 24rem;
     line-height: 1.25;
-    color: white;
+    color: rgb(var(--c-white));
     border-radius: 0.5rem;
     font-family: ui-sans-serif, system-ui, sans-serif;
     font-weight: 300;
@@ -406,11 +411,11 @@
   .cm-lineNumbers .cm-gutterElement.cm-activeLineGutter {
     background: linear-gradient(
       to right,
-      rgba(132, 204, 22, 0.2),
-      rgba(132, 204, 22, 0.1),
+      rgb(var(--c-lime-500) / 0.2),
+      rgb(var(--c-lime-500) / 0.1),
       transparent
     );
-    color: #d9f99d;
+    color: rgb(var(--c-lime-200));
     font-weight: 600;
   }
 
@@ -450,41 +455,45 @@
   }
 
   .cm-scroller::-webkit-scrollbar-track {
-    background-color: rgba(120, 113, 108, 0.5);
+    background-color: rgb(var(--c-stone-500) / 0.5);
   }
 
   .cm-scroller::-webkit-scrollbar-thumb {
-    background-color: #78716c;
+    background-color: rgb(var(--c-stone-500));
     border-radius: 9999px;
     transition: background-color 0.2s;
   }
 
   .cm-scroller::-webkit-scrollbar-thumb:hover {
-    background-color: #a8a29e;
+    background-color: rgb(var(--c-stone-400));
   }
 
   .cm-scroller::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(132, 204, 22, 0.5);
+    background-color: rgb(var(--c-lime-500) / 0.5);
   }
 
   /* Mejoras para el cursor y selección */
   .cm-cursor {
-    border-left: 2px solid #84cc16;
+    border-left: 2px solid rgb(var(--c-lime-500));
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   }
 
   .cm-selectionBackground {
-    background-color: rgba(132, 204, 22, 0.2);
+    background-color: rgb(var(--c-lime-500) / 0.2);
   }
 
   /* Mejoras para tooltips y autocompletado */
   .cm-tooltip {
     backdrop-filter: blur(4px);
-    border-color: rgba(120, 113, 108, 0.5);
+    border-color: rgb(var(--c-stone-500) / 0.5);
   }
 
   .cm-tooltip.cm-tooltip-autocomplete {
-    background: linear-gradient(to bottom right, rgba(28, 25, 23, 0.95), rgba(41, 37, 36, 0.95));
+    background: linear-gradient(
+      to bottom right,
+      rgb(var(--c-stone-900) / 0.95),
+      rgb(var(--c-stone-800) / 0.95)
+    );
   }
 
   .cm-tooltip.cm-tooltip-autocomplete > ul {
@@ -497,12 +506,12 @@
   }
 
   .cm-tooltip.cm-tooltip-autocomplete > ul > li:hover {
-    background-color: rgba(132, 204, 22, 0.2);
+    background-color: rgb(var(--c-lime-500) / 0.2);
   }
 
   .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
-    background-color: rgba(132, 204, 22, 0.3);
-    color: #d9f99d;
+    background-color: rgb(var(--c-lime-500) / 0.3);
+    color: rgb(var(--c-lime-200));
   }
 }
 
@@ -531,8 +540,8 @@
   max-width: 28rem;
   border: 1px solid rgba(248, 113, 113, 0.4);
   border-radius: 0.5rem;
-  background: #1c1917;
-  color: #f5f5f4;
+  background: rgb(var(--c-stone-900));
+  color: rgb(var(--c-stone-100));
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 0.875rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -547,7 +556,7 @@
 .cm-editor .cm-diagnosticSource {
   margin-top: 0.25rem;
   font-size: 0.75rem;
-  color: #a8a29e;
+  color: rgb(var(--c-stone-400));
   opacity: 1;
 }
 

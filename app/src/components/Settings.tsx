@@ -14,6 +14,7 @@ import { stopAllAnimations } from "@/computer/shared/animate";
 import { useTranslate } from "@/lib/i18n";
 import { HANDSHAKE_CONNECTIONS, PIO_CONNECTIONS, useSettings } from "@/lib/settings";
 import { defaultSettings } from "@/lib/settings/schema";
+import { isLightTheme, setTheme } from "@/lib/theme";
 
 export const settingsOpenAtom = atom(false);
 
@@ -32,6 +33,22 @@ export function Settings({ className }: { className?: string }) {
       <h3 className="flex items-center gap-2 border-b border-stone-600 py-2 pl-4 text-xl font-semibold">
         <span className="icon-[lucide--settings] size-6" /> {translate("settings.title")}
       </h3>
+
+      <Setting>
+        <SettingInfo>
+          <SettingTitle>
+            <span className="icon-[lucide--sun] size-6" />
+            {translate("settings.theme.label")}
+          </SettingTitle>
+          <SettingSubtitle>{translate("settings.theme.description")}</SettingSubtitle>
+        </SettingInfo>
+
+        <Switch
+          className="ml-8"
+          checked={isLightTheme()}
+          onCheckedChange={value => setTheme(value ? "light" : "dark")}
+        />
+      </Setting>
 
       <Setting>
         <SettingInfo>

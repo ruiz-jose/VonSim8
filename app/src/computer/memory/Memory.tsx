@@ -13,6 +13,8 @@ import {
   showSPAtom,
 } from "@/computer/cpu/state";
 import { dataAddressesAtom, programAddressesAtom } from "@/computer/memory/state";
+import { kindColors } from "@/computer/shared/kind-colors";
+import { KindLegend } from "@/computer/shared/KindLegend";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { useChangeHighlight } from "@/hooks/useChangeHighlight";
 import { useTranslate } from "@/lib/i18n";
@@ -84,15 +86,18 @@ export function Memory() {
 
   return (
     <div
-      className="absolute left-[800px] top-[-160px] z-10 size-auto rounded-lg border border-stone-600 bg-stone-900 shadow-2xl [&_*]:z-20"
+      className="absolute left-[800px] top-[-160px] z-10 size-auto rounded-2xl border border-stone-700 bg-stone-900 shadow-2xl [&_*]:z-20"
       data-testid="memory-component"
     >
-      <span className="block w-min rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-mantis-700 px-2 py-1 text-3xl text-white shadow">
-        {translate("computer.memory.name")}
-      </span>
+      <div className="flex items-center justify-between gap-4 pr-4">
+        <span className="block w-min rounded-br-xl rounded-tl-2xl bg-mantis-700 px-3 py-1 text-3xl text-white shadow">
+          {translate("computer.memory.name")}
+        </span>
+        <KindLegend />
+      </div>
 
       <div className="m-4 overflow-x-auto">
-        <table className="mx-auto w-auto min-w-[600px] border-separate text-center font-mono text-base">
+        <table className="mx-auto w-auto min-w-[600px] border-separate border-spacing-[3px] text-center font-mono text-base">
           <thead>
             <tr>
               <th></th>
@@ -100,8 +105,8 @@ export function Memory() {
                 <th
                   key={index}
                   className={clsx(
-                    "relative size-10 border border-gray-500 bg-mantis-700 text-white",
-                    index % 4 === 0 && index !== 0 ? "border-l-4 border-mantis-600" : "",
+                    "relative h-7 w-10 p-0 text-sm font-semibold text-stone-400",
+                    index % 4 === 0 && index !== 0 && "pl-1.5",
                   )}
                 >
                   <span className="inline-flex items-center">
@@ -117,13 +122,13 @@ export function Memory() {
           </thead>
           <tbody>
             {renderMemoryRows().map((row, rowIndex) => (
-              <tr
-                key={rowIndex}
-                className={
-                  rowIndex % 4 === 0 && rowIndex !== 0 ? "border-t-4 border-mantis-600" : ""
-                }
-              >
-                <th className="relative size-10 border border-gray-500 bg-mantis-700 text-white">
+              <tr key={rowIndex}>
+                <th
+                  className={clsx(
+                    "relative size-10 p-0 pr-1 text-sm font-semibold text-stone-400",
+                    rowIndex % 4 === 0 && rowIndex !== 0 && "pt-1.5",
+                  )}
+                >
                   <span className="inline-flex items-center">
                     {rowIndex.toString(16).toUpperCase()}
                     {/* Flecha en fila donde apunta IP */}
@@ -136,8 +141,10 @@ export function Memory() {
                   <td
                     key={cellIndex}
                     className={clsx(
-                      "size-10 border border-gray-500 p-0 transition-shadow duration-200",
-                      cellIndex % 4 === 0 && cellIndex !== 0 ? "border-l-4 border-mantis-600" : "",
+                      "size-10 p-0 transition-shadow duration-200",
+                      // Un pequeño espacio cada 4 columnas y filas para ubicarse más rápido
+                      cellIndex % 4 === 0 && cellIndex !== 0 && "pl-1.5",
+                      rowIndex % 4 === 0 && rowIndex !== 0 && "pt-1.5",
                     )}
                   >
                     <MemoryCell
@@ -264,7 +271,7 @@ function MemoryCell({
   // a qué rutina apunta cada entrada
   const interruptBorder =
     vectorStyle?.border ??
-    (routineKind ? vectorRoutineStyles[routineKind].border : "border-l-4 border-orange-500");
+    (routineKind ? vectorRoutineStyles[routineKind].border : kindColors.io.border);
 
   return (
     <Popover>
@@ -275,7 +282,7 @@ function MemoryCell({
           aria-label={`${title}: ${value.toString("hex")}${label ? ` (${label})` : ""}${vectorText ? `, vector de interrupciones, ${vectorText}` : ""}${stackText ? `, ${stackText}` : ""}${changed ? ", cambió en el último paso" : ""}`}
           data-changed={changed ? "true" : undefined}
           className={clsx(
-            "relative flex size-10 cursor-pointer select-none items-center justify-center border font-mono text-base transition-all duration-200",
+            "relative flex size-10 cursor-pointer select-none items-center justify-center rounded-md border border-stone-700 font-mono text-base transition-all duration-200",
             // Colores de fondo y borde según tipo
             isIP
               ? "z-10 shadow-lg shadow-red-500/50 outline outline-2 outline-red-500 ring-2 ring-red-500 ring-offset-2"
@@ -293,14 +300,14 @@ function MemoryCell({
             isWritten ? "underline decoration-red-400 decoration-2 underline-offset-1" : "",
             isInterruptVector && !isSP && !isStackData ? interruptBorder : "",
             isProgramAddress && !isSP && !isStackData && !isInterruptVector
-              ? "border-l-4 border-blue-500"
+              ? kindColors.code.border
               : "",
             isDataAddress && !isSP && !isStackData && !isProgramAddress && !isInterruptVector
-              ? "border-l-4 border-green-500"
+              ? kindColors.data.border
               : "",
             // Agregar bordes laterales para stack data y SP
-            isStackData && !isSP ? "border-l-4 border-yellow-500" : "",
-            isSP ? "border-l-4 border-yellow-400" : "",
+            isStackData && !isSP ? kindColors.stack.border : "",
+            isSP ? "border-l-4 border-l-yellow-400" : "",
             // Color de texto consistente
             "text-stone-100",
             // Hover y animación de destello
@@ -340,7 +347,10 @@ function MemoryCell({
           {isDataAddress && !isSP && !isStackData && !isProgramAddress && !isInterruptVector && (
             // Si el dato tiene nombre de variable, mostrarlo para conectar el código con la memoria
             <span
-              className="pointer-events-none absolute left-0.5 top-0.5 max-w-[34px] truncate rounded bg-green-900/80 px-0.5 font-sans text-[10px] font-semibold text-green-300"
+              className={clsx(
+                "pointer-events-none absolute left-0.5 top-0.5 max-w-[34px] truncate rounded px-0.5 font-sans text-[10px] font-semibold",
+                kindColors.data.badge,
+              )}
               title={label ? `Variable ${label}` : "Dato"}
               style={{ lineHeight: 1 }}
             >
