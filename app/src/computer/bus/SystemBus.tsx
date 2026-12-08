@@ -1,6 +1,6 @@
 import { ChipSelect } from "./ChipSelect";
 import { ControlLines, ControlLinesLegends } from "./ControlLines";
-import { DataLines } from "./DataLines";
+import { DataLines, SystemBusLabels } from "./DataLines";
 
 export function SystemBus() {
   return (
@@ -8,6 +8,7 @@ export function SystemBus() {
       <DataLines />
       <ControlLines />
       <ControlLinesLegends />
+      <SystemBusLabels />
       <ChipSelect />
     </>
   );

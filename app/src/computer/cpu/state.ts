@@ -152,7 +152,24 @@ export const cycleAtom = atom<Cycle>({ phase: "stopped" });
 
 export const aluOperationAtom = atom("ADD");
 
+/** Última operación que hizo la ALU, para mostrarla grande en el diagrama. */
+export type AluSnapshot = {
+  operation: string;
+  left: number;
+  right: number;
+  result: number;
+  flags: number;
+  prevFlags: number;
+  /** Instrucción en la que se hizo (ver instructionEpochAtom) */
+  epoch: number;
+};
+
+export const aluSnapshotAtom = atom<AluSnapshot | null>(
+  null as AluSnapshot | null,
+) as PrimitiveAtom<AluSnapshot | null>;
+
 export function resetCPUState(computer: ComputerState, clearRegisters = false) {
+  store.set(aluSnapshotAtom, null);
   if (clearRegisters) {
     store.set(registerAtoms.AL, Byte.zero(8));
     store.set(registerAtoms.BL, Byte.zero(8));

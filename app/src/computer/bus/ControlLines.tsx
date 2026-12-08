@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 
+import { BusArrow } from "@/computer/bus/DataLines";
 import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
 import { animated, getSpring, SimplePathKey } from "@/computer/shared/springs";
 import { outputLayout } from "@/computer/simple-outputs/layout";
@@ -77,7 +78,7 @@ export function ControlLines() {
           d={rdPath}
         />
         <path
-          className="fill-none stroke-stone-700 stroke-[4px]"
+          className="fill-none stroke-red-500/45 stroke-[4px]"
           strokeLinejoin="round"
           d={rdPath}
         />
@@ -117,7 +118,7 @@ export function ControlLines() {
           d={wrPath}
         />
         <path
-          className="fill-none stroke-stone-700 stroke-[4px]"
+          className="fill-none stroke-red-500/45 stroke-[4px]"
           strokeLinejoin="round"
           d={wrPath}
         />
@@ -150,6 +151,10 @@ export function ControlLines() {
             }}
           />
         )}
+
+        {/* Flechas: las señales rd y wr salen de la CPU hacia la memoria */}
+        <BusArrow x={798} y={420} dir="right" size={5} className="fill-red-400" />
+        <BusArrow x={798} y={440} dir="right" size={5} className="fill-red-400" />
 
         {/* Chip select */}
 
@@ -212,7 +217,7 @@ function ControlLine({ d, springs }: { d: string; springs: SimplePathKey }) {
   return (
     <>
       <path className="fill-none stroke-stone-900 stroke-[6px]" strokeLinejoin="round" d={d} />
-      <path className="fill-none stroke-stone-700 stroke-[3px]" strokeLinejoin="round" d={d} />
+      <path className="fill-none stroke-red-500/40 stroke-[3px]" strokeLinejoin="round" d={d} />
       <animated.path
         d={d}
         className="fill-none stroke-red-500 stroke-[3px] drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"

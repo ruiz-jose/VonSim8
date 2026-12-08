@@ -79,6 +79,18 @@ export function AddressBus({ showSP, showri }: AddressBusProps) {
         />
       ))}
 
+      {/* Color del bus de direcciones (azul) sobre los caminos que llevan direcciones */}
+      <g className="opacity-50">
+        {paths.slice(0, 5).map((d, index) => (
+          <path
+            key={index}
+            className="fill-none stroke-blue-500 stroke-[3px]"
+            strokeLinejoin="round"
+            d={d}
+          />
+        ))}
+      </g>
+
       {/* Luego los paths animados (azules) para que queden arriba */}
       <animated.path
         d={path}

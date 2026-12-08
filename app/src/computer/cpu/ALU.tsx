@@ -8,13 +8,14 @@ import { programUsesInterruptsAtom } from "@/computer/simple-view";
 import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
+import { AluResultCard } from "./AluResultCard";
 import { type DataRegister, generateDataPath } from "./DataBus";
 import { aluOperationAtom, cycleAtom, registerAtoms } from "./state";
 
 /**
  * ALU component, to be used inside <CPU />
  */
-export function ALU() {
+export function ALU({ active = false, dimmed = false }: { active?: boolean; dimmed?: boolean }) {
   const FLAGS = useAtomValue(registerAtoms.FLAGS);
   const result = useAtomValue(registerAtoms.result);
   const left = useAtomValue(registerAtoms.left);
@@ -253,10 +254,10 @@ export function ALU() {
             style={getSpring("cpu.alu.operands")}
           />
         )}
-        {/* Bus derecho (BL) - Azul más brillante */}
+        {/* Bus derecho (BL) - Verde azulado: es un dato, no una dirección */}
         {rightPath && (
           <animated.path
-            className="fill-none stroke-blue-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
+            className="fill-none stroke-teal-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(45,212,191,0.6)]"
             strokeLinejoin="round"
             d={rightPath}
             pathLength={1}
@@ -290,7 +291,7 @@ export function ALU() {
         )}
         {rightPath && (
           <animated.path
-            className="fill-none stroke-blue-300 stroke-1 opacity-50"
+            className="fill-none stroke-teal-300 stroke-1 opacity-50"
             strokeLinejoin="round"
             d={rightPath}
             pathLength={1}
@@ -328,7 +329,7 @@ export function ALU() {
           <animated.text
             x="125"
             y="168"
-            fill="#60A5FA"
+            fill="#2DD4BF"
             fontSize="12"
             fontWeight="bold"
             style={{
@@ -363,36 +364,45 @@ export function ALU() {
             <stop offset="50%" style={{ stopColor: "rgb(var(--c-gray-600))" }} />
             <stop offset="100%" style={{ stopColor: "rgb(var(--c-gray-800))" }} />
           </linearGradient>
+          <filter id="aluGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="rgba(56,189,248,0.7)" />
+          </filter>
           <filter id="aluShadow">
             <feDropShadow dx="2" dy="2" stdDeviation="3" floodColor="rgba(0,0,0,0.3)" />
           </filter>
         </defs>
 
-        {/* ALU más grande */}
-        <path
-          d="M 220 60 v 50 l 20 12 l -20 12 v 50 l 60 -36 v -52 Z"
-          fill="url(#aluGradient)"
-          className="stroke-gray-500"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          filter="url(#aluShadow)"
-        />
+        {/* ALU más grande: se ilumina cuando calcula y se atenúa si no participa */}
+        <g className="transition-opacity duration-300" style={{ opacity: dimmed ? 0.3 : 1 }}>
+          <path
+            d="M 220 60 v 50 l 20 12 l -20 12 v 50 l 60 -36 v -52 Z"
+            fill="url(#aluGradient)"
+            className={active ? "stroke-sky-400" : "stroke-gray-500"}
+            strokeWidth={active ? 3 : 2}
+            strokeLinejoin="round"
+            filter={active ? "url(#aluGlow)" : "url(#aluShadow)"}
+          />
 
-        {/* Etiqueta ALU centrada */}
-        <text
-          x="250"
-          y="105"
-          className="fill-gray-200"
-          fontSize="12"
-          fontWeight="bold"
-          textAnchor="middle"
-        >
-          ALU
-        </text>
+          {/* Etiqueta ALU centrada */}
+          <text
+            x="250"
+            y="105"
+            className="fill-gray-200"
+            fontSize="12"
+            fontWeight="bold"
+            textAnchor="middle"
+          >
+            ALU
+          </text>
+        </g>
       </svg>
 
       <animated.span
-        className="icon-[lucide--settings] absolute left-[244px] top-[120px] block size-5 text-stone-300"
+        className={clsx(
+          "icon-[lucide--settings] absolute left-[244px] top-[120px] block size-5 transition-opacity duration-300",
+          active ? "text-sky-300" : "text-stone-300",
+          dimmed && "opacity-30",
+        )}
         style={{
           transform: getSpring("cpu.alu.cog").rot.to(t => `rotate(${t * 60}deg)`),
         }}
@@ -407,84 +417,88 @@ export function ALU() {
         </animated.span>
       )}
 
-      {/* Flags mejoradas */}
-      <animated.div
-        className={clsx(
-          "absolute flex items-center justify-center gap-0.5 rounded border-2 border-amber-400 bg-transparent font-bold text-stone-200 shadow-lg ring-1 ring-amber-300",
-          settings.flagsVisibility === "SF_OF_CF_ZF"
-            ? "left-[210px] top-[190px] min-h-[40px] min-w-[60px] px-2"
-            : "left-[230px] top-[190px] min-h-[40px] min-w-[40px] px-1",
-        )}
-        style={getSpring("cpu.FLAGS")}
-      >
-        <span className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[7px] font-bold text-stone-300">
-          FLAGS
-        </span>
+      <AluResultCard active={active} />
 
-        {/* Contenido centrado en el registro */}
-        <div className="mt-3 flex items-center gap-0.5">
-          {showInterruptFlag && (
+      {/* Flags mejoradas (el contenedor las atenúa sin pisar su animación) */}
+      <div className="transition-opacity duration-300" style={{ opacity: dimmed ? 0.3 : 1 }}>
+        <animated.div
+          className={clsx(
+            "absolute flex items-center justify-center gap-0.5 rounded-xl border-2 border-amber-400 bg-transparent font-bold text-stone-200 shadow-lg ring-1 ring-amber-300",
+            settings.flagsVisibility === "SF_OF_CF_ZF"
+              ? "left-[210px] top-[190px] min-h-[40px] min-w-[60px] px-2"
+              : "left-[230px] top-[190px] min-h-[40px] min-w-[40px] px-1",
+          )}
+          style={getSpring("cpu.FLAGS")}
+        >
+          <span className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[7px] font-bold text-stone-300">
+            FLAGS
+          </span>
+
+          {/* Contenido centrado en el registro */}
+          <div className="mt-3 flex items-center gap-0.5">
+            {showInterruptFlag && (
+              <span
+                id="flag-i-indicator"
+                className={clsx(
+                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+                  IF
+                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                    : "border-stone-600 bg-stone-800 text-stone-300",
+                )}
+              >
+                I
+              </span>
+            )}
+
+            {(settings.flagsVisibility === "SF_OF_CF_ZF" ||
+              settings.flagsVisibility === "IF_SF_OF_CF_ZF") && (
+              <>
+                <span
+                  className={clsx(
+                    "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+                    SF
+                      ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                      : "border-stone-600 bg-stone-800 text-stone-300",
+                  )}
+                >
+                  S
+                </span>
+                <span
+                  className={clsx(
+                    "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+                    OF
+                      ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+                      : "border-stone-600 bg-stone-800 text-stone-300",
+                  )}
+                >
+                  O
+                </span>
+              </>
+            )}
+
             <span
-              id="flag-i-indicator"
               className={clsx(
                 "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                IF
+                CF
                   ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
                   : "border-stone-600 bg-stone-800 text-stone-300",
               )}
             >
-              I
+              C
             </span>
-          )}
-
-          {(settings.flagsVisibility === "SF_OF_CF_ZF" ||
-            settings.flagsVisibility === "IF_SF_OF_CF_ZF") && (
-            <>
-              <span
-                className={clsx(
-                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                  SF
-                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                    : "border-stone-600 bg-stone-800 text-stone-300",
-                )}
-              >
-                S
-              </span>
-              <span
-                className={clsx(
-                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                  OF
-                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                    : "border-stone-600 bg-stone-800 text-stone-300",
-                )}
-              >
-                O
-              </span>
-            </>
-          )}
-
-          <span
-            className={clsx(
-              "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-              CF
-                ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                : "border-stone-600 bg-stone-800 text-stone-300",
-            )}
-          >
-            C
-          </span>
-          <span
-            className={clsx(
-              "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-              ZF
-                ? "border-yellow-400 bg-yellow-400 text-stone-950 shadow-[0_0_4px_rgba(250,204,21,0.6)]"
-                : "border-stone-600 bg-stone-800 text-stone-300",
-            )}
-          >
-            Z
-          </span>
-        </div>
-      </animated.div>
+            <span
+              className={clsx(
+                "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
+                ZF
+                  ? "border-yellow-400 bg-yellow-400 text-stone-950 shadow-[0_0_4px_rgba(250,204,21,0.6)]"
+                  : "border-stone-600 bg-stone-800 text-stone-300",
+              )}
+            >
+              Z
+            </span>
+          </div>
+        </animated.div>
+      </div>
     </>
   );
 }

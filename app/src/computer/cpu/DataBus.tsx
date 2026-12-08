@@ -971,73 +971,77 @@ export function DataBus({ showSP, showid, showri }: DataBusProps) {
     return "stroke-mantis-300";
   };
 
-  return (
-    <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0 z-30">
-      <path
-        className="fill-none stroke-stone-700 stroke-bus"
-        strokeLinejoin="round"
-        d={[
-          // ALU registers
-          "M 220 145 H 90", // left
-          "V 250 H 580", // Long path hacia MBR, termina mucho antes del registro para evitar superposición (movido de 600 a 580)
-          "M 90 145 H 90", // right
-          "M 272 115 H 390", // result (más a la derecha, sin bajar)
-          "M 250 225 V 250", // flags
-          "M 580 250 H 390", // Línea horizontal desde el final del bus principal hasta el centro de la CPU
-          "M 390 250 H 250", // Línea horizontal desde el centro de la CPU hasta el área de IR
-          // Internal ALU
-          //"M 85 85 H 220", // left
-          //"M 85 145 H 220", // right
-          //"M 272 115 h 100", // result
-          "M 250 145 v 46", // flags
-          // Decoder
-          "M 250 250 V 272", // IR (vertical junto a IR)
-          "M 250 300 V 320", // vertical bajo IR, alineado con IR
-          // Address registers
-          // "M 430 349 H 421", // ri (eliminado)
-          // "V 250", // Long path to MBR, eliminado
-          "M 451 349 H 390 V 250", // IP alineado y vertical hasta data mbr join/NodoRegIn
-          showSP ? "M 390 349 L 425 309 L 455 309" : "", // SP alineado, // línea recta de IP join a SP join y luego a SP
-          showri ? "M 390 349 L 425 388 L 455 388" : "", // ri alineado, igual que SP
-          // Data registers - ajustados para conectar con registros más pequeños
-          "M 455 45 H 425", // AL - ajustado
-          //"V 170", // Long path to MBR, here to get nice joins
-          "M 455 85 H 425", // BL - ajustado
-          "M 455 125 H 425", // CL - ajustado
-          "M 455 165 H 425", // DL - ajustado
-          showid ? "M 455 205 H 425" : "", // id - ajustado para conectar con registro redimensionado
-          // Output buses - eliminados para evitar redundancia visual
-          // Las conexiones ahora se manejan desde NodoRegOut directamente
-          //showri ? "M 550 388 H 480" : "", // ri out - ajustado para conectar con registro redimensionado
-          //"M 550 10 V 250", // Vertical join for output buses
-          "M 550 40 V 250", // Vertical join for output buses
-          // "M 550 45 H 492", // Connect to data mbr join
-          // Connect output buses to left of ALU
-          "M 550 45 V 16 H 90 V 84 H 220", // out to left
-          /*"M 550 12 V 60", // BX out to left
+  const basePath = [
+    // ALU registers
+    "M 220 145 H 90", // left
+    "V 250 H 580", // Long path hacia MBR, termina mucho antes del registro para evitar superposición (movido de 600 a 580)
+    "M 90 145 H 90", // right
+    "M 272 115 H 390", // result (más a la derecha, sin bajar)
+    "M 250 225 V 250", // flags
+    "M 580 250 H 390", // Línea horizontal desde el final del bus principal hasta el centro de la CPU
+    "M 390 250 H 250", // Línea horizontal desde el centro de la CPU hasta el área de IR
+    // Internal ALU
+    //"M 85 85 H 220", // left
+    //"M 85 145 H 220", // right
+    //"M 272 115 h 100", // result
+    "M 250 145 v 46", // flags
+    // Decoder
+    "M 250 250 V 272", // IR (vertical junto a IR)
+    "M 250 300 V 320", // vertical bajo IR, alineado con IR
+    // Address registers
+    // "M 430 349 H 421", // ri (eliminado)
+    // "V 250", // Long path to MBR, eliminado
+    "M 451 349 H 390 V 250", // IP alineado y vertical hasta data mbr join/NodoRegIn
+    showSP ? "M 390 349 L 425 309 L 455 309" : "", // SP alineado, // línea recta de IP join a SP join y luego a SP
+    showri ? "M 390 349 L 425 388 L 455 388" : "", // ri alineado, igual que SP
+    // Data registers - ajustados para conectar con registros más pequeños
+    "M 455 45 H 425", // AL - ajustado
+    //"V 170", // Long path to MBR, here to get nice joins
+    "M 455 85 H 425", // BL - ajustado
+    "M 455 125 H 425", // CL - ajustado
+    "M 455 165 H 425", // DL - ajustado
+    showid ? "M 455 205 H 425" : "", // id - ajustado para conectar con registro redimensionado
+    // Output buses - eliminados para evitar redundancia visual
+    // Las conexiones ahora se manejan desde NodoRegOut directamente
+    //showri ? "M 550 388 H 480" : "", // ri out - ajustado para conectar con registro redimensionado
+    //"M 550 10 V 250", // Vertical join for output buses
+    "M 550 40 V 250", // Vertical join for output buses
+    // "M 550 45 H 492", // Connect to data mbr join
+    // Connect output buses to left of ALU
+    "M 550 45 V 16 H 90 V 84 H 220", // out to left
+    /*"M 550 12 V 60", // BX out to left
           "M 555 10 H 100 V 84", // CX out to left
           "M 555 10 H 100 V 84", // DX out to left*/
-          //"M 510 205 H 60", // id out to left
-          "M 390 250 V 115", // línea vertical que conecta el bus central con NodoRegIn
-          "M 390 115 L 425 45 L 455 45", // línea recta de NodoRegIn a AL join y luego a AL
-          "M 390 115 L 425 85 L 455 85", // línea recta de NodoRegIn a BL join y luego a BL
-          "M 390 115 L 425 125 L 455 125", // línea recta de NodoRegIn a CL join y luego a CL
-          "M 390 115 L 425 165 L 455 165", // línea recta de NodoRegIn a DL join y luego a DL
-          showid ? "M 390 115 L 425 205 L 451 205" : "", // línea recta de NodoRegIn a id join y luego a id
-          // Líneas para NodoRegOut - estética profesional similar al bus de entrada
-          "M 550 115 L 525 45 L 445 45", // línea recta de NodoRegOut a AL out join y luego a AL out
-          "M 550 115 L 525 85 L 445 85", // línea recta de NodoRegOut a BL out join y luego a BL out
-          "M 550 115 L 525 125 L 445 125", // línea recta de NodoRegOut a CL out join y luego a CL out
-          "M 550 115 L 525 165 L 445 165", // línea recta de NodoRegOut a DL out join y luego a DL out
-          showid ? "M 550 115 L 521 205 L 441 205" : "", // línea recta de NodoRegOut a id out join y luego a id out
-          // Nueva ruta con ángulos de 90 grados hacia el MBR (entrada superior)
-          "M 550 250 H 585 V 222 H 615", // Línea desde outr mbr join hacia MBR top con ángulos de 90 grados
-          // Nueva ruta con ángulos de 90 grados desde el MBR (salida inferior)
-          "M 550 250 H 585 V 285 H 700", // Línea desde MBR bottom hacia MBR out join con ángulos de 90 grados
-          "M 645 249 V 222 H 615 V 233", // Path para lectura: CPU boundary -> sube más arriba -> centro MBR -> baja hasta entrada superior
-          "M 615 274 V 285 H 645 V 249", // Path para escritura: desde parte inferior MBR -> baja más -> sale horizontalmente -> memoria
-          // Elimino cualquier línea que conecte outr mbr join (x=540,250) y outr mbr join left (x=560,250)
-        ].join(" ")}
+    //"M 510 205 H 60", // id out to left
+    "M 390 250 V 115", // línea vertical que conecta el bus central con NodoRegIn
+    "M 390 115 L 425 45 L 455 45", // línea recta de NodoRegIn a AL join y luego a AL
+    "M 390 115 L 425 85 L 455 85", // línea recta de NodoRegIn a BL join y luego a BL
+    "M 390 115 L 425 125 L 455 125", // línea recta de NodoRegIn a CL join y luego a CL
+    "M 390 115 L 425 165 L 455 165", // línea recta de NodoRegIn a DL join y luego a DL
+    showid ? "M 390 115 L 425 205 L 451 205" : "", // línea recta de NodoRegIn a id join y luego a id
+    // Líneas para NodoRegOut - estética profesional similar al bus de entrada
+    "M 550 115 L 525 45 L 445 45", // línea recta de NodoRegOut a AL out join y luego a AL out
+    "M 550 115 L 525 85 L 445 85", // línea recta de NodoRegOut a BL out join y luego a BL out
+    "M 550 115 L 525 125 L 445 125", // línea recta de NodoRegOut a CL out join y luego a CL out
+    "M 550 115 L 525 165 L 445 165", // línea recta de NodoRegOut a DL out join y luego a DL out
+    showid ? "M 550 115 L 521 205 L 441 205" : "", // línea recta de NodoRegOut a id out join y luego a id out
+    // Nueva ruta con ángulos de 90 grados hacia el MBR (entrada superior)
+    "M 550 250 H 585 V 222 H 615", // Línea desde outr mbr join hacia MBR top con ángulos de 90 grados
+    // Nueva ruta con ángulos de 90 grados desde el MBR (salida inferior)
+    "M 550 250 H 585 V 285 H 700", // Línea desde MBR bottom hacia MBR out join con ángulos de 90 grados
+    "M 645 249 V 222 H 615 V 233", // Path para lectura: CPU boundary -> sube más arriba -> centro MBR -> baja hasta entrada superior
+    "M 615 274 V 285 H 645 V 249", // Path para escritura: desde parte inferior MBR -> baja más -> sale horizontalmente -> memoria
+    // Elimino cualquier línea que conecte outr mbr join (x=540,250) y outr mbr join left (x=560,250)
+  ].join(" ");
+
+  return (
+    <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0 z-30">
+      <path className="fill-none stroke-stone-700 stroke-bus" strokeLinejoin="round" d={basePath} />
+      {/* Color del bus de datos (verde) sobre los caminos internos */}
+      <path
+        className="fill-none stroke-mantis-500 stroke-[3px] opacity-40"
+        strokeLinejoin="round"
+        d={basePath}
       />
       {/* Círculos de los nodos (ANTES de las animaciones para que queden DEBAJO) */}
       {/* Círculos de los nodos principales, siempre detrás de las animaciones */}

@@ -2,11 +2,12 @@ import clsx from "clsx";
 import { useAtomValue } from "jotai";
 import { Fragment, useEffect, useRef } from "react";
 
+import { useRecordedSteps } from "./active-parts";
 import { flagsFromByte } from "./canonical-step";
 import { controlSignals, type SignalKind } from "./control-signals";
 import { controlStepAtom } from "./control-step";
 import { microRoutine } from "./micro-routine";
-import { cycleAtom, messageHistoryAtom, registerAtoms } from "./state";
+import { cycleAtom, registerAtoms } from "./state";
 
 const SIGNAL_COLORS: Record<SignalKind, string> = {
   out: "border-amber-400/70 bg-amber-500/20 text-amber-200",
@@ -35,18 +36,6 @@ const shortStep = (step: string) =>
   step.replace(/(read|write)\(Memoria\[MAR\]\)/g, "M[MAR]").replace(/\s*\|\s*/g, " | ");
 
 const ms = (fraction: number, total: number) => `${Math.round(fraction * total)}ms`;
-
-/** Pasos ya registrados de la instrucción en curso (para rutinas sin documentar). */
-function useRecordedSteps(activeIndex: number | null): string[] {
-  const history = useAtomValue(messageHistoryAtom);
-  if (activeIndex === null || !Array.isArray(history)) return [];
-  let start = -1;
-  history.forEach((m, i) => {
-    if (m.cycle === 1) start = i;
-  });
-  const tail = start === -1 ? [] : history.slice(start).map(m => m.action);
-  return tail.length <= activeIndex + 1 ? tail : [];
-}
 
 /**
  * Memoria de control y secuenciador de la unidad de control. En cada paso del
