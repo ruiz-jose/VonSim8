@@ -16,9 +16,11 @@ import { handlePICEvent } from "./pic/events";
 import { handlePIOEvent } from "./pio/events";
 import { handlePrinterEvent } from "./printer/events";
 import { handleScreenEvent } from "./screen/events";
+import { handleSevenSegmentEvent } from "./seven-segment/events";
 import type { SimulatorEvent } from "./shared/types";
 import { handleSwitchesEvent } from "./switches/events";
 import { handleTimerEvent } from "./timer/events";
+import { handleTrafficLightEvent } from "./traffic-light/events";
 
 type EventType = SimulatorEvent["type"];
 
@@ -147,6 +149,16 @@ export async function handleEvent(event: SimulatorEvent) {
         break;
       }
 
+      case "trafficLight": {
+        await handleTrafficLightEvent(event as SimulatorEvent<"trafficLight:">);
+        break;
+      }
+
+      case "sevenSegment": {
+        await handleSevenSegmentEvent(event as SimulatorEvent<"sevenSegment:">);
+        break;
+      }
+
       default: {
         const _exhaustiveCheck: never = ns;
         return _exhaustiveCheck;
@@ -182,6 +194,8 @@ const debugColors = {
   screen: "#65a30d",
   switches: "#65a30d",
   timer: "#2563eb",
+  trafficLight: "#65a30d",
+  sevenSegment: "#65a30d",
 };
 
 function detailedLog(event: SimulatorEvent) {

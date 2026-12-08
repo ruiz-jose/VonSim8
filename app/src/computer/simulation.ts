@@ -56,10 +56,19 @@ import { resetPICState } from "./pic/state";
 import { resetPIOState } from "./pio/state";
 import { resetPrinterState } from "./printer/state";
 import { resetScreenState } from "./screen/state";
+import { resetSevenSegmentState } from "./seven-segment/state";
 import { anim, pauseAllAnimations, resumeAllAnimations, stopAllAnimations } from "./shared/animate";
-import { describeExtras, joinSpanish, programUsesInterruptsAtom } from "./simple-view";
+import {
+  describeExtras,
+  joinSpanish,
+  programUsesInterruptsAtom,
+  SEVEN_SEGMENT_PORT,
+  TRAFFIC_LIGHT_PORT,
+  usesIOPort,
+} from "./simple-view";
 import { resetSwitchesState, switchesAtom } from "./switches/state";
 import { resetTimerState } from "./timer/state";
+import { resetTrafficLightState } from "./traffic-light/state";
 
 // Extend the Window type to include generateDataPath
 declare global {
@@ -700,6 +709,8 @@ function resetState(state: ComputerState, clearRegisters = false) {
   resetPrinterState(state);
   resetScreenState(state);
   resetSwitchesState(state);
+  resetTrafficLightState(state);
+  resetSevenSegmentState(state);
 
   cycleCount = 0;
   instructionCount = 0;
@@ -4481,6 +4492,10 @@ async function startRun(until: RunUntil, replay = false) {
     return false;
   });
 
+  // Semáforo (50h) y display de 7 segmentos (51h): salidas sin configuración
+  const usesTrafficLight = usesIOPort(result.instructions, TRAFFIC_LIGHT_PORT);
+  const usesSevenSegment = usesIOPort(result.instructions, SEVEN_SEGMENT_PORT);
+
   // Configurar dispositivos basado en detección
   const currentSettings = getSettings();
 
@@ -4501,6 +4516,8 @@ async function startRun(until: RunUntil, replay = false) {
     keyboardAndScreen: connectScreenAndKeyboard,
     switchesAndLeds: usesPIO,
     printer: usesHandshake,
+    trafficLight: usesTrafficLight,
+    sevenSegment: usesSevenSegment,
   });
   // Un solo aviso, y solo cuando cambia lo que se agrega (no en cada ejecución)
   const extrasKey = extras.join("|");
@@ -4517,10 +4534,14 @@ async function startRun(until: RunUntil, replay = false) {
     devices: {
       ...prev.devices,
       keyboardAndScreen: connectScreenAndKeyboard,
-      pio: usesPIO ? "switches-and-leds" : usesHandshake ? "printer" : null,
+      // La impresora va con el Handshake: si además se conectara al PIO, el
+      // simulador rechaza la configuración ("io-printer-conflict").
+      pio: usesPIO ? "switches-and-leds" : null,
       handshake: usesHandshake ? "printer" : null,
       pic: needsPIC,
       "switches-and-leds": usesPIO,
+      trafficLight: usesTrafficLight,
+      sevenSegment: usesSevenSegment,
     },
   }));
 
@@ -4600,6 +4621,8 @@ async function startRun(until: RunUntil, replay = false) {
         pic: updatedSettings.devices.pic ?? false,
         pio: updatedSettings.devices.pio ?? null,
         handshake: updatedSettings.devices.handshake ?? null,
+        trafficLight: updatedSettings.devices.trafficLight ?? false,
+        sevenSegment: updatedSettings.devices.sevenSegment ?? false,
       },
       hasORG: result.hasORG, // Pass the hasORG flag
       hasORG20hAtStart: result.hasORG20hAtStart, // Pass the hasORG20hAtStart flag
@@ -4945,7 +4968,12 @@ export function useSimulation() {
   const settings = useDevices();
   const devices = useMemo(
     () => ({
-      hasIOBus: settings.pic || settings.pio !== null || settings.handshake !== null,
+      hasIOBus:
+        settings.pic ||
+        settings.pio !== null ||
+        settings.handshake !== null ||
+        settings.trafficLight ||
+        settings.sevenSegment,
 
       clock: settings.pic,
       f10: false,
@@ -4958,6 +4986,8 @@ export function useSimulation() {
       screen: settings.keyboardAndScreen,
       switches: settings.pio === "switches-and-leds",
       timer: settings.pic,
+      trafficLight: settings.trafficLight ?? false,
+      sevenSegment: settings.sevenSegment ?? false,
     }),
     [settings],
   );

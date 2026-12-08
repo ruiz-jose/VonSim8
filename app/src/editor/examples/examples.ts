@@ -82,6 +82,55 @@ HLT`,
     contenido: `; Enciende las luces (una sí, una no): 1010 1010b\n; 31h = PB --> puerto de datos para las luces (LEDs)\n; 33h = CB --> puerto de control para las luces\n\n; Configura todos los bits de PB como salida para controlar las luces\nMOV AL, 0                ; 0000 0000b: todos los bits de PB en modo salida\nOUT 33h, AL              ; Escribe en CB para configurar PB como salida\n\n; Enciende las luces alternadas: 1010 1010b (170 decimal)\nMOV AL, 170              ; 1010 1010b: enciende LEDs pares, apaga impares\nOUT 31h, AL              ; Escribe el valor en PB para actualizar las luces\n\nHLT`,
   },
   {
+    nombre: "Semáforo",
+    filename: "semaforo.asm",
+    contenido: `; Semáforo en el puerto 50h: cada bit prende una luz
+;   bit 0 = rojo (1)   bit 1 = amarillo (2)   bit 2 = verde (4)
+; No hace falta configurar nada: OUT 50h, AL cambia las luces al instante.
+; Ejecutalo con F8 (de a una instrucción) y mirá el semáforo.
+
+vueltas DB 2
+
+inicio: MOV AL, 1        ; 0000 0001b: rojo
+        OUT 50h, AL
+        MOV AL, 3        ; 0000 0011b: rojo y amarillo, ¡preparados!
+        OUT 50h, AL
+        MOV AL, 4        ; 0000 0100b: verde
+        OUT 50h, AL
+        MOV AL, 2        ; 0000 0010b: amarillo
+        OUT 50h, AL
+        SUB vueltas, 1   ; ¿quedan vueltas?
+        JNZ inicio
+        MOV AL, 1        ; termina en rojo
+        OUT 50h, AL
+        HLT`,
+  },
+  {
+    nombre: "Display de 7 segmentos",
+    filename: "display_7_segmentos.asm",
+    contenido: `; Display de 7 segmentos en el puerto 51h: cada bit prende un segmento
+;
+;      a          bit:  7  6  5  4  3  2  1  0
+;    f   b        seg:  .  g  f  e  d  c  b  a
+;      g
+;    e   c        Ejemplo: el 1 usa b y c --> 0000 0110b = 06h
+;      d
+;
+; Este programa cuenta de 0 a 9: busca en una tabla qué segmentos
+; forman cada número y los manda al display con OUT.
+
+digitos DB 3Fh, 06h, 5Bh, 4Fh, 66h, 6Dh, 7Dh, 07h, 7Fh, 6Fh  ; 0 al 9
+
+         MOV BL, OFFSET digitos   ; BL apunta al primer dígito de la tabla
+         MOV CL, 10               ; 10 dígitos para mostrar
+mostrar: MOV AL, [BL]             ; segmentos del dígito actual
+         OUT 51h, AL              ; ¡se ve en el display!
+         ADD BL, 1                ; siguiente dígito
+         SUB CL, 1
+         JNZ mostrar
+         HLT`,
+  },
+  {
     nombre: "Leer Contraseña",
     filename: "leer_contrasena.asm",
     contenido: `; Leer el valor de las llaves como contraseña hasta que el usuario la adivine

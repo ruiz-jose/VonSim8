@@ -136,6 +136,8 @@ export const english = {
       timer: "timer",
       pio: "pio",
       handshake: "handshake",
+      trafficLight: "traffic light",
+      sevenSegment: "display",
     },
 
     bus: {
@@ -154,6 +156,8 @@ export const english = {
     pic: "PIC",
     pio: { name: "PIO", port: (port: string) => `Port ${port}` },
     timer: "Timer",
+    "traffic-light": { name: "Traffic light", red: "Red", yellow: "Yellow", green: "Green" },
+    "seven-segment": { name: "7-segment display" },
   },
 
   settings: {

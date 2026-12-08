@@ -2,13 +2,16 @@ import type { SimulatorError } from "./error";
 import type { HandshakeRegister } from "./io/modules/handshake";
 import type { PICRegister } from "./io/modules/pic";
 import type { PIORegister } from "./io/modules/pio";
+import type { SimpleOutputRegister } from "./io/modules/simple-outputs";
 import type { TimerRegister } from "./io/modules/timer";
 
 export type IORegister =
   | { chip: "pic"; register: PICRegister }
   | { chip: "timer"; register: TimerRegister }
   | { chip: "pio"; register: PIORegister }
-  | { chip: "handshake"; register: HandshakeRegister };
+  | { chip: "handshake"; register: HandshakeRegister }
+  | { chip: "trafficLight"; register: SimpleOutputRegister }
+  | { chip: "sevenSegment"; register: SimpleOutputRegister };
 
 /**
  * Bus events, emitted by the any component that uses the bus.

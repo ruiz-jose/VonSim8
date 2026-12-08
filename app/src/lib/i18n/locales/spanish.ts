@@ -138,6 +138,8 @@ export const spanish: Locale = {
       timer: "timer",
       pio: "pio",
       handshake: "handshake",
+      trafficLight: "semáforo",
+      sevenSegment: "display",
     },
 
     bus: {
@@ -156,6 +158,8 @@ export const spanish: Locale = {
     pic: "PIC",
     pio: { name: "PIO", port: (port: string) => `Puerto ${port}` },
     timer: "Timer",
+    "traffic-light": { name: "Semáforo", red: "Rojo", yellow: "Amarillo", green: "Verde" },
+    "seven-segment": { name: "Display 7 segmentos" },
   },
 
   settings: {

@@ -1,12 +1,15 @@
+import { assemble } from "@vonsim/assembler";
 import { describe, expect, it } from "vitest";
 
-import { describeExtras, joinSpanish } from "@/computer/simple-view";
+import { describeExtras, joinSpanish, usesIOPort } from "@/computer/simple-view";
 
 const none = {
   pic: false,
   keyboardAndScreen: false,
   switchesAndLeds: false,
   printer: false,
+  trafficLight: false,
+  sevenSegment: false,
 };
 
 describe("vista simple", () => {
@@ -17,6 +20,18 @@ describe("vista simple", () => {
   it("nombra lo que el programa agrega", () => {
     expect(describeExtras({ ...none, pic: true })).toEqual(["PIC", "Timer y reloj"]);
     expect(describeExtras({ ...none, keyboardAndScreen: true })).toEqual(["teclado y pantalla"]);
+    expect(describeExtras({ ...none, trafficLight: true, sevenSegment: true })).toEqual([
+      "semáforo",
+      "display de 7 segmentos",
+    ]);
+  });
+
+  it("detecta el puerto que usa el programa, también con EQU", () => {
+    const program = assemble("SEM EQU 50h\nMOV AL, 1\nOUT SEM, AL\nIN AL, 51h\nHLT");
+    if (!program.success) throw new Error("No se pudo ensamblar");
+    expect(usesIOPort(program.instructions, 0x50)).toBe(true);
+    expect(usesIOPort(program.instructions, 0x51)).toBe(true);
+    expect(usesIOPort(program.instructions, 0x31)).toBe(false);
   });
 
   it("une la lista en castellano", () => {
