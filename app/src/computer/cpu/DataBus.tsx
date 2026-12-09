@@ -20,6 +20,7 @@ import { useAtomValue } from "jotai";
 import { cpuRegisterAnchor, tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import { animated, getSpring } from "@/computer/shared/springs";
 
+import { CpuComponentsMask } from "./component-mask";
 import type { PhysicalRegister } from "./state";
 import { cycleAtom } from "./state";
 
@@ -1040,84 +1041,128 @@ export function DataBus({ showSP, showid, showri }: DataBusProps) {
 
   return (
     <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0 z-30">
-      <path className="fill-none stroke-stone-700 stroke-bus" strokeLinejoin="round" d={basePath} />
-      {/* Color del bus de datos (verde) sobre los caminos internos */}
-      <path
-        className="fill-none stroke-mantis-500 stroke-[3px] opacity-40"
-        strokeLinejoin="round"
-        d={basePath}
-      />
-      {/* Círculos de los nodos (ANTES de las animaciones para que queden DEBAJO) */}
-      {/* Círculos de los nodos principales, siempre detrás de las animaciones */}
-      <circle cx={390} cy={115} r={8} className="fill-stone-800 stroke-stone-700" strokeWidth={2} />
-      <circle cx={550} cy={115} r={8} className="fill-stone-800 stroke-stone-700" strokeWidth={2} />
-      <circle cx={250} cy={250} r={8} className="fill-stone-800 stroke-stone-700" strokeWidth={2} />
-      <circle cx={390} cy={250} r={8} className="fill-stone-800 stroke-stone-700" strokeWidth={2} />
-      <circle cx={550} cy={250} r={8} className="fill-stone-800 stroke-stone-700" strokeWidth={2} />
-      <circle cx={550} cy={348} r={8} className="fill-stone-800 stroke-stone-700" strokeWidth={2} />
-      {/* Círculos de MBR top y MBR bottom, siempre detrás de las animaciones */}
-      <circle
-        cx={615}
-        cy={222}
-        r={8}
-        className="fill-stone-800 stroke-stone-700"
-        strokeWidth={2}
-      />{" "}
-      {/* MBR top */}
-      <circle
-        cx={615}
-        cy={287}
-        r={8}
-        className="fill-stone-800 stroke-stone-700"
-        strokeWidth={2}
-      />{" "}
-      {/* MBR bottom */}
-      {/* Círculo del nodo IP join - solo visible cuando showri es true */}
-      {(showri || showSP) && (
+      <CpuComponentsMask id="cpu-data-bus-mask" showid={showid} showSP={showSP} showri={showri} />
+      {/* Las líneas no pasan por encima de la ALU ni de los registros */}
+      <g mask="url(#cpu-data-bus-mask)">
+        <path
+          className="fill-none stroke-stone-700 stroke-bus"
+          strokeLinejoin="round"
+          d={basePath}
+        />
+        {/* Color del bus de datos (verde) sobre los caminos internos */}
+        <path
+          className="fill-none stroke-mantis-500 stroke-[3px] opacity-40"
+          strokeLinejoin="round"
+          d={basePath}
+        />
+        {/* Círculos de los nodos (ANTES de las animaciones para que queden DEBAJO) */}
+        {/* Círculos de los nodos principales, siempre detrás de las animaciones */}
         <circle
           cx={390}
-          cy={349}
+          cy={115}
           r={8}
           className="fill-stone-800 stroke-stone-700"
           strokeWidth={2}
         />
-      )}
-      {/* Path animado del bus de datos (verde/violeta según fase) - DESPUÉS para estar ENCIMA */}
-      <animated.path
-        d={path}
-        className={`fill-none stroke-[3px] ${getDataBusColor()}`}
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={style}
-      />
-      {/* Efecto de brillo adicional para el bus de datos interno */}
-      <animated.path
-        d={path}
-        className={`fill-none stroke-1 opacity-50 ${getDataBusGlowColor()}`}
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={style}
-      />
-      {/* Path animado del bus de dirección (MBR→MAR) SIEMPRE visible y encima del gris */}
-      <animated.path
-        d={addressPath}
-        className="fill-none stroke-[#3B82F6] stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={addressStyle}
-      />
-      {/* Efecto de brillo adicional para el bus de dirección */}
-      <animated.path
-        d={addressPath}
-        className="fill-none stroke-[#60A5FA] stroke-1 opacity-50"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={addressStyle}
-      />
+        <circle
+          cx={550}
+          cy={115}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />
+        <circle
+          cx={250}
+          cy={250}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />
+        <circle
+          cx={390}
+          cy={250}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />
+        <circle
+          cx={550}
+          cy={250}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />
+        <circle
+          cx={550}
+          cy={348}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />
+        {/* Círculos de MBR top y MBR bottom, siempre detrás de las animaciones */}
+        <circle
+          cx={615}
+          cy={222}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />{" "}
+        {/* MBR top */}
+        <circle
+          cx={615}
+          cy={287}
+          r={8}
+          className="fill-stone-800 stroke-stone-700"
+          strokeWidth={2}
+        />{" "}
+        {/* MBR bottom */}
+        {/* Círculo del nodo IP join - solo visible cuando showri es true */}
+        {(showri || showSP) && (
+          <circle
+            cx={390}
+            cy={349}
+            r={8}
+            className="fill-stone-800 stroke-stone-700"
+            strokeWidth={2}
+          />
+        )}
+        {/* Path animado del bus de datos (verde/violeta según fase) - DESPUÉS para estar ENCIMA */}
+        <animated.path
+          d={path}
+          className={`fill-none stroke-[3px] ${getDataBusColor()}`}
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={style}
+        />
+        {/* Efecto de brillo adicional para el bus de datos interno */}
+        <animated.path
+          d={path}
+          className={`fill-none stroke-1 opacity-50 ${getDataBusGlowColor()}`}
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={style}
+        />
+        {/* Path animado del bus de dirección (MBR→MAR) SIEMPRE visible y encima del gris */}
+        <animated.path
+          d={addressPath}
+          className="fill-none stroke-[#3B82F6] stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={addressStyle}
+        />
+        {/* Efecto de brillo adicional para el bus de dirección */}
+        <animated.path
+          d={addressPath}
+          className="fill-none stroke-[#60A5FA] stroke-1 opacity-50"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={addressStyle}
+        />
+      </g>
     </svg>
   );
 }

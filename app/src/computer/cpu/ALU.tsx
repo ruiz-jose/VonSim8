@@ -9,6 +9,7 @@ import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
 import { AluResultCard } from "./AluResultCard";
+import { ALU_SHAPE, CpuComponentsMask } from "./component-mask";
 import { type DataRegister, generateDataPath } from "./DataBus";
 import { aluOperationAtom, cycleAtom, registerAtoms } from "./state";
 
@@ -242,73 +243,76 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
   return (
     <>
       <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0">
-        {/* Buses de entrada parametrizados usando paths dinámicos */}
-        {/* Bus izquierdo (AL) - Verde más brillante */}
-        {leftPath && (
-          <animated.path
-            className="fill-none stroke-green-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-            strokeLinejoin="round"
-            d={leftPath}
-            pathLength={1}
-            strokeDasharray={1}
-            style={getSpring("cpu.alu.operands")}
-          />
-        )}
-        {/* Bus derecho (BL) - Verde azulado: es un dato, no una dirección */}
-        {rightPath && (
-          <animated.path
-            className="fill-none stroke-teal-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(45,212,191,0.6)]"
-            strokeLinejoin="round"
-            d={rightPath}
-            pathLength={1}
-            strokeDasharray={1}
-            style={getSpring("cpu.alu.operands")}
-          />
-        )}
+        <CpuComponentsMask id="cpu-alu-bus-mask" />
+        <g mask="url(#cpu-alu-bus-mask)">
+          {/* Buses de entrada parametrizados usando paths dinámicos */}
+          {/* Bus izquierdo (AL) - Verde más brillante */}
+          {leftPath && (
+            <animated.path
+              className="fill-none stroke-green-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+              strokeLinejoin="round"
+              d={leftPath}
+              pathLength={1}
+              strokeDasharray={1}
+              style={getSpring("cpu.alu.operands")}
+            />
+          )}
+          {/* Bus derecho (BL) - Verde azulado: es un dato, no una dirección */}
+          {rightPath && (
+            <animated.path
+              className="fill-none stroke-teal-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(45,212,191,0.6)]"
+              strokeLinejoin="round"
+              d={rightPath}
+              pathLength={1}
+              strokeDasharray={1}
+              style={getSpring("cpu.alu.operands")}
+            />
+          )}
 
-        {/* Bus de resultado - Violeta */}
-        {resultPath && (
-          <animated.path
-            className="fill-none stroke-violet-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]"
-            strokeLinejoin="round"
-            d={resultPath}
-            pathLength={1}
-            strokeDasharray={1}
-            style={getSpring("cpu.alu.results")}
-          />
-        )}
+          {/* Bus de resultado - Violeta */}
+          {resultPath && (
+            <animated.path
+              className="fill-none stroke-violet-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]"
+              strokeLinejoin="round"
+              d={resultPath}
+              pathLength={1}
+              strokeDasharray={1}
+              style={getSpring("cpu.alu.results")}
+            />
+          )}
 
-        {/* Efectos de brillo adicionales para los buses */}
-        {leftPath && (
-          <animated.path
-            className="fill-none stroke-green-300 stroke-1 opacity-50"
-            strokeLinejoin="round"
-            d={leftPath}
-            pathLength={1}
-            strokeDasharray={1}
-            style={getSpring("cpu.alu.operands")}
-          />
-        )}
-        {rightPath && (
-          <animated.path
-            className="fill-none stroke-teal-300 stroke-1 opacity-50"
-            strokeLinejoin="round"
-            d={rightPath}
-            pathLength={1}
-            strokeDasharray={1}
-            style={getSpring("cpu.alu.operands")}
-          />
-        )}
-        {resultPath && (
-          <animated.path
-            className="fill-none stroke-violet-300 stroke-1 opacity-50"
-            strokeLinejoin="round"
-            d={resultPath}
-            pathLength={1}
-            strokeDasharray={1}
-            style={getSpring("cpu.alu.results")}
-          />
-        )}
+          {/* Efectos de brillo adicionales para los buses */}
+          {leftPath && (
+            <animated.path
+              className="fill-none stroke-green-300 stroke-1 opacity-50"
+              strokeLinejoin="round"
+              d={leftPath}
+              pathLength={1}
+              strokeDasharray={1}
+              style={getSpring("cpu.alu.operands")}
+            />
+          )}
+          {rightPath && (
+            <animated.path
+              className="fill-none stroke-teal-300 stroke-1 opacity-50"
+              strokeLinejoin="round"
+              d={rightPath}
+              pathLength={1}
+              strokeDasharray={1}
+              style={getSpring("cpu.alu.operands")}
+            />
+          )}
+          {resultPath && (
+            <animated.path
+              className="fill-none stroke-violet-300 stroke-1 opacity-50"
+              strokeLinejoin="round"
+              d={resultPath}
+              pathLength={1}
+              strokeDasharray={1}
+              style={getSpring("cpu.alu.results")}
+            />
+          )}
+        </g>
 
         {/* Etiquetas de los registros fuente - sincronizadas con la animación del operando */}
         {leftSource && rightSource && showOperation && leftPath && rightPath && (
@@ -375,7 +379,7 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
         {/* ALU más grande: se ilumina cuando calcula y se atenúa si no participa */}
         <g className="transition-opacity duration-300" style={{ opacity: dimmed ? 0.3 : 1 }}>
           <path
-            d="M 220 60 v 50 l 20 12 l -20 12 v 50 l 60 -36 v -52 Z"
+            d={ALU_SHAPE}
             fill="url(#aluGradient)"
             className={active ? "stroke-sky-400" : "stroke-gray-500"}
             strokeWidth={active ? 3 : 2}
