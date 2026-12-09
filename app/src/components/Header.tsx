@@ -6,7 +6,6 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 
 import { Controls } from "@/components/Controls";
 import { firstStepsOpenAtom } from "@/components/FirstStepsTour";
-import { HelpMenu } from "@/components/HelpMenu";
 // Eliminada referencia a NotificationCenter
 import { settingsOpenAtom } from "@/components/Settings";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -204,18 +203,44 @@ const SimulationStatus = memo(
 
 SimulationStatus.displayName = "SimulationStatus";
 
+/**
+ * Birrete del encabezado: abre el Centro de aprendizaje (misiones, tutoriales y
+ * ayuda). Es el único botón de ayuda, y se ve en todos los tamaños de pantalla.
+ */
+const LearningButton = memo(
+  ({
+    onToggle,
+    open,
+    compact = false,
+  }: {
+    onToggle: () => void;
+    open: boolean;
+    compact?: boolean;
+  }) => (
+    <Tooltip content="Centro de aprendizaje y ayuda" position="bottom" disabled={compact}>
+      <IconButton
+        icon={<FontAwesomeIcon icon={faGraduationCap} className="size-4" />}
+        onClick={onToggle}
+        variant={open ? "secondary" : "ghost"}
+        size={compact ? "sm" : "md"}
+        aria-label="Centro de aprendizaje y ayuda"
+        className={clsx("hover-lift", open && "animate-pulse-glow")}
+        data-testid="educational-button"
+      />
+    </Tooltip>
+  ),
+);
+
+LearningButton.displayName = "LearningButton";
+
 // Componente de botones de acción optimizado
 const ActionButtons = memo(
   ({
-    onShowTour,
-    onShowFirstSteps,
     onToggleSettings,
     settingsOpen,
     onToggleEducational,
     educationalOpen,
   }: {
-    onShowTour: () => void;
-    onShowFirstSteps: () => void;
     onToggleSettings: () => void;
     settingsOpen: boolean;
     onToggleEducational: () => void;
@@ -227,19 +252,7 @@ const ActionButtons = memo(
       <div className="flex items-center gap-1">
         {/* Eliminado NotificationCenter */}
 
-        <Tooltip content="Centro de aprendizaje: misiones y tutoriales" position="bottom">
-          <IconButton
-            icon={<FontAwesomeIcon icon={faGraduationCap} className="size-4" />}
-            onClick={onToggleEducational}
-            variant={educationalOpen ? "secondary" : "ghost"}
-            size="md"
-            aria-label="Centro de aprendizaje"
-            className={clsx("hover-lift", educationalOpen && "animate-pulse-glow")}
-            data-testid="educational-button"
-          />
-        </Tooltip>
-
-        <HelpMenu onShowFirstSteps={onShowFirstSteps} onShowTour={onShowTour} />
+        <LearningButton onToggle={onToggleEducational} open={educationalOpen} />
 
         <ThemeToggle />
 
@@ -421,18 +434,12 @@ export const Header = memo(() => {
             </div>
 
             {/* Botones de acción */}
-            {/* En pantallas chicas solo se muestra la ayuda, para que la guía siempre esté a mano */}
+            {/* En pantallas chicas solo queda el birrete, para que la ayuda siempre esté a mano */}
             {!layout.showActionButtons && (
-              <HelpMenu
-                onShowFirstSteps={handleShowFirstSteps}
-                onShowTour={handleShowTour}
-                compact
-              />
+              <LearningButton onToggle={handleToggleEducational} open={educationalOpen} compact />
             )}
             {layout.showActionButtons && (
               <ActionButtons
-                onShowTour={handleShowTour}
-                onShowFirstSteps={handleShowFirstSteps}
                 onToggleSettings={handleToggleSettings}
                 settingsOpen={settingsOpen}
                 onToggleEducational={handleToggleEducational}
@@ -443,8 +450,8 @@ export const Header = memo(() => {
         </div>
       </header>
 
-      {/* Centro de aprendizaje: misiones y tutoriales (también se abre desde "Misiones") */}
-      <LearningCenter />
+      {/* Centro de aprendizaje: misiones, tutoriales y ayuda (también se abre desde "Misiones") */}
+      <LearningCenter onShowFirstSteps={handleShowFirstSteps} onShowTour={handleShowTour} />
     </>
   );
 });

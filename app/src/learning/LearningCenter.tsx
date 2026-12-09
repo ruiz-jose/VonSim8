@@ -10,6 +10,7 @@ import {
 } from "@/components/educational/InteractiveTutorial";
 import { MissionsPanel } from "@/missions/MissionsPanel";
 
+import { HelpPanel } from "./HelpPanel";
 import {
   completedTutorialsAtom,
   learningOpenAtom,
@@ -21,14 +22,21 @@ import { TutorialsPanel } from "./TutorialsPanel";
 const TABS: { id: LearningTab; label: string; icon: string }[] = [
   { id: "misiones", label: "Misiones", icon: "icon-[lucide--map]" },
   { id: "tutoriales", label: "Tutoriales", icon: "icon-[lucide--book-open]" },
+  { id: "ayuda", label: "Ayuda", icon: "icon-[lucide--circle-help]" },
 ];
 
 /**
- * Centro de aprendizaje: un solo lugar para practicar (misiones con insignias)
- * y repasar la teoría (tutoriales). Se abre desde el birrete del encabezado o
- * desde el botón "Misiones" de la barra del editor.
+ * Centro de aprendizaje: un solo lugar para practicar (misiones con insignias),
+ * repasar la teoría (tutoriales) y aprender a usar el simulador (ayuda). Se abre
+ * desde el birrete del encabezado o desde el botón "Misiones" del editor.
  */
-export function LearningCenter() {
+export function LearningCenter({
+  onShowFirstSteps,
+  onShowTour,
+}: {
+  onShowFirstSteps: () => void;
+  onShowTour: () => void;
+}) {
   const [open, setOpen] = useAtom(learningOpenAtom);
   const [tab, setTab] = useAtom(learningTabAtom);
   const setTutorialsDone = useSetAtom(completedTutorialsAtom);
@@ -87,7 +95,7 @@ export function LearningCenter() {
             >
               <TabsList
                 aria-label="Secciones"
-                className="mx-4 mt-3 grid grid-cols-2 gap-1 rounded-xl bg-stone-800/80 p-1"
+                className="mx-4 mt-3 grid grid-cols-3 gap-1 rounded-xl bg-stone-800/80 p-1"
               >
                 {TABS.map(t => (
                   <TabsTrigger
@@ -95,7 +103,7 @@ export function LearningCenter() {
                     value={t.id}
                     data-testid={`learning-tab-${t.id}`}
                     className={clsx(
-                      "flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400",
+                      "flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400",
                       "text-stone-400 hover:text-stone-200",
                       "data-[state=active]:bg-stone-700 data-[state=active]:text-white data-[state=active]:shadow",
                     )}
@@ -119,6 +127,21 @@ export function LearningCenter() {
                   onStart={id => {
                     setOpen(false);
                     setTutorialId(id);
+                  }}
+                />
+              </TabsContent>
+              <TabsContent
+                value="ayuda"
+                className="custom-scrollbar min-h-0 flex-1 overflow-y-auto focus:outline-none"
+              >
+                <HelpPanel
+                  onShowFirstSteps={() => {
+                    setOpen(false);
+                    onShowFirstSteps();
+                  }}
+                  onShowTour={() => {
+                    setOpen(false);
+                    onShowTour();
                   }}
                 />
               </TabsContent>

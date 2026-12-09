@@ -85,8 +85,9 @@ export const useSteps = (): Step[] => {
           </p>
           <p>
             El programa calcula <Code>z = x + y</Code>. Podés cerrar esta guía cuando quieras con{" "}
-            <Key>Esc</Key> y volver a abrirla desde el botón de ayuda{" "}
-            <span className="font-bold text-mantis-400">?</span> de arriba.
+            <Key>Esc</Key> y volver a abrirla desde el birrete{" "}
+            <span className="icon-[lucide--graduation-cap] inline-block size-4 align-text-bottom text-mantis-400" />{" "}
+            de arriba, en la pestaña <strong>Ayuda</strong>.
           </p>
         </>
       ),
