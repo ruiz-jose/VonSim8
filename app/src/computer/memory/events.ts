@@ -9,7 +9,12 @@ import {
   showReadControlText,
   showWriteControlText,
 } from "@/computer/shared/animate";
-import { tagPathSource } from "@/computer/shared/bus-values";
+import {
+  memoryCellAtMAR,
+  pioRegisterAtMAR,
+  tagPathSource,
+  tagPathTarget,
+} from "@/computer/shared/bus-values";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { finishSimulation, notifyWarning } from "@/computer/simulation";
 import { store } from "@/lib/jotai";
@@ -59,6 +64,8 @@ export const drawExternalDataPath = (
     // Al escribir, sale el valor del MBR; al leer, el valor lo fija memory:read.ok
     const path = generateExternalDataPath(direction);
     if (direction === "mbr-to-memory") tagPathSource(path, "MBR");
+    // Al llegar, el valor se apoya sobre la celda (escritura) o sobre el MBR (lectura)
+    tagPathTarget(path, direction === "mbr-to-memory" ? memoryCellAtMAR : "cpu.MBR");
     if (!path) {
       console.warn("❌ No se generó path para drawExternalDataPath");
       return Promise.resolve();
@@ -128,7 +135,7 @@ function generateDataPathFromPIO(): string {
  */
 export const drawDataPathToPIO = (duration?: number) => {
   try {
-    const path = tagPathSource(generateDataPathToPIO(), "MBR");
+    const path = tagPathTarget(tagPathSource(generateDataPathToPIO(), "MBR"), pioRegisterAtMAR);
     if (!path) {
       console.warn("❌ No se generó path para drawDataPathToPIO");
       return Promise.resolve();
@@ -198,7 +205,7 @@ function generateAddressPathToPIO(): string {
  */
 export const drawAddressPathToPIO = (duration?: number) => {
   try {
-    const path = tagPathSource(generateAddressPathToPIO(), "MAR");
+    const path = tagPathTarget(tagPathSource(generateAddressPathToPIO(), "MAR"), null);
     if (!path) {
       console.warn("❌ No se generó path para drawAddressPathToPIO");
       return Promise.resolve();
@@ -236,7 +243,8 @@ function generateExternalAddressPath(): string {
 // Función para animar el bus de direcciones externo (igual que el interno del CPU)
 export const drawExternalAddressPath = (duration?: number) => {
   try {
-    const path = tagPathSource(generateExternalAddressPath(), "MAR");
+    // La dirección no se guarda en ningún lado: queda en la punta del bus
+    const path = tagPathTarget(tagPathSource(generateExternalAddressPath(), "MAR"), null);
     if (!path) return Promise.resolve();
 
     // Usar la configuración de velocidad de animación si no se especifica duración

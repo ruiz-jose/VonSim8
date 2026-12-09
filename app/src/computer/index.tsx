@@ -26,6 +26,7 @@ import { PIO } from "./pio/PIO";
 import { Printer } from "./printer/Printer";
 import { Screen } from "./screen/Screen";
 import { SevenSegment } from "./seven-segment/SevenSegment";
+import { BusValueTag } from "./shared/BusValueTag";
 import { Switches } from "./switches/Switches";
 import { Timer } from "./timer/Timer";
 import { TrafficLight } from "./traffic-light/TrafficLight";
@@ -209,6 +210,13 @@ export function ComputerContainer() {
             <Screen />
             <TrafficLight />
             <SevenSegment />
+
+            {/* Valor que viaja por los buses externos. Va encima de todo
+                porque al llegar se apoya sobre la celda o el puerto destino. */}
+            <svg className="pointer-events-none absolute inset-0 z-[60] size-full overflow-visible">
+              <BusValueTag bus="bus.address" />
+              <BusValueTag bus="bus.data" />
+            </svg>
           </div>
         </TransformComponent>
         <ZoomControls

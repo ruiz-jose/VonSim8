@@ -1,6 +1,6 @@
 import type { MARRegister } from "@vonsim/simulator/cpu";
 
-import { tagPathSource } from "@/computer/shared/bus-values";
+import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import { animated, getSpring } from "@/computer/shared/springs";
 
 export type { MARRegister as AddressRegister };
@@ -24,7 +24,9 @@ export function generateAddressPath(
   // Anotar de qué registro sale la dirección, para mostrarla viajando por el bus.
   // showpath2 es el recorrido que sale del MBR.
   const source = showpath2 && !showpath1 ? "MBR" : from;
-  return tagPathSource(computeAddressPath(from, showpath1, showpath2), source);
+  const path = computeAddressPath(from, showpath1, showpath2);
+  // Todas estas direcciones terminan en MAR
+  return tagPathTarget(tagPathSource(path, source), "cpu.MAR");
 }
 
 function computeAddressPath(from: MARRegister, showpath1?: boolean, showpath2?: boolean): string {
