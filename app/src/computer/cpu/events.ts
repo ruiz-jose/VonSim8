@@ -1282,11 +1282,13 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
 
         // Para direccionamiento directo (MOV/ADD/SUB/CMP), NO mostrar bus aquí (se mostró en mbr.get)
         if (
-          (instructionName === "MOV" ||
+          ((instructionName === "MOV" ||
             instructionName === "ADD" ||
             instructionName === "SUB" ||
             instructionName === "CMP") &&
-          mode !== "mem<-imd"
+            mode !== "mem<-imd") ||
+          // OUT con puerto fijo: la dirección llegó al MAR desde el MBR en mbr.get
+          (instructionName === "OUT" && currentExecuteStageCounter === 4)
         ) {
           // MAR ya se actualizó y destelló al terminar la animación MBR → MAR en mbr.get;
           // acá solo se confirma el valor, sin repetir el destello
@@ -1663,7 +1665,9 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
             (instructionName === "MOV" ||
               instructionName === "ADD" ||
               instructionName === "SUB" ||
-              instructionName === "CMP")
+              instructionName === "CMP" ||
+              // OUT con puerto fijo (OUT 33h, AL): el paso 6 es MAR ← MBR
+              instructionName === "OUT")
           ) {
             console.log("📘 Animación de direcciones (mbr.get directo): MBR → MAR (bus azul)");
             // Misma duración que las demás transferencias (una unidad de tiempo)

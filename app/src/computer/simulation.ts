@@ -1702,7 +1702,16 @@ async function executeThread(
           // Crear un timeout para detectar bloqueos en handleEvent
           // PERO: No aplicar timeout a eventos que requieren interacción del usuario
           // Mostrar en el panel qué se está animando, antes de que el paso quede registrado
-          const liveStep = describeLiveEvent(event.value);
+          let liveStep = describeLiveEvent(event.value);
+          // IN/OUT con puerto fijo: el número de puerto va del MBR al MAR (paso 6);
+          // la copia interna a ri no se muestra
+          if (
+            event.value.type === "cpu:mbr.get" &&
+            event.value.register.startsWith("ri") &&
+            (currentInstructionName === "IN" || currentInstructionName === "OUT")
+          ) {
+            liveStep = "Copiando MBR a MAR";
+          }
           if (liveStep) {
             const newStep = store.get(liveStepAtom) === null;
             store.set(liveStepAtom, liveStep);
@@ -1719,9 +1728,15 @@ async function executeThread(
             // Para eventos interactivos, esperar sin timeout
             await eventPromise;
           } else {
-            // Para eventos normales, aplicar timeout de 10 segundos
+            // Para eventos normales, aplicar timeout de 10 segundos a velocidad normal (4 Hz).
+            // Escala con la velocidad: en "Muy lenta" (1 Hz) un evento con varias
+            // animaciones (bus + destello del registro) puede durar más de 10 s.
+            const timeoutMs = 10000 * Math.max(1, 4 / getSettings().simulationSpeed);
             const timeoutPromise = new Promise((_, reject) => {
-              setTimeout(() => reject(new Error(`Timeout procesando evento: ${eventType}`)), 10000);
+              setTimeout(
+                () => reject(new Error(`Timeout procesando evento: ${eventType}`)),
+                timeoutMs,
+              );
             });
             await Promise.race([eventPromise, timeoutPromise]);
           }
@@ -2454,13 +2469,16 @@ async function executeThread(
                 // Caso especial para MOV con direccionamiento directo: copiar directamente del MBR al MAR
                 setMessageAndAddToHistory("Ejecución: MAR ← MBR");
               } else if (
-                // Caso especial para IN en ciclo 6 (executeStageCounter === 4): MAR ← MBR
-                // Se debe mostrar la animación especial MBR → MAR en lugar de ri → MAR
+                // Caso especial para IN/OUT con puerto fijo en ciclo 6 (executeStageCounter === 4):
+                // MAR ← MBR. El número de puerto se leyó al MBR en el paso 5 (y se copia
+                // internamente a ri), así que se muestra la transferencia MBR → MAR.
                 sourceRegister === "ri" &&
-                currentInstructionName === "IN" &&
+                (currentInstructionName === "IN" || currentInstructionName === "OUT") &&
                 executeStageCounter === 4
               ) {
-                console.log("🎯 IN ciclo 6 detectado - MAR ← MBR (animación especial MBR → MAR)");
+                console.log(
+                  "🎯 IN/OUT ciclo 6 detectado - MAR ← MBR (animación especial MBR → MAR)",
+                );
                 setMessageAndAddToHistory("Ejecución: MAR ← MBR");
               } else if (
                 // Caso especial para instrucciones ALU con direccionamiento indirecto e inmediato
@@ -2813,13 +2831,13 @@ async function executeThread(
               }
 
               // Caso especial para instrucción IN en el ciclo 5 (executeStageCounter === 3)
-              // Mostrar mensaje combinado de lectura del PIO e incremento de IP
+              // El número de puerto es el segundo byte de la instrucción: se lee de la memoria
               if (
                 executeStageCounter === 3 &&
                 currentInstructionName === "IN" &&
                 sourceRegister === "IP"
               ) {
-                displayMessage = "Ejecución: MBR ← read(PIO[MAR]) | IP ← IP + 1";
+                displayMessage = "Ejecución: MBR ← read(Memoria[MAR]) | IP ← IP + 1";
                 pause = true; // Asegurar que se pause en este paso
                 console.log("🎯 IN ciclo 5 detectado - mensaje combinado establecido");
               }
