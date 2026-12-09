@@ -5,7 +5,6 @@ import { useAtom, useAtomValue } from "jotai";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 
 import { Controls } from "@/components/Controls";
-import { EducationalMenu, EducationalProgress } from "@/components/educational";
 import { firstStepsOpenAtom } from "@/components/FirstStepsTour";
 import { HelpMenu } from "@/components/HelpMenu";
 // Eliminada referencia a NotificationCenter
@@ -16,6 +15,8 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { phaseOfCpu, phaseText } from "@/computer/cpu/cycle-phase";
 import { cycleAtom } from "@/computer/cpu/state";
 import { useSimulation } from "@/computer/simulation";
+import { LearningCenter } from "@/learning/LearningCenter";
+import { learningOpenAtom } from "@/learning/state";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -226,7 +227,7 @@ const ActionButtons = memo(
       <div className="flex items-center gap-1">
         {/* Eliminado NotificationCenter */}
 
-        <Tooltip content="Centro de aprendizaje" position="bottom">
+        <Tooltip content="Centro de aprendizaje: misiones y tutoriales" position="bottom">
           <IconButton
             icon={<FontAwesomeIcon icon={faGraduationCap} className="size-4" />}
             onClick={onToggleEducational}
@@ -263,8 +264,7 @@ ActionButtons.displayName = "ActionButtons";
 // Componente principal optimizado
 export const Header = memo(() => {
   const [settingsOpen, setSettingsOpen] = useAtom(settingsOpenAtom);
-  const [educationalOpen, setEducationalOpen] = useState(false);
-  const [progressOpen, setProgressOpen] = useState(false);
+  const [educationalOpen, setEducationalOpen] = useAtom(learningOpenAtom);
   const { status } = useSimulation();
   const { handleShowTour, handleShowFirstSteps } = useTourControl();
 
@@ -299,11 +299,7 @@ export const Header = memo(() => {
 
   const handleToggleEducational = useCallback(() => {
     setEducationalOpen(prev => !prev);
-  }, []);
-
-  const handleToggleProgress = useCallback(() => {
-    setProgressOpen(prev => !prev);
-  }, []);
+  }, [setEducationalOpen]);
 
   // Memoizar el logo y título
   const logoSection = useMemo(
@@ -447,17 +443,8 @@ export const Header = memo(() => {
         </div>
       </header>
 
-      {/* Componentes educativos */}
-      {!layout.isMobile && educationalOpen && (
-        <EducationalMenu
-          isOpen={educationalOpen}
-          onClose={() => setEducationalOpen(false)}
-          onShowProgress={handleToggleProgress}
-        />
-      )}
-      {!layout.isMobile && progressOpen && (
-        <EducationalProgress isVisible={progressOpen} onClose={() => setProgressOpen(false)} />
-      )}
+      {/* Centro de aprendizaje: misiones y tutoriales (también se abre desde "Misiones") */}
+      <LearningCenter />
     </>
   );
 });
