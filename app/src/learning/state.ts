@@ -2,7 +2,7 @@ import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
 /** Pestañas del Centro de aprendizaje. */
-export type LearningTab = "misiones" | "tutoriales";
+export type LearningTab = "misiones" | "tutoriales" | "ayuda";
 
 /** Si el Centro de aprendizaje está abierto. */
 export const learningOpenAtom = atom(false);
