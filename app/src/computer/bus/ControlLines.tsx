@@ -69,6 +69,11 @@ export function ControlLines() {
         {devices.pic && devices.keyboard && (
           <ControlLine springs="bus.int1" d="M 1850 500 V 1200 H 180 V 900" />
         )}
+        {/* Chip select del semáforo y del display: bajan por la zona del timer,
+            así que van detrás de él para no cruzar CONT y COMP. */}
+        {outputs.map(paths => (
+          <ControlLine key={paths.device} springs={`bus.${paths.device}`} d={paths.cs} />
+        ))}
       </svg>
       <svg className="pointer-events-none absolute inset-0 z-[15] size-full">
         <path
@@ -162,9 +167,6 @@ export function ControlLines() {
         {devices.pic && <ControlLine springs="bus.pic" d="M 521 595 V 730 H 450" />}
         {devices.timer && <ControlLine springs="bus.timer" d="M 563 595 V 875" />}
         {devices.handshake && <ControlLine springs="bus.handshake" d="M 710 595 V 950 H 900" />}
-        {outputs.map(paths => (
-          <ControlLine key={paths.device} springs={`bus.${paths.device}`} d={paths.cs} />
-        ))}
 
         {/* CPU/PIC */}
         {devices.pic && (
