@@ -10,7 +10,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { toast } from "@/lib/toast";
-import { MissionsMenu } from "@/missions/MissionsMenu";
+import { MissionsButton } from "@/missions/MissionsPanel";
 
 import { goToFirstError } from "./diagnostics";
 import { ejemplos } from "./examples/examples";
@@ -355,7 +355,7 @@ export function StatusBar() {
             </Button>
           </Tooltip>
         </div>
-        <MissionsMenu />
+        <MissionsButton />
       </div>
 
       {/* Sección derecha - Tamaño de fuente y Errores */}

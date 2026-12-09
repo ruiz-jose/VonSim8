@@ -9,8 +9,6 @@ export { DataFlowAnimation, useDataFlow } from "../../computer/shared/DataFlowAn
 
 // Nuevos componentes educativos
 export { ConceptVisualizer } from "./ConceptVisualizer";
-export { EducationalMenu } from "./EducationalMenu";
-export { EducationalProgress, emitProgressEvent } from "./EducationalProgress";
 export { AVAILABLE_TUTORIALS, InteractiveTutorial } from "./InteractiveTutorial";
 
 // Tipos educativos
