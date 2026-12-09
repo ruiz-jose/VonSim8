@@ -169,6 +169,9 @@ function explainPart(part: string, ctx: ExplainContext): string | null {
       : "MAR recibe la dirección del siguiente byte de la instrucción, que está en IP.";
   }
   if (p === "MAR ← SP") return "MAR recibe la dirección del tope de la pila, que está en SP.";
+  if (p === "MAR ← MBR" && (ctx.instruction === "IN" || ctx.instruction === "OUT")) {
+    return "El byte leído es el número de puerto: pasa a MAR para elegir el registro de E/S.";
+  }
   if (p === "MAR ← MBR") {
     return "El byte leído es una dirección de memoria: pasa a MAR para ir a buscar el dato ahí.";
   }

@@ -78,6 +78,19 @@ describe("describeLiveEvent", () => {
   });
 });
 
+describe("explainStep en IN y OUT con puerto fijo", () => {
+  it("el paso 6 lleva el número de puerto del MBR al MAR", () => {
+    for (const instruction of ["IN", "OUT"]) {
+      expect(explainStep("MAR ← MBR", { stage: "Ejecución", instruction })).toContain(
+        "número de puerto",
+      );
+    }
+    expect(explainStep("MAR ← MBR", { stage: "Ejecución", instruction: "MOV" })).toContain(
+      "dirección de memoria",
+    );
+  });
+});
+
 describe("explainStep en INT, CALL, RET e IRET", () => {
   it("explica la lectura del vector de interrupciones en INT", () => {
     const ctx = { stage: "Ejecución", instruction: "INT", marAddress: 2 };
