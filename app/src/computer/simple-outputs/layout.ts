@@ -78,6 +78,6 @@ export function outputPaths(layout: OutputLayout) {
     data: `M 765 249 V ${layout.data} H ${x}`,
     rd: `M 780 420 V ${layout.rd} H ${x}`,
     wr: `M 790 440 V ${layout.wr} H ${x}`,
-    cs: `M ${layout.csX} 595 V ${layout.cs} H ${x}`,
+    cs: `M ${layout.csX} 569 V ${layout.cs} H ${x}`,
   };
 }
