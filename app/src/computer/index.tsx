@@ -10,6 +10,7 @@ import {
   hideALURightTextOnInit,
   hideControlBusTextsOnInit,
 } from "@/computer/shared/animate";
+import { store } from "@/lib/jotai";
 
 import { SystemBus } from "./bus/SystemBus";
 import { Clock } from "./clock/Clock";
@@ -21,6 +22,7 @@ import { Keyboard } from "./keyboard/Keyboard";
 import { Leds } from "./leds/Leds";
 import { Memory } from "./memory/Memory";
 import { StackPanel } from "./memory/StackPanel";
+import { memoryAccessAtom, memoryAddressAnchor } from "./memory/state";
 import { PIC } from "./pic/PIC";
 import { PIO } from "./pio/PIO";
 import { Printer } from "./printer/Printer";
@@ -148,6 +150,41 @@ export function ComputerContainer() {
 
     return () => clearTimeout(retryTimer);
   }, []);
+
+  // Si la memoria va a acceder a una celda que quedó fuera de la vista (por
+  // ejemplo en el celular, donde la memoria no entra completa), desplazar la
+  // vista lo justo para que se vea, sin cambiar el zoom.
+  useEffect(
+    () =>
+      store.sub(memoryAccessAtom, () => {
+        const access = store.get(memoryAccessAtom);
+        const api = wrapperRef.current;
+        const container = containerRef.current;
+        if (!access || access.phase !== "selecting" || !api || !container) return;
+        const cell = document
+          .querySelector(`[data-value-anchor="${memoryAddressAnchor(access.address)}"]`)
+          ?.closest("[role=button]");
+        if (!cell) return;
+        const rect = cell.getBoundingClientRect();
+        const view = container.getBoundingClientRect();
+        if (view.width === 0 || view.height === 0) return; // Panel oculto
+        const margin = 40;
+        const marginRight = 80; // Botones de zoom
+        let dx = 0;
+        let dy = 0;
+        if (rect.left < view.left + margin) dx = view.left + margin - rect.left;
+        else if (rect.right > view.right - marginRight) dx = view.right - marginRight - rect.right;
+        if (rect.top < view.top + margin) dy = view.top + margin - rect.top;
+        else if (rect.bottom > view.bottom - margin) dy = view.bottom - margin - rect.bottom;
+        if (dx === 0 && dy === 0) return;
+        const { positionX, positionY, scale } = api.instance.transformState;
+        // Desde acá la vista queda donde la dejamos (el encuadre automático la
+        // devolvería); el botón de encuadrar la vuelve a ajustar.
+        userAdjustedRef.current = true;
+        api.setTransform(positionX + dx, positionY + dy, scale, 300);
+      }),
+    [],
+  );
 
   // Permite que otras partes de la app (p. ej. la guía de primeros pasos)
   // centren la vista en un componente (ver ./focus.ts)

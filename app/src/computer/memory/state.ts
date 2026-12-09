@@ -1,7 +1,7 @@
 import { MemoryAddress } from "@vonsim/common/address";
 import { Byte } from "@vonsim/common/byte";
 import type { ComputerState } from "@vonsim/simulator";
-import { atom } from "jotai";
+import { atom, type PrimitiveAtom } from "jotai";
 
 import { store } from "@/lib/jotai";
 
@@ -29,6 +29,24 @@ export const memoryAtom = atom(
 
 export const operatingAddressAtom = atom<MemoryAddress>(MemoryAddress.from(0x0020));
 export const fixedAddressAtom = atom<MemoryAddress | null>(null);
+
+/**
+ * Celda que está accediendo la memoria en este momento: mientras la dirección
+ * del MAR viaja se marca como destino, y al llegar se resalta con una
+ * animación de lectura o escritura.
+ */
+export type MemoryAccess = {
+  address: number;
+  kind: "read" | "write";
+  /** "selecting": la dirección va en camino; "active": llegó y la memoria accede */
+  phase: "selecting" | "active";
+};
+export const memoryAccessAtom = atom(
+  null as MemoryAccess | null,
+) as PrimitiveAtom<MemoryAccess | null>;
+
+/** Anclaje (data-value-anchor) del borde superior de una celda: ahí llega la dirección. */
+export const memoryAddressAnchor = (address: number) => `memory.${address}.address`;
 
 // Atom para rastrear direcciones escritas recientemente
 export const writtenAddressesAtom = atom<Set<number>>(new Set<number>());
@@ -78,6 +96,7 @@ export function resetMemoryState(computer: ComputerState, resetMemoryState = fal
   store.set(operatingAddressAtom, MemoryAddress.from(0x0020));
   // Limpiar las direcciones escritas recientemente
   store.set(writtenAddressesAtom, new Set<number>());
+  store.set(memoryAccessAtom, null);
   resetStackOrigins();
   resetVectorLookup();
 }
