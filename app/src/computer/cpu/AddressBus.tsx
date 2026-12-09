@@ -3,6 +3,8 @@ import type { MARRegister } from "@vonsim/simulator/cpu";
 import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import { animated, getSpring } from "@/computer/shared/springs";
 
+import { CpuComponentsMask } from "./component-mask";
+
 export type { MARRegister as AddressRegister };
 
 type AddressBusProps = {
@@ -66,52 +68,55 @@ export function AddressBus({ showSP, showri }: AddressBusProps) {
     showri ? "M 455 388 L 525 388 L 550 348" : "", // ri: igual que SP, conecta ri, ri out y MAR join1
     "M 400 349 H 610", // Connection to MAR (ampliado desde la izquierda)
     "M 610 349 H 650", // MAR to external address bus (conexión gris)
-    "M 390 115 H 250 V 205", // NodoRegIn to id join (conexión gris)
   ];
 
   return (
     <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0 z-30">
-      {/* Primero los paths base (grises) */}
-      {paths.map((d, index) => (
-        <path
-          key={index}
-          className={`fill-none stroke-stone-700 stroke-bus`}
-          strokeLinejoin="round"
-          d={d}
-        />
-      ))}
-
-      {/* Color del bus de direcciones (azul) sobre los caminos que llevan direcciones */}
-      <g className="opacity-50">
-        {paths.slice(0, 5).map((d, index) => (
+      <CpuComponentsMask id="cpu-address-bus-mask" showSP={showSP} showri={showri} />
+      {/* Las líneas no pasan por encima de los registros */}
+      <g mask="url(#cpu-address-bus-mask)">
+        {/* Primero los paths base (grises) */}
+        {paths.map((d, index) => (
           <path
             key={index}
-            className="fill-none stroke-blue-500 stroke-[3px]"
+            className={`fill-none stroke-stone-700 stroke-bus`}
             strokeLinejoin="round"
             d={d}
           />
         ))}
+
+        {/* Color del bus de direcciones (azul) sobre los caminos que llevan direcciones */}
+        <g className="opacity-50">
+          {paths.slice(0, 5).map((d, index) => (
+            <path
+              key={index}
+              className="fill-none stroke-blue-500 stroke-[3px]"
+              strokeLinejoin="round"
+              d={d}
+            />
+          ))}
+        </g>
+
+        {/* Luego los paths animados (azules) para que queden arriba */}
+        <animated.path
+          d={path}
+          className="fill-none stroke-[#3B82F6] stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={style}
+        />
+
+        {/* Efecto de brillo adicional para el bus de direcciones */}
+        <animated.path
+          d={path}
+          className="fill-none stroke-[#60A5FA] stroke-1 opacity-50"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={style}
+        />
       </g>
-
-      {/* Luego los paths animados (azules) para que queden arriba */}
-      <animated.path
-        d={path}
-        className="fill-none stroke-[#3B82F6] stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={style}
-      />
-
-      {/* Efecto de brillo adicional para el bus de direcciones */}
-      <animated.path
-        d={path}
-        className="fill-none stroke-[#60A5FA] stroke-1 opacity-50"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={style}
-      />
     </svg>
   );
 }
