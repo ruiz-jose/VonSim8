@@ -57,7 +57,10 @@ export function Register({
     <Popover>
       <div className="relative">
         {title && (
-          <span className="absolute -left-1 -top-3 z-30 rounded bg-mantis-700 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-md">
+          // Dirección del puerto: siempre adelante del recuadro del registro.
+          // El "!" le gana al `[&_*]:z-20` que ponen los módulos de E/S a todos
+          // sus hijos (sin él, el botón, que viene después, la tapaba).
+          <span className="pointer-events-none absolute -left-1 -top-3 !z-30 rounded bg-mantis-700 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-md">
             {title}
           </span>
         )}
