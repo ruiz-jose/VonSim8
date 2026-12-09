@@ -14,79 +14,9 @@ import { ALU } from "./ALU";
 import { Control } from "./Control";
 import { BusLegend, CpuZones, RegisterRole } from "./CpuDecor";
 import { DataBus } from "./DataBus";
+import { IPIncrementAnimation } from "./IPIncrement";
 import type { PhysicalRegister } from "./state";
 import { registerAtoms, showriAtom, showSPAtom } from "./state";
-
-// Add IPPlusOneAnimation component
-function IPPlusOneAnimation() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [animationKey, setAnimationKey] = useState(0);
-
-  useEffect(() => {
-    const handleIPUpdate = () => {
-      setIsVisible(true);
-      setAnimationKey(prev => prev + 1);
-
-      const settings = getSettings();
-      const animationDuration = (1000 / settings.simulationSpeed) * 10;
-
-      setTimeout(() => {
-        setIsVisible(false);
-      }, animationDuration);
-    };
-
-    window.addEventListener("ip-register-update", handleIPUpdate);
-
-    return () => {
-      window.removeEventListener("ip-register-update", handleIPUpdate);
-    };
-  }, []);
-
-  // No mostrar si las animaciones están desactivadas
-  if (!isVisible) return null;
-
-  return (
-    <>
-      <style>{`
-        @keyframes slideUpAndFade {
-          0% {
-            opacity: 1;
-            transform: translateY(0px);
-          }
-          30% {
-            opacity: 1;
-            transform: translateY(-20px);
-          }
-          70% {
-            opacity: 1;
-            transform: translateY(-20px);
-          }
-          100% {
-            opacity: 0;
-            transform: translateY(-40px);
-          }
-        }
-      `}</style>
-
-      {/* +1 Text solo si las animaciones están activadas */}
-      {getSettings().animations && (
-        <div
-          key={animationKey}
-          className={clsx(
-            "pointer-events-none absolute left-[435px] top-[332px]",
-            "font-mono text-xs font-bold",
-          )}
-          style={{
-            color: "#ff6347",
-            animation: `slideUpAndFade ${(1000 / getSettings().simulationSpeed) * 10}ms ease-out forwards`,
-          }}
-        >
-          +1
-        </div>
-      )}
-    </>
-  );
-}
 
 // Add SPAnimation component for +1/-1 text
 function SPAnimation() {
@@ -397,7 +327,7 @@ export function CPU() {
         <BusValueTag bus="cpu.internalBus.data" />
       </svg>
 
-      <IPPlusOneAnimation />
+      <IPIncrementAnimation />
       <SPAnimation />
     </div>
   );

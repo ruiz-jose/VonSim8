@@ -42,6 +42,7 @@ import {
   generateSimultaneousLeftRightPath,
 } from "./DataBus";
 import { flushInterruptCheck, recordInterruptCheck, resetInterruptCheck } from "./interrupt-check";
+import { playIPIncrement } from "./IPIncrement";
 import {
   aluOperationAtom,
   aluSnapshotAtom,
@@ -390,13 +391,20 @@ const normalize = (reg: string) => reg.replace(/\.(l|h)$/, "");
 
 // Añadir función auxiliar para animar MBR e IP juntos
 async function animateMBRAndIP() {
+  await Promise.all([updateRegisterWithGlow("cpu.MBR"), updateRegisterWithGlow("cpu.IP")]);
+}
+
+/**
+ * IP ← IP + 1 (junto con la lectura del MBR): en vez de un destello, se ve la
+ * cuenta «IP actual + 1 = nuevo valor» y el resultado aterriza sobre el IP.
+ */
+async function animateIPIncrement(value: AnyByte) {
+  const previous = store.get(registerAtoms.IP) as AnyByte;
+  const from = previous.low.toString("hex");
+  const to = value.low.toString("hex");
   await Promise.all([
     updateRegisterWithGlow("cpu.MBR"),
-    updateRegisterWithGlow("cpu.IP"),
-    new Promise<void>(resolve => {
-      window.dispatchEvent(new CustomEvent("ip-register-update"));
-      resolve();
-    }),
+    playIPIncrement(from, to, () => store.set(registerAtoms.IP, value)),
   ]);
 }
 
@@ -2335,8 +2343,10 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         await deactivateRegister("cpu.ri" as RegisterKey);
       }
 
-      // Si se actualiza MBR o IP, animar ambos juntos
-      if (regNorm === "IP" || regNorm === "MBR") {
+      // IP ← IP + 1 (va junto con la lectura del MBR)
+      if (regNorm === "IP") {
+        await animateIPIncrement(event.value);
+      } else if (regNorm === "MBR") {
         await animateMBRAndIP();
       } else if (regNorm === "SP") {
         // Manejar animación del SP
