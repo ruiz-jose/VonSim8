@@ -390,7 +390,7 @@ export const drawRDControlPathToPIO = (duration?: number) => {
 
 /**
  * Anima la línea de control desde el chip select hasta el PIO
- * Coordenadas: "M 612 595 V 730 H 900" (desde ControlLines.tsx)
+ * Coordenadas: "M 612 569 V 730 H 900" (desde ControlLines.tsx)
  * Esta línea usa un path estático definido en ControlLines.tsx
  */
 export const drawPIOControlLine = (duration?: number) => {

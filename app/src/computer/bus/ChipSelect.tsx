@@ -8,8 +8,8 @@ export function ChipSelect() {
   if (!devices.hasIOBus) return null;
 
   return (
-    <div className="absolute left-[500px] top-[525px] z-40 h-[70px] w-[250px] rounded-lg border border-stone-600 bg-stone-900">
-      <span className="block w-min whitespace-nowrap rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-mantis-700 px-2 py-1 text-lg text-white">
+    <div className="absolute left-[500px] top-[525px] z-40 h-[44px] w-[250px] rounded-lg border border-stone-600 bg-stone-900">
+      <span className="block w-min whitespace-nowrap rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-mantis-700 px-2 py-0.5 text-sm font-semibold text-white">
         {translate("computer.chip-select.name")}
       </span>
     </div>

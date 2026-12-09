@@ -164,9 +164,9 @@ export function ControlLines() {
         {/* Chip select */}
 
         {devices.hasIOBus && <ControlLine springs="bus.iom" d="M 380 460 H 675 V 525" />}
-        {devices.pic && <ControlLine springs="bus.pic" d="M 521 595 V 730 H 450" />}
-        {devices.timer && <ControlLine springs="bus.timer" d="M 563 595 V 875" />}
-        {devices.handshake && <ControlLine springs="bus.handshake" d="M 710 595 V 950 H 900" />}
+        {devices.pic && <ControlLine springs="bus.pic" d="M 521 569 V 730 H 450" />}
+        {devices.timer && <ControlLine springs="bus.timer" d="M 563 569 V 875" />}
+        {devices.handshake && <ControlLine springs="bus.handshake" d="M 710 569 V 950 H 900" />}
 
         {/* CPU/PIC */}
         {devices.pic && (
@@ -181,7 +181,7 @@ export function ControlLines() {
           <ControlLine springs="bus.int2" d="M 900 1075 H 300 V 900" />
         )}
 
-        {devices.pio && <ControlLine springs="bus.pio" d="M 612 595 V 730 H 900" />}
+        {devices.pio && <ControlLine springs="bus.pio" d="M 612 569 V 730 H 900" />}
 
         {devices.handshake && <ControlLine springs="bus.int0" d="M 900 1015 H 900" />}
 
@@ -267,28 +267,28 @@ export function ControlLinesLegends() {
 
       {devices.pic && (
         <>
-          <ControlLineLegend className="left-[510px] top-[573px]">
+          <ControlLineLegend className="left-[510px] top-[552px]">
             {translate("computer.chip-select.pic")}
           </ControlLineLegend>
         </>
       )}
       {devices.timer && (
         <>
-          <ControlLineLegend className="left-[545px] top-[573px]">
+          <ControlLineLegend className="left-[545px] top-[552px]">
             {translate("computer.chip-select.timer")}
           </ControlLineLegend>
         </>
       )}
       {devices.pio && (
         <>
-          <ControlLineLegend className="left-[600px] top-[573px]">
+          <ControlLineLegend className="left-[600px] top-[552px]">
             {translate("computer.chip-select.pio")}
           </ControlLineLegend>
         </>
       )}
       {devices.handshake && (
         <>
-          <ControlLineLegend className="left-[675px] top-[573px]">
+          <ControlLineLegend className="left-[675px] top-[552px]">
             {translate("computer.chip-select.handshake")}
           </ControlLineLegend>
         </>
@@ -328,7 +328,7 @@ function VerticalLegend({ x, children }: { x: number; children: React.ReactNode 
   return (
     <span
       className="pointer-events-none absolute z-50 block font-mono text-xs font-bold tracking-wider text-stone-400 [writing-mode:vertical-rl]"
-      style={{ left: x - 16, top: 600 }}
+      style={{ left: x - 16, top: 574 }}
     >
       {children}
     </span>
