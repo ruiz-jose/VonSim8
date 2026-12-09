@@ -1,3 +1,4 @@
+import type { AnyByte } from "@vonsim/common/byte";
 import type { MARRegister } from "@vonsim/simulator/cpu";
 import { parseRegister } from "@vonsim/simulator/cpu/utils";
 
@@ -28,6 +29,7 @@ import {
   simulationAtom,
 } from "@/computer/simulation";
 import { highlightCurrentInstruction } from "@/editor/methods";
+import { instructionEpochAtom } from "@/hooks/change-epoch";
 import { store } from "@/lib/jotai";
 import { isReplaying } from "@/lib/replay-mode";
 import { getSettings } from "@/lib/settings";
@@ -40,7 +42,14 @@ import {
   generateSimultaneousLeftRightPath,
 } from "./DataBus";
 import { flushInterruptCheck, recordInterruptCheck, resetInterruptCheck } from "./interrupt-check";
-import { aluOperationAtom, cycleAtom, MARAtom, MBRAtom, registerAtoms } from "./state";
+import {
+  aluOperationAtom,
+  aluSnapshotAtom,
+  cycleAtom,
+  MARAtom,
+  MBRAtom,
+  registerAtoms,
+} from "./state";
 
 console.log("🔧 generateDataPath importado:", typeof generateDataPath);
 
@@ -508,6 +517,15 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
       );
 
       await Promise.all([activateRegister("cpu.result"), activateRegister("cpu.FLAGS")]);
+      store.set(aluSnapshotAtom, {
+        operation: event.operation,
+        left: (store.get(registerAtoms.left) as AnyByte).low.unsigned,
+        right: (store.get(registerAtoms.right) as AnyByte).low.unsigned,
+        result: event.result.low.unsigned,
+        flags: event.flags.unsigned,
+        prevFlags: (store.get(registerAtoms.FLAGS) as AnyByte).unsigned,
+        epoch: store.get(instructionEpochAtom),
+      });
       store.set(registerAtoms.FLAGS, event.flags);
       store.set(registerAtoms.result, event.result);
       await Promise.all([deactivateRegister("cpu.result"), deactivateRegister("cpu.FLAGS")]);

@@ -84,9 +84,9 @@ export function Register({
                 !isHiddenValue &&
                 "!shadow-[0_0_14px_4px_rgba(252,211,77,0.55)] ring ring-amber-300 ring-offset-2 ring-offset-stone-900",
               isGeneralPurpose || isIP || isSP || isMBR || isMAR || isIR || isTemporal
-                ? "size-10 justify-center rounded border-2 text-lg font-bold shadow-[0_2px_8px_0_rgba(60,180,120,0.10)] transition-all duration-200 hover:scale-110 hover:shadow-xl"
+                ? "size-10 justify-center rounded-xl border-2 text-lg font-bold shadow-[0_2px_8px_0_rgba(60,180,120,0.10)] transition-all duration-200 hover:scale-110 hover:shadow-xl"
                 : isFlags
-                  ? "min-h-[32px] min-w-[90px] gap-2 rounded border-2 border-yellow-400 bg-gradient-to-br from-yellow-900 via-yellow-800 to-stone-900 px-2.5 py-0.5 font-bold text-yellow-200 shadow-[0_2px_8px_0_rgba(250,204,21,0.10)]"
+                  ? "min-h-[32px] min-w-[90px] gap-2 rounded-xl border-2 border-yellow-400 bg-gradient-to-br from-yellow-900 via-yellow-800 to-stone-900 px-2.5 py-0.5 font-bold text-yellow-200 shadow-[0_2px_8px_0_rgba(250,204,21,0.10)]"
                   : "rounded-md border bg-stone-800 px-2 py-1",
               // Colores específicos para cada tipo
               isGeneralPurpose

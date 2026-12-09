@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { Register } from "@/computer/shared/Register";
 import { getSpring } from "@/computer/shared/springs";
 import { useTranslate } from "@/lib/i18n";
-import { getSettings } from "@/lib/settings";
+import { getSettings, useSettings } from "@/lib/settings";
 
+import { type CpuPart, useActiveParts } from "./active-parts";
 import { AddressBus } from "./AddressBus";
 import { ALU } from "./ALU";
 import { Control } from "./Control";
+import { BusLegend, CpuZones, RegisterRole } from "./CpuDecor";
 import { DataBus } from "./DataBus";
 import type { PhysicalRegister } from "./state";
 import { registerAtoms, showriAtom, showSPAtom } from "./state";
@@ -146,6 +148,16 @@ export function CPU() {
 
   const [showRegisters, setShowRegisters] = useState(false);
 
+  // Foco en lo activo: lo que no participa del paso en curso se atenúa
+  const active = useActiveParts();
+  const [settings] = useSettings();
+  const showRoles = settings.showRegisterRoles;
+  const dim = (part: CpuPart) =>
+    clsx(
+      "transition-[opacity,filter] duration-300",
+      active.size > 0 && !active.has(part) && "opacity-30 saturate-50",
+    );
+
   // Sincronizar la opacidad del registro ri con el átomo showriAtom
   useEffect(() => {
     const riOpacity = getSpring("cpu.ri").opacity;
@@ -219,9 +231,11 @@ export function CPU() {
   return (
     <div
       data-testid="cpu-component"
-      className="absolute left-0 top-0 z-10 h-[500px] w-[650px] rounded-lg border border-stone-600 bg-stone-900 [&_*]:z-20"
+      className="absolute left-0 top-0 z-10 h-[500px] w-[650px] rounded-2xl border border-stone-600 bg-stone-900 [&_*]:z-20"
     >
-      <span className="block w-min rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-mantis-700 px-2 py-1 text-3xl text-white">
+      <CpuZones showid={showid} />
+
+      <span className="block w-min rounded-br-xl rounded-tl-xl border-b border-r border-stone-600 bg-mantis-700 px-2 py-1 text-3xl text-white">
         {translate("computer.cpu.name")}
       </span>
 
@@ -245,34 +259,37 @@ export function CPU() {
         </>
       )}
 
-      <ALU />
+      <ALU active={active.has("ALU")} dimmed={active.size > 0 && !active.has("ALU")} />
 
-      <div className="absolute left-[450px] top-[30px] z-10" data-tour="register-AL">
+      <div
+        className={clsx("absolute left-[450px] top-[30px] z-10", dim("AL"))}
+        data-tour="register-AL"
+      >
         <Reg name="AL" emphasis className="" />
         <span className="absolute left-0 top-0 z-30 select-none rounded-full border border-emerald-400 bg-emerald-800 px-1 py-0 font-mono text-xs font-bold tracking-widest text-emerald-400">
           AL
         </span>
       </div>
-      <div className="absolute left-[450px] top-[70px] z-10">
+      <div className={clsx("absolute left-[450px] top-[70px] z-10", dim("BL"))}>
         <Reg name="BL" emphasis className="" />
         <span className="absolute left-0 top-0 z-30 select-none rounded-full border border-emerald-400 bg-emerald-800 px-1 py-0 font-mono text-xs font-bold tracking-widest text-emerald-400">
           BL
         </span>
       </div>
-      <div className="absolute left-[450px] top-[110px] z-10">
+      <div className={clsx("absolute left-[450px] top-[110px] z-10", dim("CL"))}>
         <Reg name="CL" emphasis className="" />
         <span className="absolute left-0 top-0 z-30 select-none rounded-full border border-emerald-400 bg-emerald-800 px-1 py-0 font-mono text-xs font-bold tracking-widest text-emerald-400">
           CL
         </span>
       </div>
-      <div className="absolute left-[450px] top-[150px] z-10">
+      <div className={clsx("absolute left-[450px] top-[150px] z-10", dim("DL"))}>
         <Reg name="DL" emphasis className="" />
         <span className="absolute left-0 top-0 z-30 select-none rounded-full border border-emerald-400 bg-emerald-800 px-1 py-0 font-mono text-xs font-bold tracking-widest text-emerald-400">
           DL
         </span>
       </div>
       {showid && (
-        <div className="absolute left-[450px] top-[190px] z-10">
+        <div className={clsx("absolute left-[450px] top-[190px] z-10", dim("id"))}>
           <Reg name="id" className="border-cyan-400 pt-1" />
           <span className="absolute left-0 top-0 z-30 select-none rounded-full border border-cyan-400 bg-cyan-800 px-1 py-0 font-mono text-xs font-bold tracking-widest text-cyan-400">
             id
@@ -280,7 +297,7 @@ export function CPU() {
         </div>
       )}
 
-      <div className="absolute left-[450px] top-[332px] z-10">
+      <div className={clsx("absolute left-[450px] top-[332px] z-10", dim("IP"))}>
         <Reg name="IP" emphasis className="border-red-500" />
         <span
           className="absolute left-0 top-0 z-30 select-none rounded-full border border-red-500 bg-red-800 px-1 py-0 font-mono text-[10px] font-bold tracking-widest text-red-200"
@@ -291,7 +308,7 @@ export function CPU() {
           IP
         </span>
       </div>
-      <div className="absolute left-[594px] top-[332px] z-10">
+      <div className={clsx("absolute left-[594px] top-[332px] z-10", dim("MAR"))}>
         <Reg name="MAR" className="border-indigo-400" />
         <span
           className="absolute left-0 top-0 z-30 select-none rounded-full border border-indigo-400 bg-indigo-800 px-1 py-0 font-mono text-[10px] font-bold tracking-widest text-indigo-200"
@@ -302,7 +319,7 @@ export function CPU() {
           MAR
         </span>
       </div>
-      <div className="absolute left-[594px] top-[233px] z-10">
+      <div className={clsx("absolute left-[594px] top-[233px] z-10", dim("MBR"))}>
         <Reg name="MBR" className="border-indigo-400" />
         <span
           className="absolute left-0 top-0 z-30 select-none rounded-full border border-indigo-400 bg-indigo-800 px-1 py-0 font-mono text-[10px] font-bold tracking-widest text-indigo-200"
@@ -314,7 +331,7 @@ export function CPU() {
         </span>
       </div>
 
-      <div className="absolute left-[230px] top-[270px] z-10">
+      <div className={clsx("absolute left-[230px] top-[270px] z-10", dim("IR"))}>
         <Reg name="IR" className="border-indigo-400" />
         <span
           className="absolute left-0 top-0 z-30 select-none rounded-full border border-indigo-400 bg-indigo-800 px-1 py-0 font-mono text-[10px] font-bold tracking-widest text-indigo-200"
@@ -328,7 +345,7 @@ export function CPU() {
 
       <Control />
       {showSP && (
-        <div className="absolute left-[450px] top-[292px] z-10">
+        <div className={clsx("absolute left-[450px] top-[292px] z-10", dim("SP"))}>
           <Reg name="SP" emphasis className="border-yellow-400 pt-2" />
           <span
             className="absolute left-0 top-0 z-30 select-none rounded-full border border-yellow-400 bg-yellow-800 px-1 py-0 font-mono text-[10px] font-bold tracking-widest text-yellow-200"
@@ -343,7 +360,7 @@ export function CPU() {
       {/* Eliminado para evitar duplicado visual del registro IP */}
 
       {showri && (
-        <div className="absolute left-[450px] top-[372px] z-10">
+        <div className={clsx("absolute left-[450px] top-[372px] z-10", dim("ri"))}>
           <Reg name="ri" emphasis className="border-cyan-400" />
           <span className="absolute left-0 top-0 z-30 select-none rounded-full border border-cyan-400 bg-cyan-800 px-1 py-0 font-mono text-xs font-bold tracking-widest text-cyan-400">
             ri
@@ -352,6 +369,24 @@ export function CPU() {
       )}
 
       {/* Eliminado MAR duplicado sin título */}
+
+      {showRoles && (
+        <>
+          <RegisterRole className="left-[392px] top-[354px] w-[54px] text-right">
+            próxima instrucción
+          </RegisterRole>
+          <RegisterRole className="left-[276px] top-[278px] w-[74px] text-left">
+            instrucción que se ejecuta
+          </RegisterRole>
+          <RegisterRole className="left-[584px] top-[381px] w-[64px] text-center">
+            dirección de memoria
+          </RegisterRole>
+          <RegisterRole className="left-[584px] top-[184px] w-[64px] text-center">
+            dato que va o viene de memoria
+          </RegisterRole>
+        </>
+      )}
+      <BusLegend />
 
       <IPPlusOneAnimation />
       <SPAnimation />

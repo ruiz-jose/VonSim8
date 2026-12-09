@@ -100,6 +100,11 @@ export const settingsSchema = z.object({
   printerSpeed: z.number().min(500).max(5000).catch(5000),
 
   /**
+   * Mostrar una frase corta con el rol de IP, IR, MAR y MBR en el diagrama de la CPU.
+   */
+  showRegisterRoles: z.boolean().catch(true),
+
+  /**
    * Flags visibility setting.
    * Controls which flags are visible in the ALU.
    */
