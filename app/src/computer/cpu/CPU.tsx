@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
 
+import { BusValueTag } from "@/computer/shared/BusValueTag";
 import { Register } from "@/computer/shared/Register";
 import { getSpring } from "@/computer/shared/springs";
 import { useTranslate } from "@/lib/i18n";
@@ -387,6 +388,14 @@ export function CPU() {
         </>
       )}
       <BusLegend />
+
+      {/* Valor que viaja por cada bus interno. Va en una capa propia, por
+          encima de los registros, porque al llegar se apoya sobre el número
+          del registro destino. */}
+      <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0 !z-40">
+        <BusValueTag bus="cpu.internalBus.address" />
+        <BusValueTag bus="cpu.internalBus.data" />
+      </svg>
 
       <IPPlusOneAnimation />
       <SPAnimation />

@@ -404,6 +404,7 @@ function MemoryCell({
           )}
           {/* Valor de la celda */}
           <span
+            data-value-anchor={`memory.${address.value}`}
             className={clsx(
               "z-10 mt-3 block font-mono text-lg font-bold",
               changed && "text-sky-200",

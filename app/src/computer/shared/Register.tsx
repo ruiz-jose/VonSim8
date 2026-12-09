@@ -125,6 +125,7 @@ export function Register({
               // Formato tipo celda de memoria para registros generales, SP, MBR, MAR, IR, id y ri
               <>
                 <span
+                  data-value-anchor={springs}
                   className={clsx(
                     isGeneralPurpose || isTemporal
                       ? "mt-4"
@@ -140,7 +141,10 @@ export function Register({
             ) : isIP ? (
               // IP: nombre y valor juntos
               <>
-                <span className={clsx("mt-4 font-mono text-base font-bold text-red-300")}>
+                <span
+                  data-value-anchor={springs}
+                  className={clsx("mt-4 font-mono text-base font-bold text-red-300")}
+                >
                   {low.toString("hex")}
                 </span>
               </>
@@ -171,6 +175,7 @@ export function Register({
                   {displayName}
                 </span>
                 <span
+                  data-value-anchor={springs}
                   className={clsx(
                     "rounded px-1 py-0.5 font-light",
                     isGeneralPurpose

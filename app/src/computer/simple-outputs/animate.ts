@@ -11,7 +11,7 @@ import {
   showReadControlText,
   showWriteControlText,
 } from "@/computer/shared/animate";
-import { tagPathSource } from "@/computer/shared/bus-values";
+import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
@@ -55,8 +55,14 @@ export async function animateOutputWrite(device: OutputDevice) {
     activateRegister("cpu.MBR", colors.mantis[400]),
   ]);
   await Promise.all([
-    drawBus("address", tagPathSource(paths.address, "MAR")),
-    drawBus("data", tagPathSource(`${FROM_MBR} V ${layout.data} H ${layout.left}`, "MBR")),
+    drawBus("address", tagPathTarget(tagPathSource(paths.address, "MAR"), null)),
+    drawBus(
+      "data",
+      tagPathTarget(
+        tagPathSource(`${FROM_MBR} V ${layout.data} H ${layout.left}`, "MBR"),
+        `${device}.PORT`,
+      ),
+    ),
     drawBus("wr", `M 380 440 H 790 V ${layout.wr} H ${layout.left}`),
   ]);
   hideWriteControlText();
@@ -73,7 +79,7 @@ export async function animateOutputRead(device: OutputDevice) {
   showReadControlText();
   await activateRegister("cpu.MAR", colors.blue[500]);
   await Promise.all([
-    drawBus("address", tagPathSource(paths.address, "MAR")),
+    drawBus("address", tagPathTarget(tagPathSource(paths.address, "MAR"), null)),
     drawBus("rd", `M 380 420 H 780 V ${layout.rd} H ${layout.left}`),
   ]);
   hideReadControlText();
