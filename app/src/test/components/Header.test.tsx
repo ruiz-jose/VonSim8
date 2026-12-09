@@ -15,6 +15,7 @@ vi.mock("jotai", () => ({
   atom: vi.fn(),
   useAtom: vi.fn(() => [null, vi.fn()]),
   useAtomValue: vi.fn(() => null),
+  useSetAtom: vi.fn(() => vi.fn()),
   atomWithStorage: vi.fn(),
   createStore: vi.fn(() => ({
     get: vi.fn(),
