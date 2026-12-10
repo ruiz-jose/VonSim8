@@ -75,13 +75,18 @@ export function RegisterRole({ className, children }: { className: string; child
   );
 }
 
-/** Leyenda de los buses y botón para mostrar u ocultar el rol de los registros. */
+/**
+ * Leyenda de los buses y botón para mostrar u ocultar el rol de los registros.
+ * Va en la esquina superior derecha de la CPU, en columna, porque es el único
+ * hueco libre: abajo a la derecha tapaba la unidad de control y las líneas
+ * rd, wr e io/m.
+ */
 export function BusLegend() {
   const [settings, setSettings] = useSettings();
   const showRoles = settings.showRegisterRoles;
 
   return (
-    <div className="absolute bottom-[8px] right-[8px] flex items-center gap-2 rounded-xl border border-stone-700 bg-stone-900/90 px-2 py-1 text-[10px] leading-none text-stone-300">
+    <div className="absolute right-[6px] top-[10px] flex w-[86px] flex-col items-start gap-[5px] rounded-xl border border-stone-700 bg-stone-900/90 p-1.5 text-[10px] leading-none text-stone-300">
       <span className="font-bold uppercase tracking-wider text-stone-400">Buses</span>
       {Object.entries(BUS_COLORS).map(([key, bus]) => (
         <span key={key} className="flex items-center gap-1" title={`Bus de ${bus.label}`}>
@@ -99,7 +104,7 @@ export function BusLegend() {
         }
         onClick={() => setSettings(s => ({ ...s, showRegisterRoles: !s.showRegisterRoles }))}
         className={clsx(
-          "ml-1 flex items-center gap-1 rounded-lg border px-1.5 py-0.5 font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400",
+          "mt-0.5 flex items-center gap-1 rounded-lg border px-1.5 py-0.5 font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400",
           showRoles
             ? "border-mantis-500/60 bg-mantis-500/15 text-mantis-300"
             : "border-stone-600 text-stone-400 hover:text-stone-200",
