@@ -36,7 +36,13 @@ import {
   type StackSource,
   stackSourceShort,
 } from "./stack-origin";
-import { memoryShownAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
+import {
+  memoryAccessAtom,
+  memoryAddressAnchor,
+  memoryShownAtom,
+  operatingAddressAtom,
+  writtenAddressesAtom,
+} from "./state";
 import { vectorLookupAtom } from "./vector-lookup";
 
 export function Memory() {
@@ -96,7 +102,8 @@ export function Memory() {
         <KindLegend />
       </div>
 
-      <div className="m-4 overflow-x-auto">
+      {/* pb-2: lugar para la etiqueta «lectura/escritura» de la última fila */}
+      <div className="m-4 overflow-x-auto pb-2">
         <table className="mx-auto w-auto min-w-[600px] border-separate border-spacing-[3px] text-center font-mono text-base">
           <thead>
             <tr>
@@ -251,6 +258,9 @@ function MemoryCell({
 }) {
   const translate = useTranslate();
   const operatingAddress = useAtomValue(operatingAddressAtom);
+  // La memoria está accediendo a esta celda (llegó la dirección del MAR)
+  const access = useAtomValue(memoryAccessAtom);
+  const accessed = access?.address === address.value ? access : null;
   // SP apunta a esta celda (tope, o fondo si la pila está vacía)
   const isSP = stackRole === "top" || stackRole === "empty";
   const isStackData = stackRole === "data";
@@ -317,6 +327,8 @@ function MemoryCell({
             // Entrada del vector que la CPU acaba de leer para atender una interrupción
             isVectorLookup &&
               "z-10 shadow-lg shadow-violet-400/60 outline outline-2 outline-violet-300 ring-2 ring-violet-400 ring-offset-2",
+            // Celda seleccionada por la dirección del MAR: queda arriba de las vecinas
+            accessed && "!z-30",
           )}
           style={
             address.value === operatingAddress.value
@@ -324,6 +336,13 @@ function MemoryCell({
               : undefined
           }
         >
+          {/* Borde superior: hasta acá viaja la dirección que sale del MAR */}
+          <span
+            aria-hidden="true"
+            data-value-anchor={memoryAddressAnchor(address.value)}
+            className="pointer-events-none absolute left-1/2 top-0 size-px"
+          />
+          {accessed && <MemoryAccessHighlight kind={accessed.kind} phase={accessed.phase} />}
           {/* Iconos para instrucciones, datos y vector de interrupciones */}
           {vector && vectorStyle && !isProgramAddress && !isSP && !isStackData && (
             // Ícono de la rutina a la que apunta la entrada y número de interrupción
@@ -490,5 +509,60 @@ function MemoryCell({
         </ul>
       </PopoverContent>
     </Popover>
+  );
+}
+
+/**
+ * Resaltado de la celda que seleccionó la dirección del MAR. Mientras la
+ * dirección viaja, un marco azul punteado marca el destino; al llegar, el
+ * marco se vuelve sólido, late y aparece una etiqueta que dice si la memoria
+ * lee o escribe esa celda.
+ */
+function MemoryAccessHighlight({
+  kind,
+  phase,
+}: {
+  kind: "read" | "write";
+  phase: "selecting" | "active";
+}) {
+  const read = kind === "read";
+  if (phase === "selecting") {
+    return (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-1 animate-pulse rounded-lg border-2 border-dashed border-blue-400"
+      />
+    );
+  }
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-1 rounded-lg border-[3px] border-blue-400 bg-blue-500/25 shadow-[0_0_18px_4px] shadow-blue-400/80"
+      />
+      <span
+        aria-hidden="true"
+        className="memory-access-ripple pointer-events-none absolute -inset-1 rounded-lg border-2 border-blue-400"
+      />
+      <span
+        role="status"
+        title={
+          read
+            ? "La memoria lee esta celda: su valor sale hacia el MBR"
+            : "La memoria escribe en esta celda el valor que llega del MBR"
+        }
+        className={clsx(
+          "memory-access-badge pointer-events-none absolute left-1/2 top-full flex items-center gap-0.5 whitespace-nowrap rounded-full px-1.5 py-0.5 font-sans text-[11px] font-bold shadow-md ring-1 ring-stone-900",
+          read ? "bg-emerald-400 text-stone-950" : "bg-orange-400 text-stone-950",
+        )}
+        style={{ lineHeight: 1.2 }}
+      >
+        <span
+          aria-hidden="true"
+          className={clsx(read ? "icon-[lucide--eye]" : "icon-[lucide--pencil]", "size-3")}
+        />
+        {read ? "lectura" : "escritura"}
+      </span>
+    </>
   );
 }

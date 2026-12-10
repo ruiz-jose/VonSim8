@@ -21,7 +21,26 @@ import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
 
-import { memoryAtom, operatingAddressAtom, writtenAddressesAtom } from "./state";
+import {
+  memoryAccessAtom,
+  memoryAddressAnchor,
+  memoryAtom,
+  operatingAddressAtom,
+  writtenAddressesAtom,
+} from "./state";
+
+/**
+ * Marca la celda que seleccionó la dirección del MAR (lectura o escritura).
+ * Solo con animaciones activas: sin ellas el paso es instantáneo.
+ */
+function markAccessedCell(address: number, kind: "read" | "write", phase: "selecting" | "active") {
+  if (!getSettings().animations) return;
+  store.set(memoryAccessAtom, { address, kind, phase });
+}
+
+function clearAccessedCell() {
+  store.set(memoryAccessAtom, null);
+}
 
 /**
  * Genera el path SVG para el bus de datos externo (memoria ↔ MBR)
@@ -241,10 +260,15 @@ function generateExternalAddressPath(): string {
 }
 
 // Función para animar el bus de direcciones externo (igual que el interno del CPU)
-export const drawExternalAddressPath = (duration?: number) => {
+export const drawExternalAddressPath = (duration?: number, address?: number) => {
   try {
-    // La dirección no se guarda en ningún lado: queda en la punta del bus
-    const path = tagPathTarget(tagPathSource(generateExternalAddressPath(), "MAR"), null);
+    // La dirección no se guarda en ningún lado: si se sabe a qué celda va, viaja
+    // hasta el borde de esa celda (para que se vea cuál se selecciona); si no,
+    // queda en la punta del bus
+    const path = tagPathTarget(
+      tagPathSource(generateExternalAddressPath(), "MAR"),
+      address === undefined ? null : memoryAddressAnchor(address),
+    );
     if (!path) return Promise.resolve();
 
     // Usar la configuración de velocidad de animación si no se especifica duración
@@ -492,15 +516,19 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
             { duration: 0.15, easing: "easeInQuad" },
           );
         });
-        // Animar el bus de direcciones y el bus de control RD en simultáneo
+        // Animar el bus de direcciones y el bus de control RD en simultáneo.
+        // La dirección viaja hasta la celda que selecciona (marcada como destino)
+        markAccessedCell(Number(event.address.valueOf()), "read", "selecting");
         await Promise.all([
-          drawExternalAddressPath(),
+          drawExternalAddressPath(undefined, Number(event.address.valueOf())),
           (async () => {
             showReadControlText();
             await drawRDControlPath();
             hideReadControlText();
           })(),
         ]);
+        // Al llegar la dirección, la celda seleccionada se ilumina («lectura»)
+        markAccessedCell(Number(event.address.valueOf()), "read", "active");
         // Una vez terminadas ambas animaciones, ocultar el bus de direcciones antes de la animación de datos
         await resetExternalAddressPath();
         // Aquí NO se lanza la animación de datos, eso ocurre en memory:read.ok
@@ -543,6 +571,7 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
         resetRDControlPath(), // Resetear bus de control RD
         resetWRControlPath(), // Resetear bus de control WR
       ]);
+      clearAccessedCell();
       return;
     }
 
@@ -555,11 +584,14 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
       // Escribir es una sola orden a la memoria: la dirección (MAR → memoria), el dato
       // (MBR → memoria) y la señal WR viajan al mismo tiempo
       store.set(operatingAddressAtom, MemoryAddress.from(event.address));
+      markAccessedCell(Number(event.address.valueOf()), "write", "selecting");
       await Promise.all([
-        drawExternalAddressPath(),
+        drawExternalAddressPath(undefined, Number(event.address.valueOf())),
         drawExternalDataPath("mbr-to-memory"),
         drawWRControlPath(),
       ]);
+      // Al llegar la dirección, la celda seleccionada se ilumina («escritura»)
+      markAccessedCell(Number(event.address.valueOf()), "write", "active");
 
       // Ocultar texto "Write" al terminar la animación
       hideWriteControlText();
@@ -612,6 +644,7 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
         resetRDControlPath(), // Resetear bus de control RD
         resetWRControlPath(), // Resetear bus de control WR
       ]);
+      clearAccessedCell();
       return;
     }
 
