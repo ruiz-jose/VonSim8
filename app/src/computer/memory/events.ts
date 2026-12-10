@@ -1,5 +1,6 @@
 import { MemoryAddress } from "@vonsim/common/address";
 
+import { selectMemoryChip } from "@/computer/bus/chip-select";
 import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
 import { MBRAtom } from "@/computer/cpu/state";
 import {
@@ -521,6 +522,7 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
         markAccessedCell(Number(event.address.valueOf()), "read", "selecting");
         await Promise.all([
           drawExternalAddressPath(undefined, Number(event.address.valueOf())),
+          selectMemoryChip(),
           (async () => {
             showReadControlText();
             await drawRDControlPath();
@@ -589,6 +591,7 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
         drawExternalAddressPath(undefined, Number(event.address.valueOf())),
         drawExternalDataPath("mbr-to-memory"),
         drawWRControlPath(),
+        selectMemoryChip(),
       ]);
       // Al llegar la dirección, la celda seleccionada se ilumina («escritura»)
       markAccessedCell(Number(event.address.valueOf()), "write", "active");

@@ -140,6 +140,15 @@ export const spanish: Locale = {
       handshake: "handshake",
       trafficLight: "semáforo",
       sevenSegment: "display",
+      target: {
+        mem: "Memoria",
+        pic: "PIC",
+        pio: "PIO",
+        timer: "Timer",
+        handshake: "Handshake",
+        trafficLight: "Semáforo",
+        sevenSegment: "Display",
+      },
     },
 
     bus: {

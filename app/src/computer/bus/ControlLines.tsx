@@ -1,9 +1,10 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 
+import { ControlLine, ControlLinePulse } from "@/computer/bus/ControlLine";
 import { BusArrow } from "@/computer/bus/DataLines";
 import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
-import { animated, getSpring, SimplePathKey } from "@/computer/shared/springs";
+import { animated, getSpring } from "@/computer/shared/springs";
 import { outputLayout } from "@/computer/simple-outputs/layout";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
@@ -164,9 +165,11 @@ export function ControlLines() {
         {/* Chip select */}
 
         {devices.hasIOBus && <ControlLine springs="bus.iom" d="M 380 460 H 675 V 525" />}
-        {devices.pic && <ControlLine springs="bus.pic" d="M 521 569 V 730 H 450" />}
-        {devices.timer && <ControlLine springs="bus.timer" d="M 563 569 V 875" />}
-        {devices.handshake && <ControlLine springs="bus.handshake" d="M 710 569 V 950 H 900" />}
+        {devices.pic && <ControlLine springs="bus.pic" d={CHIP_SELECT_PATHS.pic} />}
+        {devices.timer && <ControlLine springs="bus.timer" d={CHIP_SELECT_PATHS.timer} />}
+        {devices.handshake && (
+          <ControlLine springs="bus.handshake" d={CHIP_SELECT_PATHS.handshake} />
+        )}
 
         {/* CPU/PIC */}
         {devices.pic && (
@@ -181,7 +184,7 @@ export function ControlLines() {
           <ControlLine springs="bus.int2" d="M 900 1075 H 300 V 900" />
         )}
 
-        {devices.pio && <ControlLine springs="bus.pio" d="M 612 569 V 730 H 900" />}
+        {devices.pio && <ControlLine springs="bus.pio" d={CHIP_SELECT_PATHS.pio} />}
 
         {devices.handshake && <ControlLine springs="bus.int0" d="M 900 1015 H 900" />}
 
@@ -211,35 +214,27 @@ export function ControlLines() {
           <ControlLine springs="bus.pio->leds" d="M 1120 848 H 1300" />
         )}
       </svg>
+      {/* Pulso de la señal de selección: viaja del Chip select al módulo elegido */}
+      {devices.pic && <ControlLinePulse springs="bus.pic" d={CHIP_SELECT_PATHS.pic} />}
+      {devices.timer && <ControlLinePulse springs="bus.timer" d={CHIP_SELECT_PATHS.timer} />}
+      {devices.pio && <ControlLinePulse springs="bus.pio" d={CHIP_SELECT_PATHS.pio} />}
+      {devices.handshake && (
+        <ControlLinePulse springs="bus.handshake" d={CHIP_SELECT_PATHS.handshake} />
+      )}
+      {outputs.map(paths => (
+        <ControlLinePulse key={paths.device} springs={`bus.${paths.device}`} d={paths.cs} />
+      ))}
     </>
   );
 }
 
-function ControlLine({ d, springs }: { d: string; springs: SimplePathKey }) {
-  return (
-    <>
-      <path className="fill-none stroke-stone-900 stroke-[6px]" strokeLinejoin="round" d={d} />
-      <path className="fill-none stroke-red-500/40 stroke-[3px]" strokeLinejoin="round" d={d} />
-      <animated.path
-        d={d}
-        className="fill-none stroke-red-500 stroke-[3px] drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={getSpring(springs)}
-      />
-      {/* Efecto de brillo adicional para las líneas de control */}
-      <animated.path
-        d={d}
-        className="fill-none stroke-red-300 stroke-1 opacity-50"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={getSpring(springs)}
-      />
-    </>
-  );
-}
+/** Líneas que salen del bloque "Chip select" hacia cada módulo de E/S. */
+const CHIP_SELECT_PATHS = {
+  pic: "M 521 569 V 730 H 450",
+  timer: "M 563 569 V 875",
+  pio: "M 612 569 V 730 H 900",
+  handshake: "M 710 569 V 950 H 900",
+};
 
 /**
  * Legends are not inside the SVG as `<text>` elements because of a bug
