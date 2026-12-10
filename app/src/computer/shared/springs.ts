@@ -68,7 +68,7 @@ const springs = {
     wr: DataBusPath(),
 
     iom: SimplePath(),
-    mem: { stroke: new SpringValue(colors.red[500]) },
+    mem: SimplePath(),
 
     handshake: SimplePath(),
     pic: SimplePath(),

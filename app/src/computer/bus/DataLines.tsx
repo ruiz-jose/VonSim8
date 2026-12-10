@@ -1,3 +1,4 @@
+import { ControlLine, ControlLinePulse } from "@/computer/bus/ControlLine";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
@@ -41,102 +42,93 @@ export function DataLines() {
     opacity: addressOpacity,
   } = getSpring("bus.address");
 
-  // Obtener las propiedades de animación del bus mem (chip select a memoria)
-  const memSpring = getSpring("bus.mem");
-
   return (
-    <svg className="pointer-events-none absolute inset-0 z-[25] size-full">
-      {/* Data lines */}
-      <path className="fill-none stroke-stone-700 stroke-bus" strokeLinejoin="round" d={dataPath} />
-      {/* Color del bus de datos (verde), con flechas: el dato va y viene */}
-      <path
-        className="fill-none stroke-mantis-500/45 stroke-[3px]"
-        strokeLinejoin="round"
-        d={dataPath}
-      />
-      <BusArrow x={798} y={249} dir="right" className="fill-mantis-400" />
-      <BusArrow x={652} y={249} dir="left" className="fill-mantis-400" />
+    <>
+      <svg className="pointer-events-none absolute inset-0 z-[25] size-full">
+        {/* Data lines */}
+        <path
+          className="fill-none stroke-stone-700 stroke-bus"
+          strokeLinejoin="round"
+          d={dataPath}
+        />
+        {/* Color del bus de datos (verde), con flechas: el dato va y viene */}
+        <path
+          className="fill-none stroke-mantis-500/45 stroke-[3px]"
+          strokeLinejoin="round"
+          d={dataPath}
+        />
+        <BusArrow x={798} y={249} dir="right" className="fill-mantis-400" />
+        <BusArrow x={652} y={249} dir="left" className="fill-mantis-400" />
 
-      {/* Línea animada del bus de datos - usando path dinámico del spring */}
-      <animated.path
-        d={path}
-        className="fill-none stroke-mantis-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={{
-          strokeDashoffset,
-          opacity,
-        }}
-      />
-      {/* Efecto de brillo adicional para el bus de datos */}
-      <animated.path
-        d={path}
-        className="fill-none stroke-mantis-300 stroke-1 opacity-50"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={{
-          strokeDashoffset,
-          opacity,
-        }}
-      />
+        {/* Línea animada del bus de datos - usando path dinámico del spring */}
+        <animated.path
+          d={path}
+          className="fill-none stroke-mantis-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={{
+            strokeDashoffset,
+            opacity,
+          }}
+        />
+        {/* Efecto de brillo adicional para el bus de datos */}
+        <animated.path
+          d={path}
+          className="fill-none stroke-mantis-300 stroke-1 opacity-50"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={{
+            strokeDashoffset,
+            opacity,
+          }}
+        />
 
-      {/* Address lines */}
-      <path
-        className="fill-none stroke-stone-700 stroke-bus"
-        strokeLinejoin="round"
-        d={addressPath}
-      />
-      {/* Color del bus de direcciones (azul), con flecha: la dirección sale de la CPU */}
-      <path
-        className="fill-none stroke-blue-500/50 stroke-[3px]"
-        strokeLinejoin="round"
-        d={addressPath}
-      />
-      <BusArrow x={798} y={349} dir="right" className="fill-blue-400" />
-      {/* Línea animada del bus de direcciones - usando path dinámico del spring */}
-      <animated.path
-        d={addressAnimPath}
-        className="fill-none stroke-blue-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={{
-          strokeDashoffset: addressStrokeDashoffset,
-          opacity: addressOpacity,
-        }}
-      />
-      {/* Efecto de brillo adicional para el bus de direcciones */}
-      <animated.path
-        d={addressAnimPath}
-        className="fill-none stroke-blue-300 stroke-1 opacity-50"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        style={{
-          strokeDashoffset: addressStrokeDashoffset,
-          opacity: addressOpacity,
-        }}
-      />
+        {/* Address lines */}
+        <path
+          className="fill-none stroke-stone-700 stroke-bus"
+          strokeLinejoin="round"
+          d={addressPath}
+        />
+        {/* Color del bus de direcciones (azul), con flecha: la dirección sale de la CPU */}
+        <path
+          className="fill-none stroke-blue-500/50 stroke-[3px]"
+          strokeLinejoin="round"
+          d={addressPath}
+        />
+        <BusArrow x={798} y={349} dir="right" className="fill-blue-400" />
+        {/* Línea animada del bus de direcciones - usando path dinámico del spring */}
+        <animated.path
+          d={addressAnimPath}
+          className="fill-none stroke-blue-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={{
+            strokeDashoffset: addressStrokeDashoffset,
+            opacity: addressOpacity,
+          }}
+        />
+        {/* Efecto de brillo adicional para el bus de direcciones */}
+        <animated.path
+          d={addressAnimPath}
+          className="fill-none stroke-blue-300 stroke-1 opacity-50"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray={1}
+          style={{
+            strokeDashoffset: addressStrokeDashoffset,
+            opacity: addressOpacity,
+          }}
+        />
 
-      {/* Chip select to memory line - z-index higher to appear above other buses */}
-      {devices.hasIOBus && (
-        <>
-          <path
-            className="fill-none stroke-stone-900 stroke-[6px]"
-            strokeLinejoin="round"
-            d={memPath}
-          />
-          <animated.path
-            className="fill-none stroke-[4px]"
-            strokeLinejoin="round"
-            d={memPath}
-            style={memSpring}
-          />
-        </>
-      )}
-    </svg>
+        {/* Chip select → memoria: arriba de los otros buses (z-25), se enciende
+          cuando el acceso es a memoria */}
+        {devices.hasIOBus && <ControlLine springs="bus.mem" d={memPath} />}
+      </svg>
+      {devices.hasIOBus && <ControlLinePulse springs="bus.mem" d={memPath} />}
+    </>
   );
 }
 

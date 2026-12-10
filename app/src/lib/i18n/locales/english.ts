@@ -138,6 +138,15 @@ export const english = {
       handshake: "handshake",
       trafficLight: "traffic light",
       sevenSegment: "display",
+      target: {
+        mem: "Memory",
+        pic: "PIC",
+        pio: "PIO",
+        timer: "Timer",
+        handshake: "Handshake",
+        trafficLight: "Traffic light",
+        sevenSegment: "Display",
+      },
     },
 
     bus: {

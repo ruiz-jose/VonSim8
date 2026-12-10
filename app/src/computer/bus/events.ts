@@ -1,20 +1,16 @@
+import { chipSelectTargetAtom } from "@/computer/bus/state";
 import { anim, turnLineOff, turnLineOn } from "@/computer/shared/animate";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { finishSimulation, notifyWarning } from "@/computer/simulation";
 import { store } from "@/lib/jotai";
 import { getSettings, settingsAtom } from "@/lib/settings";
-import { colors } from "@/lib/tailwind";
 
 export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<void> {
   switch (event.type) {
     case "bus:io.selected": {
-      await Promise.all([
-        anim(
-          { key: "bus.mem.stroke", to: colors.stone[700] },
-          { duration: 1, easing: "easeInSine" },
-        ),
-        turnLineOn(`bus.${event.chip}`, 15),
-      ]);
+      // El Chip select eligió un módulo de E/S: la señal viaja por su línea
+      store.set(chipSelectTargetAtom, event.chip);
+      await turnLineOn(`bus.${event.chip}`, 15);
       return;
     }
 
@@ -204,6 +200,7 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
     }
 
     case "bus:reset": {
+      store.set(chipSelectTargetAtom, null);
       await Promise.all([
         anim(
           [
@@ -214,10 +211,7 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
           ],
           { duration: 1, easing: "easeInSine" },
         ),
-        anim(
-          { key: "bus.mem.stroke", to: colors.red[500] },
-          { duration: 1, easing: "easeOutSine" },
-        ),
+        turnLineOff("bus.mem"),
         turnLineOff("bus.iom"),
         turnLineOff("bus.handshake"),
         turnLineOff("bus.pio"),

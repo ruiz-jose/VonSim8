@@ -3,6 +3,7 @@ import type { ComputerState, SimulatorError } from "@vonsim/simulator";
 import type { PhysicalRegister as SimulatorPhysicalRegister } from "@vonsim/simulator/cpu";
 import { atom, PrimitiveAtom, SetStateAction, WritableAtom } from "jotai";
 
+import { chipSelectTargetAtom } from "@/computer/bus/state";
 import { store } from "@/lib/jotai";
 
 // Define a simple InstructionMetadata type
@@ -170,6 +171,8 @@ export const aluSnapshotAtom = atom<AluSnapshot | null>(
 
 export function resetCPUState(computer: ComputerState, clearRegisters = false) {
   store.set(aluSnapshotAtom, null);
+  // Sin acceso en curso: el Chip select no muestra ningún componente elegido
+  store.set(chipSelectTargetAtom, null);
   if (clearRegisters) {
     store.set(registerAtoms.AL, Byte.zero(8));
     store.set(registerAtoms.BL, Byte.zero(8));
