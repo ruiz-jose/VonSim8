@@ -14,6 +14,7 @@ import { MissionsButton } from "@/missions/MissionsPanel";
 
 import { goToFirstError } from "./diagnostics";
 import { ejemplos } from "./examples/examples";
+import { gruposEjemplos, numeroEjemplo } from "./examples/groups";
 import { getSavedProgram } from "./files";
 
 export const lintErrorsAtom = atom(0);
@@ -238,7 +239,7 @@ export function StatusBar() {
             </PopoverTrigger>
             <PopoverContent
               align="start"
-              className="w-80 border-stone-600/50 bg-stone-900/95 p-0 backdrop-blur-md"
+              className="w-[22rem] max-w-[calc(100vw-1rem)] border-stone-600/50 bg-stone-900/95 p-0 backdrop-blur-md"
             >
               <div className="flex flex-col">
                 {/* Header */}
@@ -295,26 +296,46 @@ export function StatusBar() {
                         Ejemplos de Programas
                       </span>
                     </div>
-                    <div className="custom-scrollbar grid max-h-64 gap-1 overflow-y-auto pr-1">
-                      {ejemplos.map((ejemplo, index) => (
-                        <button
-                          key={ejemplo.filename}
-                          type="button"
-                          className="group flex w-full items-center rounded-lg border border-transparent px-2 py-2.5 text-left text-xs font-medium text-stone-300 transition-colors duration-200 hover:border-stone-600/30 hover:bg-stone-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
-                          onClick={() => openExample(ejemplo)}
-                        >
-                          <div className="flex w-full items-center gap-3">
-                            <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-amber-500/30 bg-gradient-to-br from-amber-400/20 to-orange-500/20">
-                              <span className="text-xs font-bold text-amber-300">{index + 1}</span>
-                            </div>
-                            <div className="min-w-0 flex-1 text-left">
-                              <div className="text-left font-medium text-stone-200 transition-colors group-hover:text-white">
-                                {ejemplo.nombre}
+                    <div className="custom-scrollbar max-h-[min(24rem,55vh)] space-y-3 overflow-y-auto pr-1">
+                      {gruposEjemplos.map(grupo => (
+                        <section key={grupo.titulo} aria-label={grupo.titulo}>
+                          <div className="sticky top-0 z-10 mb-1 flex items-start gap-2 rounded-md bg-stone-900 p-1 shadow-[0_6px_6px_-6px_rgb(0_0_0/0.4)]">
+                            <span
+                              className={`${grupo.icono} mt-0.5 size-3.5 shrink-0 text-amber-400`}
+                              aria-hidden
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold uppercase tracking-wide text-amber-200">
+                                {grupo.titulo}
+                              </div>
+                              <div className="text-[11px] leading-snug text-stone-400">
+                                {grupo.temas}
                               </div>
                             </div>
-                            <span className="icon-[lucide--chevron-right] size-4 shrink-0 text-stone-500 transition-colors group-hover:text-amber-400" />
                           </div>
-                        </button>
+                          <div className="grid gap-0.5">
+                            {grupo.ejemplos.map(ejemplo => (
+                              <button
+                                key={ejemplo.filename}
+                                type="button"
+                                className="group flex w-full items-center rounded-lg border border-transparent p-2 text-left text-xs font-medium text-stone-300 transition-colors duration-200 hover:border-stone-600/30 hover:bg-stone-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+                                onClick={() => openExample(ejemplo)}
+                              >
+                                <div className="flex w-full items-center gap-3">
+                                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-amber-500/30 bg-gradient-to-br from-amber-400/20 to-orange-500/20">
+                                    <span className="text-xs font-bold text-amber-300">
+                                      {numeroEjemplo.get(ejemplo.filename)}
+                                    </span>
+                                  </div>
+                                  <div className="min-w-0 flex-1 text-left font-medium text-stone-200 transition-colors group-hover:text-white">
+                                    {ejemplo.nombre}
+                                  </div>
+                                  <span className="icon-[lucide--chevron-right] size-4 shrink-0 text-stone-500 transition-colors group-hover:text-amber-400" />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </section>
                       ))}
                     </div>
                   </div>
