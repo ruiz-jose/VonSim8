@@ -1,5 +1,6 @@
 import type { Byte } from "@vonsim/common/byte";
 
+import { animateIORead, animateIOReadValue, animateIOWrite } from "@/computer/bus/io-transfer";
 import {
   activateRegister,
   anim,
@@ -17,19 +18,24 @@ import { IMRAtom, IRRAtom, ISRAtom, linesAtoms } from "./state";
 
 export async function handlePICEvent(event: SimulatorEvent<"pic:">): Promise<void> {
   switch (event.type) {
-    case "pic:read":
-      return;
-
-    case "pic:read.ok": {
-      await populateDataBus(event.value);
+    case "pic:read": {
+      await animateIORead("pic");
       return;
     }
 
-    case "pic:write":
+    case "pic:read.ok": {
+      await animateIOReadValue("pic", event.value);
       return;
+    }
+
+    case "pic:write": {
+      // Como en la memoria: el valor del MBR viaja hasta el registro destino
+      await animateIOWrite("pic", event.register);
+      return;
+    }
 
     case "pic:register.update": {
-      await activateRegister(`pic.${event.register}`);
+      // Como en la memoria: el valor se ve apenas llega el dato y después se resalta
       switch (event.register) {
         case "IMR": {
           store.set(IMRAtom, event.value);
@@ -64,6 +70,7 @@ export async function handlePICEvent(event: SimulatorEvent<"pic:">): Promise<voi
           return _exhaustiveCheck;
         }
       }
+      await activateRegister(`pic.${event.register}`);
       await deactivateRegister(`pic.${event.register}`);
       return;
     }

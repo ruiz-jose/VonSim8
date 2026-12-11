@@ -9,8 +9,9 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
   switch (event.type) {
     case "bus:io.selected": {
       // El Chip select eligió un módulo de E/S: la señal viaja por su línea
+      // Como en un acceso a memoria, sale junto con la dirección (no se espera)
       store.set(chipSelectTargetAtom, event.chip);
-      await turnLineOn(`bus.${event.chip}`, 15);
+      void turnLineOn(`bus.${event.chip}`, 1);
       return;
     }
 

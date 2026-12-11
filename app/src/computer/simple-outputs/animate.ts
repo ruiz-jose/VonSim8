@@ -1,13 +1,13 @@
 import type { Byte } from "@vonsim/common/byte";
 
 import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
+import { MBRAtom } from "@/computer/cpu/state";
 import {
   activateRegister,
   anim,
   deactivateRegister,
   hideReadControlText,
   hideWriteControlText,
-  populateDataBus,
   showReadControlText,
   showWriteControlText,
 } from "@/computer/shared/animate";
@@ -50,10 +50,8 @@ export async function animateOutputWrite(device: OutputDevice) {
 
   store.set(showWriteBusAnimationAtom, true);
   showWriteControlText();
-  await Promise.all([
-    activateRegister("cpu.MAR", colors.blue[500]),
-    activateRegister("cpu.MBR", colors.mantis[400]),
-  ]);
+  void activateRegister("cpu.MAR", colors.blue[500]);
+  void activateRegister("cpu.MBR", colors.mantis[400]);
   await Promise.all([
     drawBus("address", tagPathTarget(tagPathSource(paths.address, "MAR"), null)),
     drawBus(
@@ -67,7 +65,8 @@ export async function animateOutputWrite(device: OutputDevice) {
   ]);
   hideWriteControlText();
   store.set(showWriteBusAnimationAtom, false);
-  await Promise.all([deactivateRegister("cpu.MAR"), deactivateRegister("cpu.MBR")]);
+  void deactivateRegister("cpu.MAR");
+  void deactivateRegister("cpu.MBR");
 }
 
 /** IN: la dirección y rd van al dispositivo... */
@@ -90,8 +89,10 @@ export async function animateOutputRead(device: OutputDevice) {
 /** ...y el valor vuelve por el bus de datos hasta el MBR. */
 export async function animateOutputReadValue(device: OutputDevice, value: Byte<8>) {
   const layout = layoutFor(device);
+  const path = `M ${layout.left} ${layout.data} H 765 ${TO_MBR}`;
+  await drawBus("data", tagPathTarget(tagPathSource(path, value), "cpu.MBR"));
+  // Como al leer de memoria: el MBR muestra el valor apenas llega y después se resalta
+  store.set(MBRAtom, value);
   await activateRegister("cpu.MBR", colors.mantis[400]);
-  await drawBus("data", `M ${layout.left} ${layout.data} H 765 ${TO_MBR}`);
-  await populateDataBus(value);
   await deactivateRegister("cpu.MBR");
 }
