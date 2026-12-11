@@ -327,6 +327,10 @@ fin_interrupcion:
     nombre: "Contador Press",
     filename: "contador_press.asm",
     contenido: `; Programa: Contador de pulsaciones de cualquier tecla usando interrupciones
+;
+; Cómo probarlo: ejecutalo con F4 y apretá teclas en el Teclado de la
+; computadora. Cada tecla pide una interrupción por la línea IRQ1 del PIC y
+; la rutina atenderPress suma 1 a la variable "cantidad" en la memoria.
 
 ;-----------------------------------------------
 ; 1) Definiciones y variables

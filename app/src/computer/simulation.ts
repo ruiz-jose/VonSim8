@@ -60,11 +60,11 @@ import { resetSevenSegmentState } from "./seven-segment/state";
 import { anim, pauseAllAnimations, resumeAllAnimations, stopAllAnimations } from "./shared/animate";
 import {
   describeExtras,
+  detectProgramNeeds,
+  devicesForNeeds,
   joinSpanish,
   programUsesInterruptsAtom,
-  SEVEN_SEGMENT_PORT,
-  TRAFFIC_LIGHT_PORT,
-  usesIOPort,
+  usesIORange,
 } from "./simple-view";
 import { resetSwitchesState, switchesAtom } from "./switches/state";
 import { resetTimerState } from "./timer/state";
@@ -4284,6 +4284,29 @@ async function executeThread(
  * @param replay Rehacer la ejecución actual para retroceder un paso: carga el
  * programa con los mismos datos iniciales y conserva el historial de pasos.
  */
+/**
+ * Muestra en la computadora los dispositivos que necesita un programa sin
+ * esperar a ejecutarlo. Se usa al abrir un ejemplo: así el alumno ve desde el
+ * principio, por ejemplo, el teclado del contador de pulsaciones.
+ *
+ * Devuelve los nombres de lo que se agregó (vacío si no necesita nada extra o
+ * si el programa tiene errores).
+ */
+export function showDevicesForProgram(code: string): string[] {
+  const result = assemble(code);
+  if (!result.success) return [];
+  const needs = detectProgramNeeds(result.instructions, result.mayUsePIC ?? false);
+  store.set(settingsAtom, (prev: any) => ({
+    ...prev,
+    devices: { ...prev.devices, ...devicesForNeeds(needs) },
+  }));
+  store.set(connectScreenAndKeyboardAtom, needs.keyboardAndScreen);
+  const extras = describeExtras(needs);
+  // Ya se avisó al abrirlo: al ejecutarlo no se repite el aviso.
+  lastProgramExtras = extras.join("|");
+  return extras;
+}
+
 async function startRun(until: RunUntil, replay = false) {
   if (!window.codemirror) return;
 
@@ -4324,40 +4347,6 @@ async function startRun(until: RunUntil, replay = false) {
     ["INT", "CLI", "STI", "IRET"].includes(instruction),
   );
 
-  // Verificar si el programa contiene INT 6, INT 7 o usa el teclado via IRQ1 (puerto 0x25)
-  const connectScreenAndKeyboard = result.instructions.some(instruction => {
-    if (instruction.instruction === "INT") {
-      return instruction.operands.some((operand: any) => {
-        if (operand.type === "number-expression" && typeof operand.value.value === "number") {
-          return operand.value.value === 6 || operand.value.value === 7;
-        }
-        return false;
-      });
-    }
-    // Detectar teclado via PIC IRQ1 (puerto 0x25)
-    if (instruction.instruction === "OUT") {
-      return instruction.operands.some((operand: any) => {
-        if (operand.type === "number-expression") {
-          if (typeof operand.value.value === "number") {
-            return operand.value.value === 0x25;
-          }
-          try {
-            if (operand.value && typeof operand.value.resolve === "function") {
-              const resolvedValue = operand.value.resolve();
-              if (typeof resolvedValue === "number") {
-                return resolvedValue === 0x25;
-              }
-            }
-          } catch (error) {
-            console.warn("No se pudo resolver operando IRQ1:", error);
-          }
-        }
-        return false;
-      });
-    }
-    return false;
-  });
-
   // Verificar si el programa usa INT 6 específicamente (para colorear la rutina de interrupción)
   const hasINT6 = result.instructions.some(instruction => {
     if (instruction.instruction === "INT") {
@@ -4384,135 +4373,16 @@ async function startRun(until: RunUntil, replay = false) {
     return false;
   });
 
-  // Verificar si el programa usa PIO (direcciones 30h-33h: PA, PB, CA, CB)
-  const usesPIO = result.instructions.some(instruction => {
-    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-      return instruction.operands.some((operand: any) => {
-        if (operand.type === "number-expression" && typeof operand.value.value === "number") {
-          // 0x30-0x33 = 48-51 decimal (PA, PB, CA, CB)
-          return operand.value.value >= 0x30 && operand.value.value <= 0x33;
-        }
-        return false;
-      });
-    }
-    return false;
-  });
-
-  // Verificar si el programa usa PIC (registros 0x20-0x2B)
-  const usesPIC = result.instructions.some(instruction => {
-    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-      return instruction.operands.some((operand: any) => {
-        if (operand.type === "number-expression") {
-          // Verificar valores directos
-          if (typeof operand.value.value === "number") {
-            const isPIC = operand.value.value >= 0x20 && operand.value.value <= 0x2b;
-            if (isPIC) {
-              console.log(
-                `🎯 PIC detectado: ${instruction.instruction} con operando ${operand.value.value.toString(16)}h`,
-              );
-            }
-            return isPIC;
-          }
-          // Verificar expresiones que se resuelven a direcciones PIC
-          try {
-            if (operand.value && typeof operand.value.resolve === "function") {
-              const resolvedValue = operand.value.resolve();
-              if (typeof resolvedValue === "number") {
-                const isPIC = resolvedValue >= 0x20 && resolvedValue <= 0x2b;
-                if (isPIC) {
-                  console.log(
-                    `🎯 PIC detectado: ${instruction.instruction} con operando resuelto ${resolvedValue.toString(16)}h`,
-                  );
-                }
-                return isPIC;
-              }
-            }
-          } catch (error) {
-            // Si no se puede resolver, continuar sin error
-            console.warn("No se pudo resolver operando PIC:", error);
-          }
-        }
-        return false;
-      });
-    }
-    return false;
-  });
-
-  console.log(`🔍 Análisis de instrucciones para PIC:`, {
-    totalInstructions: result.instructions.length,
-    inOutInstructions: result.instructions.filter(
-      i => i.instruction === "IN" || i.instruction === "OUT",
-    ).length,
-    usesPIC,
-    mayUsePICFromAssembler: result.mayUsePIC,
-    firstFewInstructions: result.instructions.slice(0, 5).map(i => ({
-      instruction: i.instruction,
-      operands: i.operands?.map((op: any) => ({
-        type: op.type,
-        value: op.type === "number-expression" ? op.value.value : op.value,
-      })),
-    })),
-  });
-
-  // Verificar si el programa usa Handshake (registros 0x40-0x41)
-  const usesHandshake = result.instructions.some(instruction => {
-    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-      return instruction.operands.some((operand: any) => {
-        if (operand.type === "number-expression") {
-          // Verificar valores directos
-          if (typeof operand.value.value === "number") {
-            return operand.value.value === 0x40 || operand.value.value === 0x41;
-          }
-          // Verificar expresiones que se resuelven a direcciones Handshake
-          try {
-            if (operand.value && typeof operand.value.resolve === "function") {
-              const resolvedValue = operand.value.resolve();
-              if (typeof resolvedValue === "number") {
-                return resolvedValue === 0x40 || resolvedValue === 0x41;
-              }
-            }
-          } catch (error) {
-            // Si no se puede resolver, continuar sin error
-            console.warn("No se pudo resolver operando Handshake:", error);
-          }
-        }
-        return false;
-      });
-    }
-    return false;
-  });
-
-  // Verificar si el programa usa Timer (registros 0x10-0x11)
-  const usesTimer = result.instructions.some(instruction => {
-    if (instruction.instruction === "IN" || instruction.instruction === "OUT") {
-      return instruction.operands.some((operand: any) => {
-        if (operand.type === "number-expression") {
-          // Verificar valores directos
-          if (typeof operand.value.value === "number") {
-            return operand.value.value === 0x10 || operand.value.value === 0x11;
-          }
-          // Verificar expresiones que se resuelven a direcciones Timer
-          try {
-            if (operand.value && typeof operand.value.resolve === "function") {
-              const resolvedValue = operand.value.resolve();
-              if (typeof resolvedValue === "number") {
-                return resolvedValue === 0x10 || resolvedValue === 0x11;
-              }
-            }
-          } catch (error) {
-            // Si no se puede resolver, continuar sin error
-            console.warn("No se pudo resolver operando Timer:", error);
-          }
-        }
-        return false;
-      });
-    }
-    return false;
-  });
-
-  // Semáforo (50h) y display de 7 segmentos (51h): salidas sin configuración
-  const usesTrafficLight = usesIOPort(result.instructions, TRAFFIC_LIGHT_PORT);
-  const usesSevenSegment = usesIOPort(result.instructions, SEVEN_SEGMENT_PORT);
+  // Dispositivos que usa el programa (puertos con número o constantes EQU, INT 6/7):
+  // ver detectProgramNeeds en ./simple-view.ts, que también se usa al abrir un ejemplo.
+  const needs = detectProgramNeeds(result.instructions);
+  const usesPIO = needs.switchesAndLeds;
+  const usesPIC = usesIORange(result.instructions, 0x20, 0x2b);
+  const usesHandshake = needs.printer;
+  const usesTimer = usesIORange(result.instructions, 0x10, 0x11);
+  const usesTrafficLight = needs.trafficLight;
+  const usesSevenSegment = needs.sevenSegment;
+  const connectScreenAndKeyboard = needs.keyboardAndScreen;
 
   // Configurar dispositivos basado en detección
   const currentSettings = getSettings();
@@ -4551,15 +4421,14 @@ async function startRun(until: RunUntil, replay = false) {
     ...prev,
     devices: {
       ...prev.devices,
-      keyboardAndScreen: connectScreenAndKeyboard,
-      // La impresora va con el Handshake: si además se conectara al PIO, el
-      // simulador rechaza la configuración ("io-printer-conflict").
-      pio: usesPIO ? "switches-and-leds" : null,
-      handshake: usesHandshake ? "printer" : null,
-      pic: needsPIC,
-      "switches-and-leds": usesPIO,
-      trafficLight: usesTrafficLight,
-      sevenSegment: usesSevenSegment,
+      ...devicesForNeeds({
+        pic: needsPIC,
+        keyboardAndScreen: connectScreenAndKeyboard,
+        switchesAndLeds: usesPIO,
+        printer: usesHandshake,
+        trafficLight: usesTrafficLight,
+        sevenSegment: usesSevenSegment,
+      }),
     },
   }));
 
