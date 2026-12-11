@@ -143,6 +143,19 @@ export function Settings({ className }: { className?: string }) {
 
       <Setting>
         <SettingInfo>
+          <SettingTitle>{translate("settings.picJourney.label")}</SettingTitle>
+          <SettingSubtitle>{translate("settings.picJourney.description")}</SettingSubtitle>
+        </SettingInfo>
+
+        <Switch
+          className="ml-8"
+          checked={settings.showPicJourney}
+          onCheckedChange={value => setSettings(prev => ({ ...prev, showPicJourney: value }))}
+        />
+      </Setting>
+
+      <Setting>
+        <SettingInfo>
           <SettingTitle>{translate("settings.busValues.label")}</SettingTitle>
           <SettingSubtitle>{translate("settings.busValues.description")}</SettingSubtitle>
         </SettingInfo>

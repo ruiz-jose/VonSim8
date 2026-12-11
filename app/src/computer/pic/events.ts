@@ -1,12 +1,17 @@
+import type { Byte } from "@vonsim/common/byte";
+
 import {
   activateRegister,
+  anim,
   deactivateRegister,
   populateDataBus,
   turnLineOff,
   turnLineOn,
 } from "@/computer/shared/animate";
+import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { store } from "@/lib/jotai";
+import { getSettings } from "@/lib/settings";
 
 import { IMRAtom, IRRAtom, ISRAtom, linesAtoms } from "./state";
 
@@ -77,6 +82,8 @@ export async function handlePICEvent(event: SimulatorEvent<"pic:">): Promise<voi
     }
 
     case "pic:int.send": {
+      // El ID viaja del PIC al MBR por el bus de datos, con su valor a la vista
+      await drawDataPathFromPIC(event.number);
       await populateDataBus(event.number);
       return;
     }
@@ -86,4 +93,27 @@ export async function handlePICEvent(event: SimulatorEvent<"pic:">): Promise<voi
       return _exhaustiveCheck;
     }
   }
+}
+
+/**
+ * Recorrido del bus de datos desde el PIC hasta el MBR (el mismo trazado que
+ * la línea de datos del PIC en DataLines.tsx, y la entrada al MBR por abajo
+ * como en las lecturas del PIO).
+ */
+const PIC_TO_MBR_PATH = "M 450 790 L 765 790 L 765 249 L 645 249 L 645 285 L 615 285 L 615 274";
+
+async function drawDataPathFromPIC(value: Byte<8>) {
+  const settings = getSettings();
+  if (!settings.animations) return;
+  const path = tagPathTarget(tagPathSource(PIC_TO_MBR_PATH, value), "cpu.MBR");
+  const eu = 1000 / settings.simulationSpeed;
+  await anim(
+    [
+      { key: "bus.data.path", from: path },
+      { key: "bus.data.opacity", from: 1 },
+      { key: "bus.data.strokeDashoffset", from: 1, to: 0 },
+    ],
+    { duration: 4 * eu, easing: "easeInOutSine", forceMs: true },
+  );
+  await anim({ key: "bus.data.opacity", to: 0 }, { duration: 1, easing: "easeInSine" });
 }

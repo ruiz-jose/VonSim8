@@ -183,6 +183,11 @@ export const spanish: Locale = {
       description: "Muestra la pila con el tope arriba cuando el programa la usa.",
     },
 
+    picJourney: {
+      label: "Interrupción paso a paso",
+      description: "Con el PIC, muestra cada paso de una interrupción por hardware.",
+    },
+
     busValues: {
       label: "Valores en los buses",
       description: "Muestra el dato que viaja por el bus en cada animación.",

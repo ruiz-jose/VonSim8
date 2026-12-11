@@ -181,6 +181,11 @@ export const english = {
       description: "Shows the stack, top first, when the program uses it.",
     },
 
+    picJourney: {
+      label: "Interrupt step by step",
+      description: "With the PIC, shows each step of a hardware interrupt.",
+    },
+
     busValues: {
       label: "Values on buses",
       description: "Shows the value travelling along the bus in each animation.",

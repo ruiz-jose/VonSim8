@@ -249,6 +249,8 @@ export class CPU extends Component {
         // Start interrupt phase
         yield { type: "cpu:cycle.interrupt" };
         const intn = yield* this.computer.io.pic.handleINTR();
+        // El ID llegó por el bus de datos: queda en el MBR, y de ahí pasa a ri
+        this.#MBR = intn;
         yield* this.getMBR("ri.l");
         yield* this.updateByteRegister("ri.h", Byte.zero(8));
         yield* this.startInterrupt(intn);

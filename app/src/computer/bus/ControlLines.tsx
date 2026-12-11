@@ -64,12 +64,8 @@ export function ControlLines() {
       {showWriteAnim && <WriteBusAnimation pathRef={wrAnimatedPathRef} />}
       {/* SVG a z-[5]: líneas que deben quedar detrás de los componentes (z-10) */}
       <svg className="pointer-events-none absolute inset-0 z-[5] size-full">
-        {devices.pic && devices.timer && (
-          <ControlLine springs="bus.int0" d="M 475 955 H 70 V 900" />
-        )}
-        {devices.pic && devices.keyboard && (
-          <ControlLine springs="bus.int1" d="M 1850 500 V 1200 H 180 V 900" />
-        )}
+        {devices.pic && devices.timer && <ControlLine springs="bus.int0" d={IRQ_PATHS.int0} />}
+        {devices.pic && devices.keyboard && <ControlLine springs="bus.int1" d={IRQ_PATHS.int1} />}
         {/* Chip select del semáforo y del display: bajan por la zona del timer,
             así que van detrás de él para no cruzar CONT y COMP. */}
         {outputs.map(paths => (
@@ -174,15 +170,13 @@ export function ControlLines() {
         {/* CPU/PIC */}
         {devices.pic && (
           <>
-            <ControlLine springs="bus.intr" d="M 110 700 V 482" />
-            <ControlLine springs="bus.inta" d="M 160 482 V 700" />
+            <ControlLine springs="bus.intr" d={INTR_PATH} />
+            <ControlLine springs="bus.inta" d={INTA_PATH} />
           </>
         )}
         {/* Interrupt lines */}
 
-        {devices.pic && devices.handshake && (
-          <ControlLine springs="bus.int2" d="M 900 1075 H 300 V 900" />
-        )}
+        {devices.pic && devices.handshake && <ControlLine springs="bus.int2" d={IRQ_PATHS.int2} />}
 
         {devices.pio && <ControlLine springs="bus.pio" d={CHIP_SELECT_PATHS.pio} />}
 
@@ -214,6 +208,17 @@ export function ControlLines() {
           <ControlLine springs="bus.pio->leds" d="M 1120 848 H 1300" />
         )}
       </svg>
+      {/* Señales de interrupción: el pedido del dispositivo al PIC, INTR (PIC → CPU)
+          e INTA (CPU → PIC) también llevan un pulso que muestra hacia dónde van */}
+      {devices.pic && (
+        <>
+          <ControlLinePulse springs="bus.intr" d={INTR_PATH} />
+          <ControlLinePulse springs="bus.inta" d={INTA_PATH} />
+          {devices.timer && <ControlLinePulse springs="bus.int0" d={IRQ_PATHS.int0} />}
+          {devices.keyboard && <ControlLinePulse springs="bus.int1" d={IRQ_PATHS.int1} />}
+          {devices.handshake && <ControlLinePulse springs="bus.int2" d={IRQ_PATHS.int2} />}
+        </>
+      )}
       {/* Pulso de la señal de selección: viaja del Chip select al módulo elegido */}
       {devices.pic && <ControlLinePulse springs="bus.pic" d={CHIP_SELECT_PATHS.pic} />}
       {devices.timer && <ControlLinePulse springs="bus.timer" d={CHIP_SELECT_PATHS.timer} />}
@@ -229,6 +234,16 @@ export function ControlLines() {
 }
 
 /** Líneas que salen del bloque "Chip select" hacia cada módulo de E/S. */
+/** Líneas de pedido de interrupción: de cada dispositivo al borde inferior del PIC. */
+const IRQ_PATHS = {
+  int0: "M 475 955 H 70 V 930",
+  int1: "M 1850 500 V 1200 H 180 V 930",
+  int2: "M 900 1075 H 300 V 930",
+};
+/** INTR sube del PIC a la CPU; INTA baja de la CPU al PIC. */
+const INTR_PATH = "M 110 700 V 482";
+const INTA_PATH = "M 160 482 V 700";
+
 const CHIP_SELECT_PATHS = {
   pic: "M 521 569 V 730 H 450",
   timer: "M 563 569 V 875",

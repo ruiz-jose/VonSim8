@@ -13,6 +13,7 @@ import { handleMemoryEvent } from "./memory/events";
 import { recordStackEvent } from "./memory/stack-origin";
 import { recordVectorEvent } from "./memory/vector-lookup";
 import { handlePICEvent } from "./pic/events";
+import { recordPicJourneyEvent } from "./pic/journey";
 import { handlePIOEvent } from "./pio/events";
 import { handlePrinterEvent } from "./printer/events";
 import { handleScreenEvent } from "./screen/events";
@@ -44,6 +45,8 @@ export async function handleEvent(event: SimulatorEvent) {
   recordStackEvent(event);
   // Anotar qué entrada del vector de interrupciones se leyó
   recordVectorEvent(event);
+  // Seguir el recorrido de una interrupción del PIC (panel «Interrupción paso a paso»)
+  recordPicJourneyEvent(event);
 
   const [ns] = event.type.split(":", 2) as Split<EventType, ":">;
 
