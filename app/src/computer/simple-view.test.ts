@@ -1,0 +1,31 @@
+import { assemble } from "@vonsim/assembler";
+import { describe, expect, it } from "vitest";
+
+import { ejemplos } from "@/editor/examples/examples";
+
+import { describeExtras, detectProgramNeeds } from "./simple-view";
+
+function extrasOf(filename: string): string[] {
+  const ejemplo = ejemplos.find(e => e.filename === filename);
+  if (!ejemplo) throw new Error(`No existe el ejemplo ${filename}`);
+  const result = assemble(ejemplo.contenido);
+  if (!result.success) throw new Error(`El ejemplo ${filename} no ensambla`);
+  return describeExtras(detectProgramNeeds(result.instructions, result.mayUsePIC ?? false));
+}
+
+describe("detectProgramNeeds en los ejemplos", () => {
+  it("cada ejemplo muestra los dispositivos con los que interactúa", () => {
+    expect(extrasOf("ingresar_caracter.asm")).toEqual(["teclado y pantalla"]);
+    expect(extrasOf("control_leds.asm")).toEqual(["llaves y luces (PIO)"]);
+    expect(extrasOf("semaforo.asm")).toEqual(["semáforo"]);
+    // Puertos del Handshake con EQU
+    expect(extrasOf("impresora_sondeo.asm")).toEqual(["impresora (Handshake)"]);
+    expect(extrasOf("timer_mensaje.asm")).toEqual(["PIC", "Timer y reloj", "teclado y pantalla"]);
+    expect(extrasOf("sumador.asm")).toEqual([]);
+  });
+
+  it("el contador de pulsaciones muestra el teclado (IRQ1 configurada con EQU)", () => {
+    expect(extrasOf("contador_press.asm")).toContain("teclado y pantalla");
+    expect(extrasOf("contador_press.asm")).toContain("PIC");
+  });
+});

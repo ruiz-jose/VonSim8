@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 import { Slider } from "@/components/ui/Slider";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { joinSpanish } from "@/computer/simple-view";
+import { showDevicesForProgram } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { toast } from "@/lib/toast";
@@ -128,15 +130,19 @@ export function StatusBar() {
       window.codemirror!.dispatch({
         changes: { from: 0, to: window.codemirror!.state.doc.length, insert: ejemplo.contenido },
       });
-      if (ejemplo.filename === "contador_press.asm") {
-        setSettings(prev => ({
-          ...prev,
-          devices: { ...prev.devices, keyboardAndScreen: true },
-        }));
-      }
-      toast({ title: `Ejemplo cargado: ${ejemplo.nombre}`, variant: "info" });
+      // Se muestran ya los dispositivos que usa el ejemplo (teclado, PIC, luces…),
+      // así el alumno no tiene que activarlos a mano desde la configuración.
+      const extras = showDevicesForProgram(ejemplo.contenido);
+      toast({
+        title: `Ejemplo cargado: ${ejemplo.nombre}`,
+        description:
+          extras.length > 0
+            ? `Este programa usa ${joinSpanish(extras)}, así que ya se muestran en la computadora.`
+            : undefined,
+        variant: "info",
+      });
     },
-    [unsavedChanges, setFileHandle, setLastSavedProgram, setSettings, translate],
+    [unsavedChanges, setFileHandle, setLastSavedProgram, translate],
   );
 
   const saveFile = useCallback(async () => {

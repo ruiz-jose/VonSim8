@@ -12,7 +12,7 @@ import { atom } from "jotai";
 /** El programa cargado usa interrupciones (INT/CLI/STI/IRET o el PIC): se muestra el flag I. */
 export const programUsesInterruptsAtom = atom(false);
 
-type ProgramNeeds = {
+export type ProgramNeeds = {
   pic: boolean;
   keyboardAndScreen: boolean;
   switchesAndLeds: boolean;
@@ -43,6 +43,76 @@ function fixedPort(instruction: IOInstruction): number | null {
 /** ¿Alguna instrucción IN/OUT del programa usa este puerto? */
 export function usesIOPort(instructions: readonly IOInstruction[], port: number): boolean {
   return instructions.some(i => fixedPort(i) === port);
+}
+
+/** ¿Alguna instrucción IN/OUT del programa usa un puerto entre `from` y `to`? */
+export function usesIORange(
+  instructions: readonly IOInstruction[],
+  from: number,
+  to: number,
+): boolean {
+  return instructions.some(i => {
+    const port = fixedPort(i);
+    return port !== null && port >= from && port <= to;
+  });
+}
+
+/** Número de una instrucción INT ya ensamblada (también con constantes EQU). */
+function intNumber(instruction: IOInstruction): number | null {
+  if (instruction.instruction !== "INT") return null;
+  try {
+    return Number((instruction as { value?: unknown }).value);
+  } catch {
+    return null;
+  }
+}
+
+/** Puerto del PIC donde se configura la línea IRQ1 (la tecla F10 o cualquier tecla del teclado). */
+const PIC_IRQ1_PORT = 0x25;
+
+/**
+ * Dispositivos que necesita un programa ya ensamblado, según los puertos que
+ * usa con IN/OUT (con número o con constantes EQU) y los INT 6/7.
+ *
+ * Se usa al ejecutar (startRun) y también al abrir un ejemplo, para que el
+ * alumno vea desde el principio los dispositivos con los que va a interactuar
+ * (por ejemplo, el teclado en el contador de pulsaciones).
+ */
+export function detectProgramNeeds(
+  instructions: readonly IOInstruction[],
+  mayUsePIC = false,
+): ProgramNeeds {
+  const usesTimer = usesIORange(instructions, 0x10, 0x11);
+  const usesPIC = usesIORange(instructions, 0x20, 0x2b) || mayUsePIC;
+  const usesINT6or7 = instructions.some(i => {
+    const n = intNumber(i);
+    return n === 6 || n === 7;
+  });
+  return {
+    pic: usesPIC || usesTimer,
+    // INT 6/7 leen el teclado y escriben en la pantalla. Configurar IRQ1 en
+    // el PIC (puerto 25h) significa que el programa espera que se aprieten teclas.
+    keyboardAndScreen: usesINT6or7 || usesIOPort(instructions, PIC_IRQ1_PORT),
+    switchesAndLeds: usesIORange(instructions, 0x30, 0x33),
+    printer: usesIORange(instructions, 0x40, 0x41),
+    trafficLight: usesIOPort(instructions, TRAFFIC_LIGHT_PORT),
+    sevenSegment: usesIOPort(instructions, SEVEN_SEGMENT_PORT),
+  };
+}
+
+/** Configuración de dispositivos (settings.devices) que corresponde a lo que necesita un programa. */
+export function devicesForNeeds(needs: ProgramNeeds) {
+  return {
+    keyboardAndScreen: needs.keyboardAndScreen,
+    // La impresora va con el Handshake: si además se conectara al PIO, el
+    // simulador rechaza la configuración ("io-printer-conflict").
+    pio: needs.switchesAndLeds ? ("switches-and-leds" as const) : null,
+    handshake: needs.printer ? ("printer" as const) : null,
+    pic: needs.pic,
+    "switches-and-leds": needs.switchesAndLeds,
+    trafficLight: needs.trafficLight,
+    sevenSegment: needs.sevenSegment,
+  };
 }
 
 /** Nombres, para el alumno, de lo que se agrega porque el programa lo usa. */
