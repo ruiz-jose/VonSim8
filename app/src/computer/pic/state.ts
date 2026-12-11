@@ -5,6 +5,8 @@ import { atom } from "jotai";
 import type { ByteAtom } from "@/computer/shared/types";
 import { store } from "@/lib/jotai";
 
+import { resetPicJourney } from "./journey";
+
 export const IMRAtom = atom(Byte.fromUnsigned(0xff, 8));
 export const IRRAtom = atom(Byte.fromUnsigned(0x00, 8));
 export const ISRAtom = atom(Byte.fromUnsigned(0x00, 8));
@@ -20,7 +22,11 @@ export const linesAtoms: ByteAtom<8>[] = [
 ];
 
 export function resetPICState(computer: ComputerState) {
-  if (!computer.io.pic) return;
+  if (!computer.io.pic) {
+    resetPicJourney();
+    return;
+  }
+  resetPicJourney(computer.io.pic.IMR, computer.io.pic.IRR);
 
   store.set(IMRAtom, Byte.fromUnsigned(computer.io.pic.IMR, 8));
   store.set(IRRAtom, Byte.fromUnsigned(computer.io.pic.IRR, 8));

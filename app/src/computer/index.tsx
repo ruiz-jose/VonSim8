@@ -23,6 +23,7 @@ import { Leds } from "./leds/Leds";
 import { Memory } from "./memory/Memory";
 import { StackPanel } from "./memory/StackPanel";
 import { memoryAccessAtom, memoryAddressAnchor } from "./memory/state";
+import { InterruptJourney } from "./pic/InterruptJourney";
 import { PIC } from "./pic/PIC";
 import { PIO } from "./pio/PIO";
 import { Printer } from "./printer/Printer";
@@ -236,6 +237,7 @@ export function ComputerContainer() {
 
             <Handshake />
             <PIC />
+            <InterruptJourney />
             <PIO />
             <Timer />
 

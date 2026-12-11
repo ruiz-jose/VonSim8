@@ -24,6 +24,11 @@ export const settingsSchema = z.object({
   showStackPanel: z.boolean().catch(true),
 
   /**
+   * Mostrar el panel "Interrupción paso a paso" (solo aparece con el PIC).
+   */
+  showPicJourney: z.boolean().catch(true),
+
+  /**
    * Mostrar el valor que viaja por los buses durante cada animación
    * (por ejemplo "0A" moviéndose de MBR a AL).
    */
