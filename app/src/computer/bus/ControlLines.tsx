@@ -236,9 +236,9 @@ export function ControlLines() {
 /** Líneas que salen del bloque "Chip select" hacia cada módulo de E/S. */
 /** Líneas de pedido de interrupción: de cada dispositivo al borde inferior del PIC. */
 const IRQ_PATHS = {
-  int0: "M 475 955 H 70 V 930",
-  int1: "M 1850 500 V 1200 H 180 V 930",
-  int2: "M 900 1075 H 300 V 930",
+  int0: "M 475 955 H 70 V 950",
+  int1: "M 1850 500 V 1200 H 180 V 950",
+  int2: "M 900 1075 H 300 V 950",
 };
 /** INTR sube del PIC a la CPU; INTA baja de la CPU al PIC. */
 const INTR_PATH = "M 110 700 V 482";

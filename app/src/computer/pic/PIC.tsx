@@ -33,7 +33,7 @@ export function PIC() {
 
   return (
     <div
-      className="absolute left-0 top-[700px] z-10 flex h-[230px] w-[450px] flex-col rounded-lg border border-stone-600 bg-stone-900 [&_*]:z-20"
+      className="absolute left-0 top-[700px] z-10 flex h-[250px] w-[450px] flex-col rounded-lg border border-stone-600 bg-stone-900 [&_*]:z-20"
       data-testid="pic"
     >
       <div className="flex items-center gap-2">
@@ -43,7 +43,7 @@ export function PIC() {
         <span className="text-xs text-stone-400">Controlador de interrupciones</span>
       </div>
 
-      <div className="grid grow grid-cols-[136px_repeat(4,1fr)] items-center gap-x-1 px-2 pb-2 pt-1">
+      <div className="grid grow grid-cols-[136px_repeat(4,1fr)] items-center gap-x-1 px-2 pb-1.5">
         {/* Encabezado: una columna por línea */}
         <span />
         {LINES.map(line => (
@@ -156,12 +156,12 @@ function RowLabel({
   hint: string;
 }) {
   return (
-    <div className="flex items-center gap-1">
-      <span className="w-6 text-right font-mono text-[10px] text-stone-500">
-        {IOAddress.format(address)}
-      </span>
+    <div className="flex items-center gap-1 pt-2.5">
+      {/* Dirección del puerto como en los demás módulos de E/S: etiqueta
+          verde adelante del recuadro del registro. */}
       <Register
         name={name}
+        title={IOAddress.format(address)}
         valueAtom={valueAtom}
         springs={`pic.${name}`}
         emphasis
