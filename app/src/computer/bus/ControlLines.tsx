@@ -234,11 +234,15 @@ export function ControlLines() {
 }
 
 /** Líneas que salen del bloque "Chip select" hacia cada módulo de E/S. */
-/** Líneas de pedido de interrupción: de cada dispositivo al borde inferior del PIC. */
+/**
+ * Líneas de pedido de interrupción: de cada dispositivo al borde inferior del
+ * PIC, cada una debajo del registro ID de su línea (24h, 25h, 26h en x = 184,
+ * 258, 332). Si cambia el ancho de las columnas de PIC.tsx, hay que moverlas.
+ */
 const IRQ_PATHS = {
-  int0: "M 475 955 H 70 V 950",
-  int1: "M 1850 500 V 1200 H 180 V 950",
-  int2: "M 900 1075 H 300 V 950",
+  int0: "M 475 975 H 184 V 950",
+  int1: "M 1850 500 V 1200 H 258 V 950",
+  int2: "M 900 1075 H 332 V 950",
 };
 /** INTR sube del PIC a la CPU; INTA baja de la CPU al PIC. */
 const INTR_PATH = "M 110 700 V 482";

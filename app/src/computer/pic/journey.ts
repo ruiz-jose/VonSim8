@@ -235,7 +235,7 @@ export function resetPicJourney(IMR = 0xff, IRR = 0) {
 // ---------------------------------------------------------------------------
 
 /** Dispositivo conectado a cada línea del PIC. */
-export const LINE_DEVICES = ["Timer", "Tecla F10", "Handshake", null] as const;
+export const LINE_DEVICES = ["Timer", "Teclado", "Handshake", null] as const;
 
 export function lineDevice(line: number | null): string {
   if (line === null) return "Un dispositivo";
