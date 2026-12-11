@@ -21,7 +21,7 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.12",
     "@vonsim/tsconfig": "workspace:^",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-config-vonsim": "workspace:^",
     "prettier": "~3.6.2",
     "type-fest": "^4.41.0",
