@@ -17,7 +17,7 @@ import {
   turnLineOn,
   updateRegisterWithGlow, // Nueva función
 } from "@/computer/shared/animate";
-import type { RegisterKey, SimplePathKey } from "@/computer/shared/springs";
+import type { RegisterKey } from "@/computer/shared/springs";
 import { getSpring } from "@/computer/shared/springs";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import {
@@ -105,8 +105,6 @@ let currentPhase: CyclePhase = "fetching";
 // Pausa pendiente del modo "por ciclo" en cpu:mbr.set (registro → MBR antes de escribir)
 let pauseAfterMBRSet = false;
 
-// true entre cpu:iom.on y el RD/WR siguiente: ese acceso es de E/S y no de memoria
-let ioAccessInProgress = false;
 // let _waitingForFetchingOperands = false;
 // let _waitingForExecuting = false;
 
@@ -650,7 +648,6 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
     }
 
     case "cpu:cycle.start": {
-      ioAccessInProgress = false;
       resetInterruptCheck();
       // Animar solo el secuenciador al iniciar ciclo
       void animateSequencerOnly(0.05);
@@ -860,24 +857,16 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
       // Animar solo el secuenciador durante operaciones de lectura/escritura
       void animateSequencerOnly(0.05);
 
-      const line = event.type.slice(4, 6) as "rd" | "wr";
-
-      // Acceso a memoria: no dibujar RD/WR acá. memory:read y memory:write dibujan
-      // el bus de control junto con el bus de direcciones (MAR → memoria), así las
-      // dos animaciones arrancan al mismo tiempo en vez de esperar a esta.
-      if (!ioAccessInProgress) return;
-      ioAccessInProgress = false;
-
-      // Acceso a E/S: se mantiene la animación de la línea de control
-      window.dispatchEvent(new CustomEvent("vonsim:parallel-memory-write-visual"));
-      await turnLineOn(`bus.${line}` as SimplePathKey, 10);
+      // No dibujar RD/WR acá: igual que en un acceso a memoria, cada módulo
+      // (memoria, PIO, PIC, Timer, Handshake, semáforo, display) dibuja el bus de
+      // control junto con la dirección y el dato, así todo viaja al mismo tiempo.
       return;
     }
 
     case "cpu:iom.on": {
-      // El próximo RD/WR es de E/S (IN/OUT), no de memoria
-      ioAccessInProgress = true;
-      await turnLineOn("bus.iom", 15);
+      // El próximo RD/WR es de E/S (IN/OUT), no de memoria. La señal io/m sale
+      // junto con la dirección, como el Chip select en un acceso a memoria.
+      void turnLineOn("bus.iom", 1);
       return;
     }
 

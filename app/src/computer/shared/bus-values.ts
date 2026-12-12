@@ -99,22 +99,6 @@ export function memoryCellAtMAR(): string | null {
   }
 }
 
-const PIO_PORTS: Record<number, string> = {
-  0x30: "pio.PA",
-  0x31: "pio.PB",
-  0x32: "pio.CA",
-  0x33: "pio.CB",
-};
-
-/** Anclaje del registro del PIO apuntado por MAR. */
-export function pioRegisterAtMAR(): string | null {
-  try {
-    return PIO_PORTS[Number(store.get(MARAtom))] ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function resolvePathTarget(path: string): string | null | undefined {
   if (!pathTargets.has(path)) return undefined;
   const target = pathTargets.get(path);

@@ -1,7 +1,7 @@
+import { animateIORead, animateIOReadValue, animateIOWrite } from "@/computer/bus/io-transfer";
 import {
   activateRegister,
   deactivateRegister,
-  populateDataBus,
   turnLineOff,
   turnLineOn,
 } from "@/computer/shared/animate";
@@ -12,17 +12,24 @@ import { DATAAtom, STATEAtom } from "./state";
 
 export async function handleHandshakeEvent(event: SimulatorEvent<"handshake:">): Promise<void> {
   switch (event.type) {
-    case "handshake:read":
-      return;
-
-    case "handshake:read.ok": {
-      await populateDataBus(event.value);
+    case "handshake:read": {
+      await animateIORead("handshake");
       return;
     }
 
-    case "handshake:write":
+    case "handshake:read.ok": {
+      await animateIOReadValue("handshake", event.value);
+      return;
+    }
+
+    case "handshake:write": {
+      // Como en la memoria: el valor del MBR viaja hasta el registro destino
+      await animateIOWrite("handshake", event.register);
+      return;
+    }
+
     case "handshake:register.update": {
-      await activateRegister(`handshake.${event.register}`);
+      // Como en la memoria: el valor se ve apenas llega el dato y después se resalta
       switch (event.register) {
         case "DATA": {
           store.set(DATAAtom, event.value);
@@ -39,6 +46,7 @@ export async function handleHandshakeEvent(event: SimulatorEvent<"handshake:">):
           return _exhaustiveCheck;
         }
       }
+      await activateRegister(`handshake.${event.register}`);
       await deactivateRegister(`handshake.${event.register}`);
       return;
     }

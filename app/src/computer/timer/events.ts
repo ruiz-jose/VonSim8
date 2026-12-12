@@ -1,7 +1,7 @@
+import { animateIORead, animateIOReadValue, animateIOWrite } from "@/computer/bus/io-transfer";
 import {
   activateRegister,
   deactivateRegister,
-  populateDataBus,
   turnLineOff,
   turnLineOn,
 } from "@/computer/shared/animate";
@@ -12,19 +12,24 @@ import { COMPAtom, CONTAtom } from "./state";
 
 export async function handleTimerEvent(event: SimulatorEvent<"timer:">): Promise<void> {
   switch (event.type) {
-    case "timer:read":
-      return;
-
-    case "timer:read.ok": {
-      await populateDataBus(event.value);
+    case "timer:read": {
+      await animateIORead("timer");
       return;
     }
 
-    case "timer:write":
+    case "timer:read.ok": {
+      await animateIOReadValue("timer", event.value);
       return;
+    }
+
+    case "timer:write": {
+      // Como en la memoria: el valor del MBR viaja hasta el registro destino
+      await animateIOWrite("timer", event.register);
+      return;
+    }
 
     case "timer:register.update": {
-      await activateRegister(`timer.${event.register}`);
+      // Como en la memoria: el valor se ve apenas llega el dato y después se resalta
       switch (event.register) {
         case "CONT": {
           store.set(CONTAtom, event.value);
@@ -41,6 +46,7 @@ export async function handleTimerEvent(event: SimulatorEvent<"timer:">): Promise
           return _exhaustiveCheck;
         }
       }
+      await activateRegister(`timer.${event.register}`);
       await deactivateRegister(`timer.${event.register}`);
       return;
     }
