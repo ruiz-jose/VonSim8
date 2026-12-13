@@ -28,7 +28,7 @@ export function PIC() {
 
   if (!devices.pic) return null;
 
-  const connected = [!!devices.timer, !!devices.keyboard, !!devices.handshake, false];
+  const connected = [!!devices.timer, !!devices.keyboard, !!devices.handshake, !!devices.dma];
   const activeLine = journey.step !== null && !journey.done ? journey.line : null;
 
   return (

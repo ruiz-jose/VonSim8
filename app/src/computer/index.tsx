@@ -16,6 +16,7 @@ import { SystemBus } from "./bus/SystemBus";
 import { Clock } from "./clock/Clock";
 import { CPU } from "./cpu/CPU";
 import { CPUStats } from "./cpu/CPUStats";
+import { DMA } from "./dma/DMA";
 import { COMPUTER_FOCUS_EVENT } from "./focus";
 import { Handshake } from "./handshake/Handshake";
 import { Keyboard } from "./keyboard/Keyboard";
@@ -240,6 +241,7 @@ export function ComputerContainer() {
             <InterruptJourney />
             <PIO />
             <Timer />
+            <DMA />
 
             <Clock />
             <Keyboard />

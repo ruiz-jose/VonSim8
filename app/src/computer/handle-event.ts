@@ -5,6 +5,7 @@ import type { Split } from "type-fest";
 import { handleBusEvent } from "./bus/events";
 import { handleClockEvent } from "./clock/events";
 import { handleCPUEvent } from "./cpu/events";
+import { handleDMAEvent } from "./dma/events";
 import { handleF10Event } from "./f10/events";
 import { handleHandshakeEvent } from "./handshake/events";
 import { handleKeyboardEvent } from "./keyboard/events";
@@ -88,6 +89,11 @@ export async function handleEvent(event: SimulatorEvent) {
         } else {
           await handleCPUEvent(event as SimulatorEvent<"cpu:">);
         }
+        break;
+      }
+
+      case "dma": {
+        await handleDMAEvent(event as SimulatorEvent<"dma:">);
         break;
       }
 
@@ -186,6 +192,7 @@ const debugColors = {
   bus: "#2563eb",
   clock: "#65a30d",
   cpu: "#dc2626",
+  dma: "#2563eb",
   f10: "#65a30d",
   handshake: "#2563eb",
   keyboard: "#65a30d",

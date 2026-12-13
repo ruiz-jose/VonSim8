@@ -16,6 +16,7 @@ import type { Leds } from "./devices/leds";
 import type { Printer } from "./devices/printer";
 import { Screen } from "./devices/screen";
 import type { Switches } from "./devices/switches";
+import { DMA } from "./modules/dma";
 import { Handshake } from "./modules/handshake";
 import { PIC } from "./modules/pic";
 import { PIO } from "./modules/pio";
@@ -54,6 +55,7 @@ export class IOInterface extends Component {
   readonly timer: Timer | null = null;
   readonly trafficLight: TrafficLight | null = null;
   readonly sevenSegment: SevenSegment | null = null;
+  readonly dma: DMA | null = null;
 
   constructor(options: ComponentInit) {
     super(options);
@@ -92,6 +94,7 @@ export class IOInterface extends Component {
 
     if (options.devices.trafficLight) this.trafficLight = new TrafficLight(options);
     if (options.devices.sevenSegment) this.sevenSegment = new SevenSegment(options);
+    if (options.devices.dma) this.dma = new DMA(options);
   }
 
   /**
@@ -137,6 +140,12 @@ export class IOInterface extends Component {
     if (sevenSegment) {
       yield { type: "bus:io.selected", chip: "sevenSegment" };
       return { chip: "sevenSegment", register: sevenSegment };
+    }
+
+    const dma = this.dma?.chipSelect(address);
+    if (dma) {
+      yield { type: "bus:io.selected", chip: "dma" };
+      return { chip: "dma", register: dma };
     }
 
     yield { type: "bus:io.error", error: new SimulatorError("io-memory-not-connected", address) };
@@ -201,6 +210,7 @@ export class IOInterface extends Component {
       timer: this.timer?.toJSON() ?? null,
       trafficLight: this.trafficLight?.toJSON() ?? null,
       sevenSegment: this.sevenSegment?.toJSON() ?? null,
+      dma: this.dma?.toJSON() ?? null,
     } satisfies JsonObject;
   }
 }

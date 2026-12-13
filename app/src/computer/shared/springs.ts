@@ -76,12 +76,17 @@ const springs = {
     timer: SimplePath(),
     trafficLight: SimplePath(),
     sevenSegment: SimplePath(),
+    dma: SimplePath(),
 
     intr: SimplePath(),
     inta: SimplePath(),
     int0: SimplePath(),
     int1: SimplePath(),
     int2: SimplePath(),
+    int3: SimplePath(),
+    // DMA: pide el bus (HOLD) y la CPU lo cede (HLDA)
+    hold: SimplePath(),
+    hlda: SimplePath(),
 
     // pio-switches-and-leds
     "switches->pio": SimplePath(),
@@ -218,6 +223,13 @@ const springs = {
   },
   trafficLight: { PORT: Register() },
   sevenSegment: { PORT: Register() },
+  dma: {
+    ORIG: Register(),
+    DEST: Register(),
+    CONT: Register(),
+    CTRL: Register(),
+    DATA: Register(),
+  },
 } as const;
 
 type Springs = typeof springs;

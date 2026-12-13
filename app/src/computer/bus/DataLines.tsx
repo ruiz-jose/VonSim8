@@ -1,4 +1,5 @@
 import { ControlLine, ControlLinePulse } from "@/computer/bus/ControlLine";
+import { dmaPaths } from "@/computer/dma/layout";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
@@ -8,6 +9,7 @@ export function DataLines() {
   const outputs = useOutputPaths();
 
   const memPath = "M 750 545 H 800";
+  const dma = dmaPaths(!!devices.pic);
 
   const addressPath = [
     "M 645 349 H 800", // Comienza desde el borde derecho del registro MAR
@@ -15,6 +17,7 @@ export function DataLines() {
     devices.pio && "M 725 349 V 770 H 900",
     devices.timer && "M 725 349 V 770 H 618 V 875",
     devices.handshake && "M 725 349 V 980 H 900",
+    devices.dma && dma.address,
     ...outputs.map(paths => paths.address),
   ]
     .filter(Boolean)
@@ -27,6 +30,7 @@ export function DataLines() {
     devices.pio && "M 765 249 V 790 H 900",
     devices.timer && "M 765 249 V 790 H 598 V 875",
     devices.handshake && "M 765 249 V 1000 H 900",
+    devices.dma && dma.data,
     ...outputs.map(paths => paths.data),
   ]
     .filter(Boolean)

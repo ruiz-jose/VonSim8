@@ -1,4 +1,5 @@
 import type { SimulatorError } from "./error";
+import type { DMARegister } from "./io/modules/dma";
 import type { HandshakeRegister } from "./io/modules/handshake";
 import type { PICRegister } from "./io/modules/pic";
 import type { PIORegister } from "./io/modules/pio";
@@ -11,7 +12,8 @@ export type IORegister =
   | { chip: "pio"; register: PIORegister }
   | { chip: "handshake"; register: HandshakeRegister }
   | { chip: "trafficLight"; register: SimpleOutputRegister }
-  | { chip: "sevenSegment"; register: SimpleOutputRegister };
+  | { chip: "sevenSegment"; register: SimpleOutputRegister }
+  | { chip: "dma"; register: DMARegister };
 
 /**
  * Bus events, emitted by the any component that uses the bus.

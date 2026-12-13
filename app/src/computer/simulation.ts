@@ -48,6 +48,7 @@ import {
   showSPAtom,
   totalCycleCountAtom,
 } from "./cpu/state";
+import { resetDMAState } from "./dma/state";
 import { eventIsRunning, handleEvent } from "./handle-event";
 import { resetHandshakeState } from "./handshake/state";
 import { resetLedsState } from "./leds/state";
@@ -704,6 +705,7 @@ function resetState(state: ComputerState, clearRegisters = false) {
   resetPICState(state);
   resetPIOState(state);
   resetTimerState(state);
+  resetDMAState(state);
 
   resetLedsState(state);
   resetPrinterState(state);
@@ -4382,6 +4384,7 @@ async function startRun(until: RunUntil, replay = false) {
   const usesTimer = usesIORange(result.instructions, 0x10, 0x11);
   const usesTrafficLight = needs.trafficLight;
   const usesSevenSegment = needs.sevenSegment;
+  const usesDMA = needs.dma;
   const connectScreenAndKeyboard = needs.keyboardAndScreen;
 
   // Configurar dispositivos basado en detección
@@ -4406,6 +4409,7 @@ async function startRun(until: RunUntil, replay = false) {
     printer: usesHandshake,
     trafficLight: usesTrafficLight,
     sevenSegment: usesSevenSegment,
+    dma: usesDMA,
   });
   // Un solo aviso, y solo cuando cambia lo que se agrega (no en cada ejecución)
   const extrasKey = extras.join("|");
@@ -4428,6 +4432,7 @@ async function startRun(until: RunUntil, replay = false) {
         printer: usesHandshake,
         trafficLight: usesTrafficLight,
         sevenSegment: usesSevenSegment,
+        dma: usesDMA,
       }),
     },
   }));
@@ -4510,6 +4515,7 @@ async function startRun(until: RunUntil, replay = false) {
         handshake: updatedSettings.devices.handshake ?? null,
         trafficLight: updatedSettings.devices.trafficLight ?? false,
         sevenSegment: updatedSettings.devices.sevenSegment ?? false,
+        dma: updatedSettings.devices.dma ?? false,
       },
       hasORG: result.hasORG, // Pass the hasORG flag
       hasORG20hAtStart: result.hasORG20hAtStart, // Pass the hasORG20hAtStart flag
@@ -4860,7 +4866,8 @@ export function useSimulation() {
         settings.pio !== null ||
         settings.handshake !== null ||
         settings.trafficLight ||
-        settings.sevenSegment,
+        settings.sevenSegment ||
+        settings.dma,
 
       clock: settings.pic,
       f10: false,
@@ -4875,6 +4882,7 @@ export function useSimulation() {
       timer: settings.pic,
       trafficLight: settings.trafficLight ?? false,
       sevenSegment: settings.sevenSegment ?? false,
+      dma: settings.dma ?? false,
     }),
     [settings],
   );

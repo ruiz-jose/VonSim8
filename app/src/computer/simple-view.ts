@@ -19,11 +19,15 @@ export type ProgramNeeds = {
   printer: boolean;
   trafficLight: boolean;
   sevenSegment: boolean;
+  dma: boolean;
 };
 
 /** Puertos de las salidas simples (sin PIO ni configuración previa). */
 export const TRAFFIC_LIGHT_PORT = 0x50;
 export const SEVEN_SEGMENT_PORT = 0x51;
+/** Puertos del DMA: ORIG, DEST, CONT y CTRL. */
+export const DMA_FIRST_PORT = 0x60;
+export const DMA_LAST_PORT = 0x63;
 
 type IOInstruction = { instruction: string };
 
@@ -97,6 +101,7 @@ export function detectProgramNeeds(
     printer: usesIORange(instructions, 0x40, 0x41),
     trafficLight: usesIOPort(instructions, TRAFFIC_LIGHT_PORT),
     sevenSegment: usesIOPort(instructions, SEVEN_SEGMENT_PORT),
+    dma: usesIORange(instructions, DMA_FIRST_PORT, DMA_LAST_PORT),
   };
 }
 
@@ -112,6 +117,7 @@ export function devicesForNeeds(needs: ProgramNeeds) {
     "switches-and-leds": needs.switchesAndLeds,
     trafficLight: needs.trafficLight,
     sevenSegment: needs.sevenSegment,
+    dma: needs.dma,
   };
 }
 
@@ -125,6 +131,7 @@ export function describeExtras(needs: ProgramNeeds): string[] {
   if (needs.printer) extras.push("impresora (Handshake)");
   if (needs.trafficLight) extras.push("semáforo");
   if (needs.sevenSegment) extras.push("display de 7 segmentos");
+  if (needs.dma) extras.push("DMA");
   return extras;
 }
 

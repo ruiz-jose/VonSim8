@@ -72,6 +72,12 @@ const definicion: { titulo: string; temas: string; icono: string; archivos: stri
       "impresora_interrupcion.asm",
     ],
   },
+  {
+    titulo: "Acceso directo a memoria (DMA)",
+    temas: "El DMA copia bytes sin la CPU: HOLD, HLDA y aviso por interrupción",
+    icono: "icon-[lucide--arrow-left-right]",
+    archivos: ["dma_copiar.asm"],
+  },
 ];
 
 const porArchivo = new Map(ejemplos.map(e => [e.filename, e]));

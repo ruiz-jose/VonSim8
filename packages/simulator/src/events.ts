@@ -7,6 +7,7 @@ import type { LedsEvent } from "./io/devices/leds";
 import type { PrinterEvent } from "./io/devices/printer";
 import type { ScreenEvent } from "./io/devices/screen";
 import type { SwitchesEvent } from "./io/devices/switches";
+import type { DMAOperation } from "./io/modules/dma";
 import type { HandshakeOperation } from "./io/modules/handshake";
 import type { PICOperation } from "./io/modules/pic";
 import type { PIOOperation } from "./io/modules/pio";
@@ -22,6 +23,7 @@ export type SimulatorEvent =
   | BusEvent // bus:*
   | ClockEvent // clock:*
   | CPUMicroOperation // cpu:*
+  | DMAOperation // dma:*
   | F10Event // f10:*
   | HandshakeOperation // handshake:*
   | KeyboardEvent // keyboard:*

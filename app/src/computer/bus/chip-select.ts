@@ -14,7 +14,8 @@ export function isChipSelectVisible(): boolean {
       devices.pio !== null ||
       devices.handshake !== null ||
       devices.trafficLight ||
-      devices.sevenSegment,
+      devices.sevenSegment ||
+      devices.dma,
   );
 }
 
