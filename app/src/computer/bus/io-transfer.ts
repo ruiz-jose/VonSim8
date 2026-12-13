@@ -1,7 +1,7 @@
 /**
  * @fileoverview
  * Transferencias por el bus del sistema entre la CPU y los módulos de E/S
- * (PIO, PIC, Timer y Handshake).
+ * (PIO, PIC, Timer, Handshake y DMA).
  *
  * Se anima igual que un acceso a memoria: en una escritura (OUT) la
  * dirección (MAR), el dato (MBR) y la señal WR salen juntos, y el valor
@@ -14,6 +14,7 @@ import type { Byte } from "@vonsim/common/byte";
 
 import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
 import { MBRAtom } from "@/computer/cpu/state";
+import { dmaPaths } from "@/computer/dma/layout";
 import {
   activateRegister,
   anim,
@@ -28,36 +29,52 @@ import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
 
-export type IOTransferChip = "pic" | "pio" | "timer" | "handshake";
+export type IOTransferChip = "pic" | "pio" | "timer" | "handshake" | "dma";
 
 /** Ramal de cada bus hacia el módulo (coinciden con DataLines.tsx y ControlLines.tsx). */
-const BRANCHES: Record<IOTransferChip, { address: string; data: string; rd: string; wr: string }> =
-  {
-    pic: {
-      address: "M 725 349 V 770 H 450",
-      data: "V 790 H 450",
-      rd: "M 380 420 H 780 V 805 H 450",
-      wr: "M 380 440 H 790 V 815 H 450",
-    },
-    pio: {
-      address: "M 725 349 V 770 H 900",
-      data: "V 790 H 900",
-      rd: "M 380 420 H 780 V 805 H 900",
-      wr: "M 380 440 H 790 V 815 H 900",
-    },
-    timer: {
-      address: "M 725 349 V 770 H 618 V 875",
-      data: "V 790 H 598 V 875",
-      rd: "M 380 420 H 780 V 805 H 583 V 875",
-      wr: "M 380 440 H 790 V 815 H 573 V 875",
-    },
-    handshake: {
-      address: "M 725 349 V 980 H 900",
-      data: "V 1000 H 900",
-      rd: "M 380 420 H 780 V 1015 H 900",
-      wr: "M 380 440 H 790 V 1025 H 900",
-    },
+const BRANCHES: Record<
+  Exclude<IOTransferChip, "dma">,
+  { address: string; data: string; rd: string; wr: string }
+> = {
+  pic: {
+    address: "M 725 349 V 770 H 450",
+    data: "V 790 H 450",
+    rd: "M 380 420 H 780 V 805 H 450",
+    wr: "M 380 440 H 790 V 815 H 450",
+  },
+  pio: {
+    address: "M 725 349 V 770 H 900",
+    data: "V 790 H 900",
+    rd: "M 380 420 H 780 V 805 H 900",
+    wr: "M 380 440 H 790 V 815 H 900",
+  },
+  timer: {
+    address: "M 725 349 V 770 H 618 V 875",
+    data: "V 790 H 598 V 875",
+    rd: "M 380 420 H 780 V 805 H 583 V 875",
+    wr: "M 380 440 H 790 V 815 H 573 V 875",
+  },
+  handshake: {
+    address: "M 725 349 V 980 H 900",
+    data: "V 1000 H 900",
+    rd: "M 380 420 H 780 V 1015 H 900",
+    wr: "M 380 440 H 790 V 1025 H 900",
+  },
+};
+
+/** Ramal de un módulo. El del DMA depende de si está el PIC (ver dma/layout.ts). */
+function branchOf(chip: IOTransferChip) {
+  if (chip !== "dma") return BRANCHES[chip];
+  const paths = dmaPaths(getSettings().devices.pic);
+  // Mismo formato que los demás: la dirección y rd/wr desde la CPU, el dato
+  // como continuación del tramo que sale del MBR
+  return {
+    address: paths.address,
+    data: paths.data.replace(/^M 765 249 /, ""),
+    rd: paths.rd.replace(/^M 780 420/, "M 380 420 H 780"),
+    wr: paths.wr.replace(/^M 790 440/, "M 380 440 H 790"),
   };
+}
 
 // Tramo dentro de la CPU: el mismo que usan la memoria y el PIO
 const FROM_MBR = "M 615 274 L 615 285 L 645 285 L 645 249 L 765 249";
@@ -79,12 +96,12 @@ function reverseBranch(branch: string): string {
   return `M ${start[0]} ${start[1]} ${rest.map(([px, py]) => `L ${px} ${py}`).join(" ")}`;
 }
 
-function duration() {
+export function duration() {
   const settings = getSettings();
   return settings.animations ? 1000 / settings.simulationSpeed : 1;
 }
 
-function drawBus(bus: "address" | "data" | "rd" | "wr", path: string) {
+export function drawBus(bus: "address" | "data" | "rd" | "wr", path: string) {
   return anim(
     [
       { key: `bus.${bus}.path`, from: path },
@@ -101,7 +118,7 @@ function drawBus(bus: "address" | "data" | "rd" | "wr", path: string) {
  * "timer.COMP"); si el registro no se muestra (EOI), queda en la punta del bus.
  */
 export async function animateIOWrite(chip: IOTransferChip, register: string) {
-  const branch = BRANCHES[chip];
+  const branch = branchOf(chip);
   const target = `${chip}.${register}`;
   const hasAnchor = () =>
     document.querySelector(`[data-value-anchor="${CSS.escape(target)}"]`) ? target : null;
@@ -125,7 +142,7 @@ export async function animateIOWrite(chip: IOTransferChip, register: string) {
 
 /** IN: la dirección y RD van al módulo... */
 export async function animateIORead(chip: IOTransferChip) {
-  const branch = BRANCHES[chip];
+  const branch = branchOf(chip);
 
   store.set(showReadBusAnimationAtom, true);
   showReadControlText();
@@ -141,7 +158,7 @@ export async function animateIORead(chip: IOTransferChip) {
 
 /** ...y el valor vuelve por el bus de datos hasta apoyarse sobre el MBR. */
 export async function animateIOReadValue(chip: IOTransferChip, value: Byte<8>) {
-  const path = `${reverseBranch(BRANCHES[chip].data)} ${TO_MBR}`;
+  const path = `${reverseBranch(branchOf(chip).data)} ${TO_MBR}`;
   await drawBus("data", tagPathTarget(tagPathSource(path, value), "cpu.MBR"));
   // Como al leer de memoria: el MBR muestra el valor apenas llega y después se resalta
   store.set(MBRAtom, value);

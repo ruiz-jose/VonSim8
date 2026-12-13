@@ -10,6 +10,7 @@ const none = {
   printer: false,
   trafficLight: false,
   sevenSegment: false,
+  dma: false,
 };
 
 describe("vista simple", () => {

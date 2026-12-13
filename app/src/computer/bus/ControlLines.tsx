@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { ControlLine, ControlLinePulse } from "@/computer/bus/ControlLine";
 import { BusArrow } from "@/computer/bus/DataLines";
-import { showReadBusAnimationAtom, showWriteBusAnimationAtom } from "@/computer/bus/state";
+import {
+  busMasterAtom,
+  showReadBusAnimationAtom,
+  showWriteBusAnimationAtom,
+} from "@/computer/bus/state";
+import { dmaPaths, IRQ_PATHS_WITH_DMA } from "@/computer/dma/layout";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { outputLayout } from "@/computer/simple-outputs/layout";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
@@ -16,6 +21,9 @@ export function ControlLines() {
   const outputs = useOutputPaths();
   const showReadAnim = useAtomValue(showReadBusAnimationAtom);
   const showWriteAnim = useAtomValue(showWriteBusAnimationAtom);
+  const dma = dmaPaths(!!devices.pic);
+  // Con el DMA debajo del PIC, las líneas IRQ1 e IRQ2 pasan entre los dos
+  const irqPaths = devices.dma ? { ...IRQ_PATHS, ...IRQ_PATHS_WITH_DMA } : IRQ_PATHS;
 
   // Ref para el path SVG del bus RD
   const rdPathRef = useRef<SVGPathElement>(null);
@@ -30,6 +38,7 @@ export function ControlLines() {
     devices.pio && "M 780 420 V 805 H 900",
     devices.timer && "M 780 420 V 805 H 583 V 875",
     devices.handshake && "M 780 420 V 1015 H 900",
+    devices.dma && dma.rd,
     ...outputs.map(paths => paths.rd),
   ]
     .filter(Boolean)
@@ -41,6 +50,7 @@ export function ControlLines() {
     devices.pio && "M 790 440 V 815 H 900",
     devices.timer && "M 790 440 V 815 H 573 V 875",
     devices.handshake && "M 790 440 V 1025 H 900",
+    devices.dma && dma.wr,
     ...outputs.map(paths => paths.wr),
   ]
     .filter(Boolean)
@@ -65,7 +75,7 @@ export function ControlLines() {
       {/* SVG a z-[5]: líneas que deben quedar detrás de los componentes (z-10) */}
       <svg className="pointer-events-none absolute inset-0 z-[5] size-full">
         {devices.pic && devices.timer && <ControlLine springs="bus.int0" d={IRQ_PATHS.int0} />}
-        {devices.pic && devices.keyboard && <ControlLine springs="bus.int1" d={IRQ_PATHS.int1} />}
+        {devices.pic && devices.keyboard && <ControlLine springs="bus.int1" d={irqPaths.int1} />}
         {/* Chip select del semáforo y del display: bajan por la zona del timer,
             así que van detrás de él para no cruzar CONT y COMP. */}
         {outputs.map(paths => (
@@ -166,6 +176,16 @@ export function ControlLines() {
         {devices.handshake && (
           <ControlLine springs="bus.handshake" d={CHIP_SELECT_PATHS.handshake} />
         )}
+        {devices.dma && <ControlLine springs="bus.dma" d={dma.cs} />}
+
+        {/* CPU/DMA: el DMA pide el bus (HOLD) y la CPU se lo cede (HLDA) */}
+        {devices.dma && (
+          <>
+            <ControlLine springs="bus.hold" d={dma.hold} />
+            <ControlLine springs="bus.hlda" d={dma.hlda} />
+          </>
+        )}
+        {devices.dma && devices.pic && <ControlLine springs="bus.int3" d={dma.irq} />}
 
         {/* CPU/PIC */}
         {devices.pic && (
@@ -176,7 +196,7 @@ export function ControlLines() {
         )}
         {/* Interrupt lines */}
 
-        {devices.pic && devices.handshake && <ControlLine springs="bus.int2" d={IRQ_PATHS.int2} />}
+        {devices.pic && devices.handshake && <ControlLine springs="bus.int2" d={irqPaths.int2} />}
 
         {devices.pio && <ControlLine springs="bus.pio" d={CHIP_SELECT_PATHS.pio} />}
 
@@ -215,8 +235,16 @@ export function ControlLines() {
           <ControlLinePulse springs="bus.intr" d={INTR_PATH} />
           <ControlLinePulse springs="bus.inta" d={INTA_PATH} />
           {devices.timer && <ControlLinePulse springs="bus.int0" d={IRQ_PATHS.int0} />}
-          {devices.keyboard && <ControlLinePulse springs="bus.int1" d={IRQ_PATHS.int1} />}
-          {devices.handshake && <ControlLinePulse springs="bus.int2" d={IRQ_PATHS.int2} />}
+          {devices.keyboard && <ControlLinePulse springs="bus.int1" d={irqPaths.int1} />}
+          {devices.handshake && <ControlLinePulse springs="bus.int2" d={irqPaths.int2} />}
+          {devices.dma && <ControlLinePulse springs="bus.int3" d={dma.irq} />}
+        </>
+      )}
+      {devices.dma && (
+        <>
+          <ControlLinePulse springs="bus.hold" d={dma.hold} />
+          <ControlLinePulse springs="bus.hlda" d={dma.hlda} />
+          <ControlLinePulse springs="bus.dma" d={dma.cs} />
         </>
       )}
       {/* Pulso de la señal de selección: viaja del Chip select al módulo elegido */}
@@ -313,6 +341,15 @@ export function ControlLinesLegends() {
           {translate("computer.chip-select.trafficLight")}
         </VerticalLegend>
       )}
+      {devices.dma && (
+        <VerticalLegend x={700}>{translate("computer.chip-select.dma")}</VerticalLegend>
+      )}
+      {devices.dma && (
+        <>
+          <ControlLineLegend className="left-[418px] top-[484px]">hold</ControlLineLegend>
+          <ControlLineLegend className="left-[472px] top-[484px]">hlda</ControlLineLegend>
+        </>
+      )}
       {devices.sevenSegment && (
         <VerticalLegend x={outputLayout("sevenSegment", devices).csX}>
           {translate("computer.chip-select.sevenSegment")}
@@ -378,6 +415,7 @@ function ReadBusAnimation({ pathRef }: ReadBusAnimationProps) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [settings] = useSettings();
+  const busMaster = useAtomValue(busMasterAtom);
 
   // Animación manual que funciona - simular progreso
   useEffect(() => {
@@ -425,7 +463,8 @@ function ReadBusAnimation({ pathRef }: ReadBusAnimationProps) {
     checkPath();
   }, [pathRef]);
 
-  if (!visible || !ready || !settings.animations) return null;
+  // El texto sale de la CPU: si el bus lo maneja el DMA, no se muestra
+  if (!visible || !ready || !settings.animations || busMaster === "dma") return null;
 
   // Calcular coordenadas para llegar hasta la memoria
   // El path va desde CPU (380, 420) hasta Memory (800, 420)
@@ -466,6 +505,7 @@ function WriteBusAnimation({ pathRef }: WriteBusAnimationProps) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [settings] = useSettings();
+  const busMaster = useAtomValue(busMasterAtom);
 
   // Animación manual que funciona - simular progreso
   useEffect(() => {
@@ -513,7 +553,7 @@ function WriteBusAnimation({ pathRef }: WriteBusAnimationProps) {
     checkPath();
   }, [pathRef]);
 
-  if (!visible || !ready) return null;
+  if (!visible || !ready || busMaster === "dma") return null;
 
   // Calcular coordenadas para llegar hasta la memoria
   // El path va desde CPU (380, 440) hasta Memory (800, 440)

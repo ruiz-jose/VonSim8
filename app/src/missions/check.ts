@@ -87,6 +87,7 @@ function run(program: AssembleResultSuccess): RunOutcome {
       handshake: null,
       trafficLight: true,
       sevenSegment: true,
+      dma: false,
     },
     hasORG: program.hasORG,
     hasORG20hAtStart: program.hasORG20hAtStart,

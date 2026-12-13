@@ -15,6 +15,7 @@ const DEVICE_NAMES: Record<string, string> = {
   printer: "La impresora",
   trafficLight: "El semáforo",
   sevenSegment: "El display de 7 segmentos",
+  dma: "El DMA",
 };
 
 export function deviceName(device: string): string {

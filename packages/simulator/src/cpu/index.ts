@@ -240,6 +240,12 @@ export class CPU extends Component {
         return;
       }
 
+      // DMA: si está copiando, pide el bus (HOLD) al final de la instrucción.
+      // La CPU se lo cede (HLDA) y espera hasta que el DMA lo devuelve.
+      if (this.computer.io.dma?.wantsBus()) {
+        yield* this.computer.io.dma.useBus();
+      }
+
       // Check for interrupts. The result is reported first, so the UI can show
       // the check (it is not a new phase: it happens at the end of execution).
       const IF = this.getFlag("IF");

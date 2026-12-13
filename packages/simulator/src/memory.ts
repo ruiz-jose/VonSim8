@@ -244,6 +244,19 @@ export class Memory extends Component {
     return true;
   }
 
+  /**
+   * Lee un byte sin generar eventos. Lo usa el DMA, que anima sus propios
+   * accesos a memoria (no pasan por el MAR ni el MBR de la CPU).
+   */
+  peek(address: number): Byte<8> {
+    return Byte.fromUnsigned(this.#buffer.at(address & 0xff)!, 8);
+  }
+
+  /** Escribe un byte sin generar eventos (ver {@link Memory.peek}). */
+  poke(address: number, value: Byte<8>): void {
+    this.#buffer.set([value.unsigned], address & 0xff);
+  }
+
   toJSON() {
     return [...this.#buffer] satisfies JsonValue;
   }

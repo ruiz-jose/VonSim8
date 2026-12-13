@@ -16,5 +16,13 @@ export type ChipSelectTarget =
   | "timer"
   | "handshake"
   | "trafficLight"
-  | "sevenSegment";
+  | "sevenSegment"
+  | "dma";
 export const chipSelectTargetAtom = atom(null as ChipSelectTarget | null);
+
+/**
+ * Quién maneja el bus del sistema: la CPU o el DMA (después de HOLD/HLDA).
+ * Mientras lo tiene el DMA, la CPU espera y no se muestran los textos
+ * "Read"/"Write" que salen de la CPU.
+ */
+export const busMasterAtom = atom<"cpu" | "dma">("cpu");

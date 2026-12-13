@@ -72,6 +72,7 @@ export const settingsSchema = z.object({
       handshake: z.enum(["printer"]).nullable(),
       trafficLight: z.boolean().catch(false),
       sevenSegment: z.boolean().catch(false),
+      dma: z.boolean().catch(false),
     })
     .catch({ keyboardAndScreen: false, pic: false, pio: null, handshake: null }),
 

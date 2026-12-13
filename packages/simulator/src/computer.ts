@@ -23,6 +23,8 @@ export type DevicesConfiguration = {
   trafficLight?: boolean;
   /** Display de 7 segmentos en el puerto 51h */
   sevenSegment?: boolean;
+  /** DMA (acceso directo a memoria) en los puertos 60h–63h */
+  dma?: boolean;
 };
 
 /**

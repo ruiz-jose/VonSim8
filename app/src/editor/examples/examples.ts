@@ -434,4 +434,63 @@ imp_msj:
          out EOI, al           ; Notifica al PIC
          iret                  ; Retorna de la interrupción`,
   },
+  {
+    nombre: "Copiar con DMA",
+    filename: "dma_copiar.asm",
+    contenido: `; Programa: copiar un mensaje con el DMA (acceso directo a memoria)
+;
+; La CPU no copia los bytes: solo programa el DMA (origen, destino y
+; cantidad) y lo arranca. Desde ahí, al final de cada instrucción el DMA
+; le pide el bus a la CPU (HOLD), la CPU se lo cede (HLDA) y el DMA copia
+; un byte de "mensaje" a "copia". Mientras tanto la CPU sigue con su bucle.
+; Cuando termina, el DMA avisa con una interrupción por la línea IRQ3 del PIC.
+;
+; Probá cambiar el modo a ráfaga (mov al, 11b): el DMA copia los 4 bytes
+; de una sola vez, sin devolverle el bus a la CPU entre byte y byte.
+
+mensaje db "HOLA"        ; Origen: lo que se va a copiar
+copia   db 0, 0, 0, 0    ; Destino: acá aparece la copia
+listo   db 0             ; La rutina de interrupción lo pone en 1
+
+ORIG EQU 60h             ; DMA: dirección de origen
+DEST EQU 61h             ; DMA: dirección de destino
+CONT EQU 62h             ; DMA: cantidad de bytes a copiar
+CTRL EQU 63h             ; DMA: control (bit 0 = arrancar, bit 1 = ráfaga)
+
+EOI  EQU 20h             ; PIC: fin de interrupción
+IMR  EQU 21h             ; PIC: máscara de interrupciones
+IRQ3 EQU 27h             ; PIC: ID de la línea del DMA
+ID   EQU 3               ; ID de la interrupción del DMA
+
+; --- 1) PIC: habilitar solo IRQ3 (DMA) e instalar la rutina ---
+mov al, 11110111b        ; Bit 3 en 0: IRQ3 habilitada
+out IMR, al
+mov al, ID
+out IRQ3, al
+mov bl, ID
+mov [bl], fin_dma        ; Vector de interrupciones: ID -> fin_dma
+
+; --- 2) Programar el DMA ---
+mov al, offset mensaje
+out ORIG, al             ; Copiar desde "mensaje"...
+mov al, offset copia
+out DEST, al             ; ...hacia "copia"...
+mov al, 4
+out CONT, al             ; ...4 bytes
+mov al, 1                ; Arrancar en modo robo de ciclo
+out CTRL, al
+
+; --- 3) La CPU sigue con lo suyo mientras el DMA copia ---
+espera: cmp listo, 0
+        jz espera
+hlt
+
+; --- 4) Rutina de interrupción: el DMA terminó ---
+org 50h
+fin_dma:
+        mov listo, 1
+        mov al, 20h
+        out EOI, al      ; Avisar al PIC que terminó la atención
+        iret`,
+  },
 ];
