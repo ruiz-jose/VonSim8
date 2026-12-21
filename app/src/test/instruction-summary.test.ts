@@ -15,6 +15,19 @@ const fetch = (instruction: string): CycleMessage[] => [
 ];
 
 describe("summarizeInstruction", () => {
+  it("MUL cambia AL y DL; DIV, AL y DL sin tocar los flags", () => {
+    const mul = summarizeInstruction([
+      ...fetch("MUL BL"),
+      { cycle: 4, stage: "Escritura", action: "DL:AL ← AL MUL BL | update(FLAGS)" },
+    ]);
+    expect(mul.changedRegisters).toEqual(["AL", "DL", "Flags"]);
+    const div = summarizeInstruction([
+      ...fetch("DIV BL"),
+      { cycle: 4, stage: "Escritura", action: "AL ← AL DIV BL | DL ← AL MOD BL" },
+    ]);
+    expect(div.changedRegisters).toEqual(["AL", "DL"]);
+  });
+
   it("separa los ciclos de búsqueda y de ejecución, y cuenta las lecturas", () => {
     const steps: CycleMessage[] = [
       ...fetch("MOV AL, [05]"),

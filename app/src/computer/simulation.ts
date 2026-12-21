@@ -631,6 +631,78 @@ function handleUnaryMemoryStep(
   }
 }
 
+const MULDIV_OPS = new Set(["MUL", "DIV"]);
+
+function isMulDivInstruction() {
+  return currentInstructionName !== null && MULDIV_OPS.has(currentInstructionName);
+}
+
+/**
+ * Pasos de la excepción de división por cero (DIV con divisor 0). Son los
+ * mismos de INT n a partir de que se conoce el número de interrupción (0):
+ * guardar FLAGS e IP en la pila, leer la entrada 0 del vector y saltar.
+ */
+const DIV_ZERO_STEPS: { type: string; register?: string; message: string }[] = [
+  { type: "cpu:register.update", register: "SP", message: "ri ← 0 | SP ← SP - 1" },
+  { type: "cpu:mar.set", register: "SP", message: "MBR ← FLAGS | MAR ← SP" },
+  {
+    type: "cpu:register.update",
+    register: "FLAGS",
+    message: "write(Memoria[MAR]) ← MBR | update(Flags I=0)",
+  },
+  { type: "cpu:register.update", register: "SP", message: "MBR ← IP | SP ← SP - 1" },
+  { type: "cpu:mar.set", register: "SP", message: "MAR ← SP" },
+  { type: "bus:reset", message: "write(Memoria[MAR]) ← MBR" },
+  { type: "cpu:mar.set", register: "ri", message: "MAR ← ri" },
+  { type: "bus:reset", message: "MBR ← read(Memoria[MAR])" },
+  { type: "cpu:mbr.get", register: "IP.l", message: "IP ← MBR" },
+];
+
+/**
+ * Ejecución de MUL y DIV (después de la búsqueda). Sin excepción es un solo
+ * paso: la ALU opera AL con el registro y el resultado ocupa AL y DL. Si DIV
+ * divide por cero, la CPU dispara la interrupción 0 y cada paso de la
+ * excepción se registra en el panel como "Interrupción".
+ */
+function handleMulDivStep(
+  event: { type: string; register?: string; src?: string },
+  pause: boolean,
+) {
+  const step = (message: string) => {
+    setMessageAndAddToHistory(message);
+    cycleCount++;
+    currentInstructionCycleCount++;
+    store.set(currentInstructionCycleCountAtom, currentInstructionCycleCount);
+    if (pause) pauseSimulation();
+  };
+  const reg = currentInstructionOperands[0] ?? "";
+
+  if (event.type === "cpu:exception") {
+    mulDivExceptionStep = 0;
+    return;
+  }
+  if (mulDivExceptionStep !== null) {
+    const expected = DIV_ZERO_STEPS[mulDivExceptionStep];
+    if (
+      expected &&
+      event.type === expected.type &&
+      (expected.register === undefined || event.register === expected.register)
+    ) {
+      mulDivExceptionStep++;
+      step(`Interrupción: ${expected.message}`);
+    }
+    return;
+  }
+  // El resultado llega a DL (la parte alta) en último lugar: ahí termina el paso
+  if (event.type === "cpu:register.copy" && event.src === "result.h") {
+    step(
+      currentInstructionName === "MUL"
+        ? `Ejecución: DL:AL ← AL MUL ${reg} | update(FLAGS)`
+        : `Ejecución: AL ← AL DIV ${reg} | DL ← AL MOD ${reg}`,
+    );
+  }
+}
+
 export function finishSimulation(error?: SimulatorError<any>) {
   // Si algo detiene la simulación a mitad de un retroceso, salir de ese modo
   if (replayState) {
@@ -762,6 +834,7 @@ let movBuscopyDone = false; // MOV entre registros: el paso ya se registró en r
 let panelStepIndex = 0; // Pasos de la instrucción actual ya registrados en el panel
 let unaryStep = 0; // INC/DEC/NOT/NEG con operando en memoria: pasos de ejecución hechos
 let unaryWriting = false;
+let mulDivExceptionStep: number | null = null; // DIV por cero: pasos de la excepción hechos
 let lastRecorded = { count: -1, rawAction: "" }; // Último paso registrado (para no repetirlo)
 let blBxRegisterName = ""; // Para recordar si era BL o BX
 let idToMbrCombinedMessage = false; // Flag para rastrear cuando id ← MBR debe combinarse con MAR ← ri
@@ -1824,6 +1897,7 @@ async function executeThread(
         lastRecorded = { count: -1, rawAction: "" };
         unaryStep = 0;
         unaryWriting = false;
+        mulDivExceptionStep = null;
         blBxRegisterName = "";
         idToMbrCombinedMessage = false; // Resetear bandera de mensaje combinado para nueva instrucción
       }
@@ -2006,6 +2080,8 @@ async function executeThread(
           }
         } else if (isUnaryMemoryInstruction()) {
           handleUnaryMemoryStep(event.value, status.until === "cycle-change");
+        } else if (isMulDivInstruction()) {
+          handleMulDivStep(event.value as any, status.until === "cycle-change");
         } else {
           if (event.value.type === "cpu:rd.on" && executeStageCounter > 1) {
             messageReadWrite = "Ejecución: MBR ← read(Memoria[MAR])";

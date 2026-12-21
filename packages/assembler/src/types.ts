@@ -42,6 +42,8 @@ export const INSTRUCTIONS = [
   "DEC",
   "NEG",
   "CMP",
+  "MUL",
+  "DIV",
   // Logic
   "NOT",
   "AND",

@@ -1,5 +1,6 @@
 // Ejemplos de programas para VonSim
 import { ejemplosCiclo } from "./cycle-examples";
+import { ejemplosMulDiv } from "./muldiv-examples";
 import { ejemplosPila } from "./stack-examples";
 
 export const ejemplos = [
@@ -41,6 +42,7 @@ HLT`,
   },
   ...ejemplosCiclo,
   ...ejemplosPila,
+  ...ejemplosMulDiv,
   {
     nombre: "Sumador simple",
     filename: "sumador.asm",

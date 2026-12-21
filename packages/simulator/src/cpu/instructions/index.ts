@@ -7,6 +7,7 @@ import { IOInstruction } from "./io";
 import { JumpInstruction } from "./jump";
 import { MiscInstruction } from "./misc";
 import { MOVInstruction } from "./mov";
+import { MulDivInstruction } from "./muldiv";
 import { ReturnInstruction } from "./return";
 import { StackInstruction } from "./stack";
 
@@ -18,6 +19,7 @@ export type InstructionType =
   | JumpInstruction
   | MiscInstruction
   | MOVInstruction
+  | MulDivInstruction
   | ReturnInstruction
   | StackInstruction;
 
@@ -50,6 +52,9 @@ export function statementToInstruction(statement: InstructionStatement): Instruc
     case "INC":
     case "DEC":
       return new ALUUnaryInstruction(statement as PickInstruction<"NOT" | "NEG" | "INC" | "DEC">);
+    case "MUL":
+    case "DIV":
+      return new MulDivInstruction(statement as PickInstruction<"MUL" | "DIV">);
     case "IN":
     case "OUT":
       return new IOInstruction(statement as PickInstruction<"IN" | "OUT">);

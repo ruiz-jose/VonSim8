@@ -38,7 +38,7 @@ const REGISTER_PARTS: Record<string, CpuPart> = {
   MBR: "MBR",
 };
 
-const ALU_OPS = /\b(?:ADD|ADC|SUB|SBB|AND|OR|XOR|CMP|NOT|NEG)\b|update\(FLAGS\)/i;
+const ALU_OPS = /\b(?:ADD|ADC|SUB|SBB|AND|OR|XOR|CMP|NOT|NEG|MUL|DIV|MOD)\b|update\(FLAGS\)/i;
 
 /**
  * Partes de la CPU que trabajan en un paso del ciclo, a partir de su texto

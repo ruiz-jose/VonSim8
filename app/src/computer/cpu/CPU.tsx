@@ -130,6 +130,8 @@ export function CPU() {
         instruction === "XOR" ||
         instruction === "NOT" ||
         instruction === "NEG" ||
+        instruction === "MUL" ||
+        instruction === "DIV" ||
         instruction === "DEC" ||
         instruction === "INC"
       ) {

@@ -9,6 +9,7 @@ import type { BinaryInstruction } from "./types/binary";
 import type { IntInstruction } from "./types/int";
 import type { IOInstruction } from "./types/io";
 import type { JumpInstruction } from "./types/jump";
+import type { MulDivInstruction } from "./types/muldiv";
 import type { StackInstruction } from "./types/stack";
 import type { UnaryInstruction } from "./types/unary";
 import type { ZeroaryInstruction } from "./types/zeroary";
@@ -114,6 +115,7 @@ export type InstructionStatementType =
   | ZeroaryInstruction
   | BinaryInstruction
   | UnaryInstruction
+  | MulDivInstruction
   | StackInstruction
   | JumpInstruction
   | IOInstruction

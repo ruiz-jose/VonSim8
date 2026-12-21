@@ -83,8 +83,13 @@ function signalsForPart(part: string): ControlSignal[] {
     return [out(m[3]), alu(m[2]), load(m[1])];
   }
 
+  // DL:AL ← AL MUL Y (el producto va a dos registros)
+  if ((m = /^DL:AL ← (\w+) MUL (\w+)$/.exec(part))) {
+    return [out(m[1]), out(m[2]), alu("MUL"), load("AL"), load("DL")];
+  }
+
   // X ← X op Y
-  if ((m = /^(\w+) ← (\w+) (ADD|ADC|SUB|SBB|AND|OR|XOR) (\w+)$/.exec(part))) {
+  if ((m = /^(\w+) ← (\w+) (ADD|ADC|SUB|SBB|AND|OR|XOR|DIV|MOD) (\w+)$/.exec(part))) {
     return [out(m[2]), out(m[4]), alu(m[3]), load(m[1])];
   }
 

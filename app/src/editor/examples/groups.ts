@@ -27,9 +27,9 @@ const definicion: { titulo: string; temas: string; icono: string; archivos: stri
   },
   {
     titulo: "Datos, aritmética y decisiones",
-    temas: "Variables, MOV, ADD, SUB, CMP, flags y saltos condicionales",
+    temas: "Variables, MOV, ADD, SUB, MUL, CMP, flags y saltos condicionales",
     icono: "icon-[lucide--calculator]",
-    archivos: ["sumador.asm", "sumarsiiguales.asm", "sumarsimenor.asm"],
+    archivos: ["sumador.asm", "sumarsiiguales.asm", "sumarsimenor.asm", "multiplicar.asm"],
   },
   {
     titulo: "Bucles y vectores",
@@ -63,10 +63,12 @@ const definicion: { titulo: string; temas: string; icono: string; archivos: stri
   },
   {
     titulo: "Interrupciones",
-    temas: "Vector de interrupciones, INT, IRET, PIC, teclado, timer e impresora",
+    temas:
+      "Vector de interrupciones, INT, IRET, división por cero, PIC, teclado, timer e impresora",
     icono: "icon-[lucide--zap]",
     archivos: [
       "pila_int_iret.asm",
+      "division_por_cero.asm",
       "contador_press.asm",
       "timer_mensaje.asm",
       "impresora_interrupcion.asm",

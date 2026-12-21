@@ -15,6 +15,8 @@ const SYMBOLS: Record<string, string> = {
   AND: "AND",
   OR: "OR",
   XOR: "XOR",
+  MUL: "×",
+  DIV: "÷",
 };
 
 const UNARY = new Set(["NOT", "NEG"]);
@@ -40,8 +42,32 @@ export function aluExpression(s: Pick<AluSnapshot, "operation" | "left" | "right
   return `${hex(s.left)} ${SYMBOLS[s.operation] ?? s.operation} ${hex(s.right)}`;
 }
 
+/**
+ * Resultado de la cuenta en hexadecimal. MUL da 16 bits (DL:AL, ej. "0200");
+ * DIV por cero no tiene resultado.
+ */
+export function aluResult(s: Pick<AluSnapshot, "operation" | "result" | "resultHigh">) {
+  if (s.operation === "MUL") return `${hex(s.resultHigh ?? 0)}${hex(s.result)}`;
+  return hex(s.result);
+}
+
+/** Dónde quedó cada parte del resultado de MUL y DIV (van a dos registros). */
+export function aluParts(s: Pick<AluSnapshot, "operation" | "result" | "resultHigh">) {
+  if (s.operation === "MUL") return `DL=${hex(s.resultHigh ?? 0)} AL=${hex(s.result)}`;
+  if (s.operation === "DIV") return `resto DL=${hex(s.resultHigh ?? 0)}`;
+  return null;
+}
+
 /** Misma cuenta en decimal, para las sumas y restas (ej. "3 + 2 = 5"). */
-export function aluDecimal(s: Pick<AluSnapshot, "operation" | "left" | "right" | "result">) {
+export function aluDecimal(
+  s: Pick<AluSnapshot, "operation" | "left" | "right" | "result" | "resultHigh">,
+) {
+  if (s.operation === "MUL") {
+    return `${s.left} × ${s.right} = ${(s.resultHigh ?? 0) * 256 + s.result}`;
+  }
+  if (s.operation === "DIV") {
+    return `${s.left} ÷ ${s.right} = ${s.result}, resto ${s.resultHigh ?? 0}`;
+  }
   const symbol = SYMBOLS[s.operation];
   if (symbol !== "+" && symbol !== "−") return null;
   return `${s.left} ${symbol} ${s.right} = ${s.result}`;
@@ -65,6 +91,7 @@ export function AluResultCard({ active }: { active: boolean }) {
   visible.push("C", "Z");
 
   const decimal = aluDecimal(snapshot);
+  const parts = aluParts(snapshot);
 
   return (
     <div
@@ -78,10 +105,32 @@ export function AluResultCard({ active }: { active: boolean }) {
       <span className="whitespace-nowrap text-[15px] font-bold text-stone-100">
         {aluExpression(snapshot)}
       </span>
-      <span className="whitespace-nowrap text-xl font-extrabold text-sky-300">
-        = {hex(snapshot.result)}
-      </span>
-      {decimal && (
+      {snapshot.divideByZero ? (
+        <>
+          <span className="whitespace-nowrap text-[12px] font-extrabold text-red-400">
+            ¡No se puede!
+          </span>
+          <span
+            className="whitespace-nowrap text-[9px] font-bold text-red-300"
+            title="Dividir por cero no tiene resultado: la CPU dispara la excepción 0 (interrupción 0)"
+          >
+            excepción → INT 0
+          </span>
+        </>
+      ) : (
+        <span className="whitespace-nowrap text-xl font-extrabold text-sky-300">
+          = {aluResult(snapshot)}
+        </span>
+      )}
+      {parts && !snapshot.divideByZero && (
+        <span
+          className="whitespace-nowrap text-[9px] font-bold text-sky-200"
+          title="El resultado ocupa dos registros"
+        >
+          {parts}
+        </span>
+      )}
+      {decimal && !snapshot.divideByZero && (
         <span
           className="whitespace-nowrap text-[9px] text-stone-400"
           title="La misma cuenta en decimal"

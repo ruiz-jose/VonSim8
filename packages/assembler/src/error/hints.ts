@@ -19,6 +19,8 @@ export const spanishHints: Hints = {
   "destination-cannot-be-immediate":
     "El primer operando es el destino y tiene que ser un registro o una dirección de memoria, por ejemplo: MOV AL, 5.",
   "expects-one-operand": "Ejemplo: INC AL.",
+  "muldiv-expects-register":
+    "Cargá el valor en un registro primero, por ejemplo: MOV BL, 10h y después MUL BL.",
   "expects-two-operands": "Ejemplo: MOV AL, 5 (destino, origen).",
   "expects-no-operands":
     "Borrá lo que está después del nombre de la instrucción, por ejemplo: HLT.",
@@ -53,6 +55,8 @@ export const englishHints: Hints = {
   "destination-cannot-be-immediate":
     "The first operand is the destination and must be a register or a memory address, e.g. MOV AL, 5.",
   "expects-one-operand": "Example: INC AL.",
+  "muldiv-expects-register":
+    "Load the value into a register first, e.g. MOV BL, 10h and then MUL BL.",
   "expects-two-operands": "Example: MOV AL, 5 (destination, source).",
   "expects-no-operands": "Remove what comes after the instruction name, e.g. HLT.",
   "label-not-found":

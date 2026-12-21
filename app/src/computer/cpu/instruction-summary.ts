@@ -75,6 +75,14 @@ export function summarizeInstruction(steps: CycleMessage[]): InstructionSummary 
         addUnique(summary.changedRegisters, "SP");
       } else if (/^IP ← (?:MBR|ri)$/.test(part)) {
         summary.jumped = true;
+      } else if (/^DL:AL ← AL MUL \S+$/.test(part)) {
+        // MUL: el producto ocupa AL y DL
+        addUnique(summary.changedRegisters, "AL");
+        addUnique(summary.changedRegisters, "DL");
+      } else if (/^AL ← AL DIV \S+$/.test(part)) {
+        addUnique(summary.changedRegisters, "AL");
+      } else if (/^DL ← AL MOD \S+$/.test(part)) {
+        addUnique(summary.changedRegisters, "DL");
       } else {
         const alu = ALU.exec(part);
         if (alu) {

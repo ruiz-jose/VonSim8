@@ -528,6 +528,7 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         left: (store.get(registerAtoms.left) as AnyByte).low.unsigned,
         right: (store.get(registerAtoms.right) as AnyByte).low.unsigned,
         result: event.result.low.unsigned,
+        resultHigh: event.result.high.unsigned,
         flags: event.flags.unsigned,
         prevFlags: (store.get(registerAtoms.FLAGS) as AnyByte).unsigned,
         epoch: store.get(instructionEpochAtom),
@@ -621,6 +622,24 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         );
       }
 
+      return;
+    }
+
+    case "cpu:exception": {
+      // DIV por cero: la tarjeta de la ALU muestra que no se pudo dividir
+      const flags = (store.get(registerAtoms.FLAGS) as AnyByte).unsigned;
+      store.set(aluSnapshotAtom, {
+        operation: "DIV",
+        left: (store.get(registerAtoms.left) as AnyByte).low.unsigned,
+        right: (store.get(registerAtoms.right) as AnyByte).low.unsigned,
+        result: 0,
+        divideByZero: true,
+        flags,
+        prevFlags: flags,
+        epoch: store.get(instructionEpochAtom),
+      });
+      await activateRegister("cpu.result", colors.red[500]);
+      await deactivateRegister("cpu.result");
       return;
     }
 
@@ -2306,7 +2325,12 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         }
       }
       await activateRegister(`cpu.${dest}` as RegisterKey);
-      store.set(registerAtoms[dest], store.get(registerAtoms[src]));
+      // MUL/DIV copian la parte alta del resultado (result.h) a DL: copiar
+      // ese byte, no el registro de 16 bits
+      store.set(
+        registerAtoms[dest],
+        store.get(registerAtoms[event.src.endsWith(".h") ? event.src : src]),
+      );
       await deactivateRegister(`cpu.${dest}` as RegisterKey);
       await resetDataPath();
       return;

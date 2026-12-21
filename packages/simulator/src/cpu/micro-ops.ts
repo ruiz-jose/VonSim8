@@ -19,6 +19,8 @@ export type CPUMicroOperation =
   // Interrupt check at the end of the execute phase: is INTR active, and is IF set?
   | { type: "cpu:int-check"; intr: boolean; IF: boolean }
   | { type: "cpu:cycle.interrupt" }
+  // The CPU itself raises an interrupt (an exception), like DIV by zero → INT 0
+  | { type: "cpu:exception"; number: Byte<8>; reason: "divide-by-zero" }
   | { type: "cpu:cycle.end" } // End of a cycle
   | {
       type: "cpu:alu.execute";
