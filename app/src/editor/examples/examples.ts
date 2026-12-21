@@ -442,15 +442,16 @@ imp_msj:
 ; La CPU no copia los bytes: solo programa el DMA (origen, destino y
 ; cantidad) y lo arranca. Desde ahí, al final de cada instrucción el DMA
 ; le pide el bus a la CPU (HOLD), la CPU se lo cede (HLDA) y el DMA copia
-; un byte de "mensaje" a "copia". Mientras tanto la CPU sigue con su bucle.
+; un byte de "mensaje" a la dirección 3Ah. Mientras tanto la CPU sigue con su bucle.
 ; Cuando termina, el DMA avisa con una interrupción por la línea IRQ3 del PIC.
 ;
 ; Probá cambiar el modo a ráfaga (mov al, 11b): el DMA copia los 4 bytes
 ; de una sola vez, sin devolverle el bus a la CPU entre byte y byte.
 
-mensaje db "HOLA"        ; Origen: lo que se va a copiar
-copia   db 0, 0, 0, 0    ; Destino: acá aparece la copia
+mensaje db "HOLA"        ; Origen: lo que se va a copiar (queda en 2Ah)
 listo   db 0             ; La rutina de interrupción lo pone en 1
+
+COPIA EQU 3Ah            ; Destino: la fila de abajo, justo debajo de "HOLA"
 
 ORIG EQU 60h             ; DMA: dirección de origen
 DEST EQU 61h             ; DMA: dirección de destino
@@ -473,8 +474,8 @@ mov [bl], fin_dma        ; Vector de interrupciones: ID -> fin_dma
 ; --- 2) Programar el DMA ---
 mov al, offset mensaje
 out ORIG, al             ; Copiar desde "mensaje"...
-mov al, offset copia
-out DEST, al             ; ...hacia "copia"...
+mov al, COPIA
+out DEST, al             ; ...hacia 3Ah...
 mov al, 4
 out CONT, al             ; ...4 bytes
 mov al, 1                ; Arrancar en modo robo de ciclo

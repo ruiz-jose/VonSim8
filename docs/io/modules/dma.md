@@ -43,12 +43,13 @@ Cuando `CONT` llega a `0`, el DMA pone el bit 0 de `CTRL` en `0` y avisa que ter
 
 ## Ejemplo
 
-Este programa copia la palabra `HOLA` a otra zona de la memoria. Está entre los ejemplos del simulador como «Copiar con DMA».
+Este programa copia la palabra `HOLA` (que queda en `2Ah`) a la dirección `3Ah`, la fila de abajo en la grilla de memoria. Está entre los ejemplos del simulador como «Copiar con DMA».
 
 ```vonsim
-mensaje db "HOLA"        ; Origen: lo que se va a copiar
-copia   db 0, 0, 0, 0    ; Destino: acá aparece la copia
+mensaje db "HOLA"        ; Origen: lo que se va a copiar (queda en 2Ah)
 listo   db 0             ; La rutina de interrupción lo pone en 1
+
+COPIA EQU 3Ah            ; Destino: la fila de abajo, justo debajo de "HOLA"
 
 ORIG EQU 60h             ; DMA: dirección de origen
 DEST EQU 61h             ; DMA: dirección de destino
@@ -71,8 +72,8 @@ mov [bl], fin_dma        ; Vector de interrupciones: ID -> fin_dma
 ; 2) Programar el DMA
 mov al, offset mensaje
 out ORIG, al             ; Copiar desde "mensaje"...
-mov al, offset copia
-out DEST, al             ; ...hacia "copia"...
+mov al, COPIA
+out DEST, al             ; ...hacia 3Ah...
 mov al, 4
 out CONT, al             ; ...4 bytes
 mov al, 1                ; Arrancar en modo robo de ciclo
