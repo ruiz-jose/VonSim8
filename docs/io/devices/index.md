@@ -7,3 +7,5 @@ VonSim8 cuenta con los siguientes dispositivos:
 - [Teclado](./keyboard) y [pantalla](./screen)
 - [Llaves y luces](./switches-and-leds)
 - [Impresora Centronics](./printer)
+- [Semáforo](./traffic-light)
+- [Display de 7 segmentos](./seven-segment)

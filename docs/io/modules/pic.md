@@ -17,7 +17,7 @@ Las líneas están conectadas a los siguientes dispositivos:
 | `IRQ0` | [Timer](./timer)            |
 | `IRQ1` | [Tecla F10](../devices/f10) |
 | `IRQ2` | [Handshake](./handshake)    |
-| `IRQ3` | --                          |
+| `IRQ3` | [DMA](./dma)                |
 | `IRQ4` | --                          |
 | `IRQ5` | --                          |
 | `IRQ6` | --                          |
