@@ -8,25 +8,31 @@ El rango de direcciones de la memoria de entrada/salida es de `00h` hasta `FFh` 
 
 Estos son las registros de entrada/salida disponibles en el simulador, todos de 8 bits:
 
-| Dirección | Nombre  | Módulo                   |
-| :-------: | :-----: | :----------------------- |
-|   `10h`   | `CONT`  | [Timer](./timer)         |
-|   `11h`   | `COMP`  | [Timer](./timer)         |
-|   `20h`   |  `EOI`  | [PIC](./pic)             |
-|   `21h`   |  `IMR`  | [PIC](./pic)             |
-|   `22h`   |  `IRR`  | [PIC](./pic)             |
-|   `23h`   |  `ISR`  | [PIC](./pic)             |
-|   `24h`   | `IRQ0`  | [PIC](./pic)             |
-|   `25h`   | `IRQ1`  | [PIC](./pic)             |
-|   `26h`   | `IRQ2`  | [PIC](./pic)             |
-|   `27h`   | `IRQ3`  | [PIC](./pic)             |
-|   `28h`   | `IRQ4`  | [PIC](./pic)             |
-|   `29h`   | `IRQ5`  | [PIC](./pic)             |
-|   `2Ah`   | `IRQ6`  | [PIC](./pic)             |
-|   `2Bh`   | `IRQ7`  | [PIC](./pic)             |
-|   `30h`   |  `PA`   | [PIO](./pio)             |
-|   `31h`   |  `PB`   | [PIO](./pio)             |
-|   `32h`   |  `CA`   | [PIO](./pio)             |
-|   `33h`   |  `CB`   | [PIO](./pio)             |
-|   `40h`   | `DATA`  | [Handshake](./handshake) |
-|   `41h`   | `STATE` | [Handshake](./handshake) |
+| Dirección | Nombre  | Módulo                                             |
+| :-------: | :-----: | :------------------------------------------------- |
+|   `10h`   | `CONT`  | [Timer](./timer)                                   |
+|   `11h`   | `COMP`  | [Timer](./timer)                                   |
+|   `20h`   |  `EOI`  | [PIC](./pic)                                       |
+|   `21h`   |  `IMR`  | [PIC](./pic)                                       |
+|   `22h`   |  `IRR`  | [PIC](./pic)                                       |
+|   `23h`   |  `ISR`  | [PIC](./pic)                                       |
+|   `24h`   | `IRQ0`  | [PIC](./pic)                                       |
+|   `25h`   | `IRQ1`  | [PIC](./pic)                                       |
+|   `26h`   | `IRQ2`  | [PIC](./pic)                                       |
+|   `27h`   | `IRQ3`  | [PIC](./pic)                                       |
+|   `28h`   | `IRQ4`  | [PIC](./pic)                                       |
+|   `29h`   | `IRQ5`  | [PIC](./pic)                                       |
+|   `2Ah`   | `IRQ6`  | [PIC](./pic)                                       |
+|   `2Bh`   | `IRQ7`  | [PIC](./pic)                                       |
+|   `30h`   |  `PA`   | [PIO](./pio)                                       |
+|   `31h`   |  `PB`   | [PIO](./pio)                                       |
+|   `32h`   |  `CA`   | [PIO](./pio)                                       |
+|   `33h`   |  `CB`   | [PIO](./pio)                                       |
+|   `40h`   | `DATA`  | [Handshake](./handshake)                           |
+|   `41h`   | `STATE` | [Handshake](./handshake)                           |
+|   `50h`   |   --    | [Semáforo](../devices/traffic-light)               |
+|   `51h`   |   --    | [Display de 7 segmentos](../devices/seven-segment) |
+|   `60h`   | `ORIG`  | [DMA](./dma)                                       |
+|   `61h`   | `DEST`  | [DMA](./dma)                                       |
+|   `62h`   | `CONT`  | [DMA](./dma)                                       |
+|   `63h`   | `CTRL`  | [DMA](./dma)                                       |

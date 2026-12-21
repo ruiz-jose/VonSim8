@@ -75,6 +75,7 @@ export const es = {
             link: "/io/modules/",
             collapsed: false,
             items: [
+              { text: "DMA", link: "/io/modules/dma" },
               { text: "Handshake", link: "/io/modules/handshake" },
               { text: "PIC", link: "/io/modules/pic" },
               { text: "PIO", link: "/io/modules/pio" },
@@ -92,6 +93,8 @@ export const es = {
               { text: "Impresora", link: "/io/devices/printer" },
               { text: "Pantalla", link: "/io/devices/screen" },
               { text: "Llaves y luces", link: "/io/devices/switches-and-leds" },
+              { text: "Semáforo", link: "/io/devices/traffic-light" },
+              { text: "Display de 7 segmentos", link: "/io/devices/seven-segment" },
             ],
           },
         ],
