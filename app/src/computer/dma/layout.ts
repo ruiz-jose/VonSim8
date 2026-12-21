@@ -11,7 +11,7 @@
  */
 export const DMA_LEFT = 0;
 export const DMA_WIDTH = 450;
-export const DMA_HEIGHT = 190;
+export const DMA_HEIGHT = 215;
 
 /** Borde superior: debajo del PIC (deja lugar a las líneas IRQ que llegan al PIC). */
 export function dmaTop(hasPIC: boolean): number {

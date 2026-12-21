@@ -28,8 +28,6 @@ const hex = (n: number) => MemoryAddress.format(n);
 export function DMA() {
   const translate = useTranslate();
   const { devices } = useSimulation();
-  const ORIG = useAtomValue(ORIGAtom);
-  const DEST = useAtomValue(DESTAtom);
   const CONT = useAtomValue(CONTAtom);
   const CTRL = useAtomValue(CTRLAtom);
   const phase = useAtomValue(dmaPhaseAtom);
@@ -40,6 +38,8 @@ export function DMA() {
 
   const running = CTRL.bit(0);
   const burst = CTRL.bit(1);
+  const reading = phase === "bus" && access?.kind === "read";
+  const writing = phase === "bus" && access?.kind === "write";
 
   const status = (() => {
     if (phase === "hold") return { tone: "hold", text: "HOLD: le pide el bus a la CPU" } as const;
@@ -82,32 +82,58 @@ export function DMA() {
           <span className="text-xs text-stone-400">{translate("computer.dma.subtitle")}</span>
         </div>
 
-        <div className="grid grid-cols-5 items-start gap-x-2 px-3 pt-4">
-          <RegisterWithHint name="ORIG" port={0x60} hint="origen" atom={ORIGAtom} />
-          <RegisterWithHint name="DEST" port={0x61} hint="destino" atom={DESTAtom} />
-          <RegisterWithHint name="CONT" port={0x62} hint="faltan" atom={CONTAtom} />
-          <RegisterWithHint name="CTRL" port={0x63} atom={CTRLAtom} />
-          <div className="flex flex-col items-center gap-1 border-l border-dashed border-stone-600 pl-2">
+        {/* Recorrido de cada byte: ORIG → Dato → DEST */}
+        <div className="flex items-start px-3 pt-4">
+          <RegisterWithHint name="ORIG" port={0x60} hint="lee de" atom={ORIGAtom} />
+          <FlowArrow active={reading} />
+          <div className="flex flex-col items-center gap-1">
             <Register
               name="Dato"
               valueAtom={DATAAtom}
               springs="dma.DATA"
-              className="!px-1.5 !py-0.5 !text-sm"
+              className="!border-dashed"
             />
-            <span className="text-center text-[10px] leading-tight text-stone-400">
-              byte que copia
-            </span>
+            <span className="text-[10px] leading-tight text-stone-400">byte que copia</span>
           </div>
+          <FlowArrow active={writing} />
+          <RegisterWithHint name="DEST" port={0x61} hint="escribe en" atom={DESTAtom} />
         </div>
 
-        {/* Bits de CTRL, sin pasar a binario */}
-        <div className="flex items-center gap-1.5 px-3 pt-1.5 text-[10px]">
-          <span className="text-stone-400">CTRL:</span>
-          <Bit on={running} label={running ? "bit 0 = 1: copiando" : "bit 0 = 0: detenido"} />
-          <Bit on={burst} label={burst ? "bit 1 = 1: ráfaga" : "bit 1 = 0: robo de ciclo"} />
-          <span className="ml-auto font-mono text-stone-400">
-            {CONT.unsigned > 0 && running ? `${hex(ORIG.unsigned)} → ${hex(DEST.unsigned)}` : ""}
-          </span>
+        {/* Cuántos faltan y cómo copia */}
+        <div className="mx-3 mt-2.5 flex items-center gap-3 border-t border-dashed border-stone-700 pt-4">
+          <div className="flex items-center gap-1.5">
+            <Register
+              name="CONT"
+              title={IOAddress.format(0x62)}
+              valueAtom={CONTAtom}
+              springs="dma.CONT"
+            />
+            <span className="text-[10px] leading-tight text-stone-400">
+              {CONT.unsigned === 1 ? "falta 1 byte" : `faltan ${CONT.unsigned} bytes`}
+            </span>
+          </div>
+          <div className="ml-auto flex items-center gap-1.5">
+            <Register
+              name="CTRL"
+              title={IOAddress.format(0x63)}
+              valueAtom={CTRLAtom}
+              springs="dma.CTRL"
+            />
+            <div className="flex w-[112px] flex-col gap-0.5">
+              <Bit
+                bit={0}
+                on={running}
+                icon={running ? "play" : "square"}
+                label={running ? "copiando" : "detenido"}
+              />
+              <Bit
+                bit={1}
+                on={burst}
+                icon={burst ? "fast-forward" : "step-forward"}
+                label={burst ? "ráfaga" : "robo de ciclo"}
+              />
+            </div>
+          </div>
         </div>
 
         <div
@@ -156,9 +182,9 @@ function RegisterWithHint({
   hint,
   atom,
 }: {
-  name: "ORIG" | "DEST" | "CONT" | "CTRL";
+  name: "ORIG" | "DEST";
   port: number;
-  hint?: string;
+  hint: string;
   atom: typeof ORIGAtom;
 }) {
   return (
@@ -169,21 +195,59 @@ function RegisterWithHint({
         valueAtom={atom}
         springs={`dma.${name}`}
       />
-      {hint && <span className="text-[10px] leading-tight text-stone-400">{hint}</span>}
+      <span className="text-[10px] leading-tight text-stone-400">{hint}</span>
     </div>
   );
 }
 
-function Bit({ on, label }: { on: boolean; label: string }) {
+/** Flecha del recorrido del byte; se enciende (color del bus de datos) al usarla. */
+function FlowArrow({ active }: { active: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={clsx(
+        "mx-1 mt-[13px] flex flex-1 items-center transition-colors duration-200",
+        active ? "text-mantis-400" : "text-stone-600",
+      )}
+    >
+      <span className={clsx("h-0.5 flex-1 rounded-full bg-current", active && "animate-pulse")} />
+      <span className="icon-[lucide--chevron-right] -ml-1.5 size-4" />
+    </div>
+  );
+}
+
+const BIT_ICONS = {
+  play: "icon-[lucide--play]",
+  square: "icon-[lucide--square]",
+  "fast-forward": "icon-[lucide--fast-forward]",
+  "step-forward": "icon-[lucide--step-forward]",
+} as const;
+
+function Bit({
+  bit,
+  on,
+  icon,
+  label,
+}: {
+  bit: 0 | 1;
+  on: boolean;
+  icon: keyof typeof BIT_ICONS;
+  label: string;
+}) {
   return (
     <span
+      title={`Bit ${bit} de CTRL = ${on ? 1 : 0}`}
       className={clsx(
-        "whitespace-nowrap rounded border px-1 py-px leading-none",
+        "flex items-center gap-1 whitespace-nowrap rounded border px-1 py-px text-[10px] leading-none",
         on
           ? "border-mantis-500/70 bg-mantis-900/60 text-mantis-200"
           : "border-stone-700 bg-stone-800/60 text-stone-400",
       )}
     >
+      <span className="font-mono text-stone-500">
+        b{bit}={on ? 1 : 0}
+      </span>
+      <span aria-hidden="true" className={clsx(BIT_ICONS[icon], "size-2.5")} />
       {label}
     </span>
   );
