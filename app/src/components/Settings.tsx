@@ -261,7 +261,7 @@ export function Settings({ className }: { className?: string }) {
           onCheckedChange={value =>
             setSettings(prev => ({
               ...prev,
-              devices: { ...prev.devices, pic: value },
+              devices: { ...prev.devices, pic: value, timer: true },
             }))
           }
           // Comentando la línea disabled

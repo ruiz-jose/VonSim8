@@ -24,6 +24,10 @@ describe("detectProgramNeeds en los ejemplos", () => {
     expect(extrasOf("sumador.asm")).toEqual([]);
   });
 
+  it("el ejemplo del DMA muestra el PIC pero no el Timer ni el reloj", () => {
+    expect(extrasOf("dma_copiar.asm")).toEqual(["PIC", "DMA"]);
+  });
+
   it("el contador de pulsaciones muestra el teclado (IRQ1 configurada con EQU)", () => {
     expect(extrasOf("contador_press.asm")).toContain("teclado y pantalla");
     expect(extrasOf("contador_press.asm")).toContain("PIC");
