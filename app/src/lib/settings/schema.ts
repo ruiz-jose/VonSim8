@@ -73,6 +73,8 @@ export const settingsSchema = z.object({
       trafficLight: z.boolean().catch(false),
       sevenSegment: z.boolean().catch(false),
       dma: z.boolean().catch(false),
+      /** Mostrar el Timer y el reloj junto al PIC (un programa que solo usa el DMA no los necesita). */
+      timer: z.boolean().catch(true),
     })
     .catch({ keyboardAndScreen: false, pic: false, pio: null, handshake: null }),
 

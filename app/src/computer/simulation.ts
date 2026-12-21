@@ -64,6 +64,7 @@ import {
   detectProgramNeeds,
   devicesForNeeds,
   joinSpanish,
+  needsTimer,
   programUsesInterruptsAtom,
   usesIORange,
 } from "./simple-view";
@@ -4400,10 +4401,12 @@ async function startRun(until: RunUntil, replay = false) {
   // La computadora muestra solo lo que este programa usa (ver ./simple-view.ts):
   // los dispositivos que no usa se desconectan en cada ejecución.
   const needsPIC = shouldActivatePIC || usesTimer;
+  const needsTimerAndClock = needsTimer(usesTimer, needsPIC, usesDMA);
   store.set(programUsesInterruptsAtom, hasInterruptFlagInstructions || needsPIC);
 
   const extras = describeExtras({
     pic: needsPIC,
+    timer: needsTimerAndClock,
     keyboardAndScreen: connectScreenAndKeyboard,
     switchesAndLeds: usesPIO,
     printer: usesHandshake,
@@ -4427,6 +4430,7 @@ async function startRun(until: RunUntil, replay = false) {
       ...prev.devices,
       ...devicesForNeeds({
         pic: needsPIC,
+        timer: needsTimerAndClock,
         keyboardAndScreen: connectScreenAndKeyboard,
         switchesAndLeds: usesPIO,
         printer: usesHandshake,
@@ -4869,7 +4873,8 @@ export function useSimulation() {
         settings.sevenSegment ||
         settings.dma,
 
-      clock: settings.pic,
+      // El Timer y el reloj van con el PIC, salvo que el programa no los use (ver simple-view.ts)
+      clock: settings.pic && (settings.timer ?? true),
       f10: false,
       keyboard: settings.keyboardAndScreen && settings.pio !== "switches-and-leds",
       handshake: settings.handshake,
@@ -4879,7 +4884,7 @@ export function useSimulation() {
       printer: settings.pio === "printer" || settings.handshake === "printer",
       screen: settings.keyboardAndScreen,
       switches: settings.pio === "switches-and-leds",
-      timer: settings.pic,
+      timer: settings.pic && (settings.timer ?? true),
       trafficLight: settings.trafficLight ?? false,
       sevenSegment: settings.sevenSegment ?? false,
       dma: settings.dma ?? false,
