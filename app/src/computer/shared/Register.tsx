@@ -1,12 +1,12 @@
 import clsx from "clsx";
 import { useAtomValue } from "jotai";
 
-import { EducationalTooltip } from "@/components/EducationalTooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 import { animated, getSpring, RegisterKey } from "@/computer/shared/springs";
 import type { AnyByteAtom } from "@/computer/shared/types";
 import { useChangeHighlight } from "@/hooks/useChangeHighlight";
-import { useTranslate } from "@/lib/i18n";
+
+import { RegisterDetails } from "./RegisterDetails";
 
 export function Register({
   name,
@@ -23,7 +23,6 @@ export function Register({
   emphasis?: boolean;
   className?: string;
 }) {
-  const translate = useTranslate();
   const reg = useAtomValue(valueAtom);
   const low = reg.low;
   const changed = useChangeHighlight(Number(low));
@@ -83,24 +82,8 @@ export function Register({
         </PopoverTrigger>
       </div>
 
-      <PopoverContent className="w-60">
-        <div className="px-4 py-2">
-          <div className="flex items-center justify-between">
-            <p className="font-medium text-white">Registro {name}</p>
-            <EducationalTooltip concept="register" level="beginner">
-              <span className="text-xs text-mantis-400">💡</span>
-            </EducationalTooltip>
-          </div>
-        </div>
-        <hr className="border-stone-600" />
-        <ul className="px-4 py-2 text-sm">
-          {(["hex", "bin", "uint", "int", "safe-ascii"] as const).map(rep => (
-            <li key={rep}>
-              <b className="font-medium">{translate(`generics.byte-representation.${rep}`)}</b>:{" "}
-              <span className="font-mono text-mantis-400">{reg.low.toString(rep)}</span>
-            </li>
-          ))}
-        </ul>
+      <PopoverContent className="w-80 overflow-hidden !rounded-xl" collisionPadding={8}>
+        <RegisterDetails name={name} registerKey={springs} value={low} port={title} />
       </PopoverContent>
     </Popover>
   );

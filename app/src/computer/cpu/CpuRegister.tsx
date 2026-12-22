@@ -1,26 +1,38 @@
 import clsx from "clsx";
 import { useAtomValue } from "jotai";
 
-import { EducationalTooltip } from "@/components/EducationalTooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
+import { RegisterDetails } from "@/computer/shared/RegisterDetails";
 import { animated, getSpring } from "@/computer/shared/springs";
 import type { AnyByteAtom } from "@/computer/shared/types";
 import { useChangeHighlight } from "@/hooks/useChangeHighlight";
-import { useTranslate } from "@/lib/i18n";
 
 import type { CpuPart } from "./active-parts";
 import { registerAtoms } from "./state";
 
 export type CpuRegisterName = Exclude<CpuPart, "ALU">;
 
-type Tone = { border: string; name: string };
+type Tone = {
+  border: string;
+  name: string;
+  /** Encabezado de la ventana con los detalles. */
+  header: string;
+};
 
 /**
  * Color de cada registro según lo que guarda, igual que en los buses y en la
  * memoria: datos en verde, direcciones en azul, IP en rojo y SP en amarillo.
  */
-const DATA: Tone = { border: "border-mantis-500", name: "bg-mantis-800 text-mantis-200" };
-const TEMPORAL: Tone = { border: "border-cyan-500", name: "bg-cyan-900 text-cyan-200" };
+const DATA: Tone = {
+  border: "border-mantis-500",
+  name: "bg-mantis-800 text-mantis-200",
+  header: "border-mantis-600/70 bg-mantis-900/50",
+};
+const TEMPORAL: Tone = {
+  border: "border-cyan-500",
+  name: "bg-cyan-900 text-cyan-200",
+  header: "border-cyan-600/70 bg-cyan-900/50",
+};
 
 const TONES: Record<CpuRegisterName, Tone> = {
   AL: DATA,
@@ -30,10 +42,26 @@ const TONES: Record<CpuRegisterName, Tone> = {
   MBR: DATA,
   id: TEMPORAL,
   ri: TEMPORAL,
-  MAR: { border: "border-blue-500", name: "bg-blue-900 text-blue-200" },
-  IR: { border: "border-indigo-400", name: "bg-indigo-900 text-indigo-200" },
-  IP: { border: "border-red-500", name: "bg-red-900 text-red-200" },
-  SP: { border: "border-yellow-400", name: "bg-yellow-900 text-yellow-200" },
+  MAR: {
+    border: "border-blue-500",
+    name: "bg-blue-900 text-blue-200",
+    header: "border-blue-600/70 bg-blue-900/50",
+  },
+  IR: {
+    border: "border-indigo-400",
+    name: "bg-indigo-900 text-indigo-200",
+    header: "border-indigo-600/70 bg-indigo-900/50",
+  },
+  IP: {
+    border: "border-red-500",
+    name: "bg-red-900 text-red-200",
+    header: "border-red-600/70 bg-red-900/50",
+  },
+  SP: {
+    border: "border-yellow-400",
+    name: "bg-yellow-900 text-yellow-200",
+    header: "border-yellow-600/70 bg-yellow-900/50",
+  },
 };
 
 /**
@@ -53,7 +81,6 @@ export function CpuRegister({
   /** No participa del paso en curso. */
   dimmed?: boolean;
 }) {
-  const translate = useTranslate();
   const { low } = useAtomValue(registerAtoms[name] as AnyByteAtom);
   const changed = useChangeHighlight(Number(low));
   const tone = TONES[name];
@@ -108,22 +135,13 @@ export function CpuRegister({
           </animated.button>
         </PopoverTrigger>
 
-        <PopoverContent className="w-60">
-          <div className="flex items-center justify-between px-4 py-2">
-            <p className="font-medium text-white">Registro {name}</p>
-            <EducationalTooltip concept="register" level="beginner">
-              <span className="text-xs text-mantis-400">💡</span>
-            </EducationalTooltip>
-          </div>
-          <hr className="border-stone-600" />
-          <ul className="px-4 py-2 text-sm">
-            {(["hex", "bin", "uint", "int", "safe-ascii"] as const).map(rep => (
-              <li key={rep}>
-                <b className="font-medium">{translate(`generics.byte-representation.${rep}`)}</b>:{" "}
-                <span className="font-mono text-mantis-400">{low.toString(rep)}</span>
-              </li>
-            ))}
-          </ul>
+        <PopoverContent className="w-80 overflow-hidden !rounded-xl" collisionPadding={8}>
+          <RegisterDetails
+            name={name}
+            registerKey={`cpu.${name}`}
+            value={low}
+            headerClassName={tone.header}
+          />
         </PopoverContent>
       </Popover>
     </div>

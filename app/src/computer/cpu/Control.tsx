@@ -203,7 +203,7 @@ export function Control() {
         />
       </svg>
 
-      <div className="absolute bottom-[172px] left-[30px] flex w-full items-start">
+      <div className="pointer-events-none absolute bottom-[172px] left-[30px] flex w-full items-start">
         <span className="block w-min whitespace-nowrap rounded-t-lg bg-mantis-700 px-2.5 pb-3 pt-1 text-xs font-bold text-white">
           {translate("computer.cpu.control-unit")}
         </span>
