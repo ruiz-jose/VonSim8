@@ -7,12 +7,6 @@ import {
   activateRegister,
   anim,
   deactivateRegister,
-  hideALULeftText,
-  hideALUResultText,
-  hideALURightText,
-  showALULeftText,
-  showALUResultText,
-  showALURightText,
   turnLineOff,
   turnLineOn,
   updateRegisterWithGlow, // Nueva función
@@ -36,6 +30,7 @@ import { isReplaying } from "@/lib/replay-mode";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
 
+import { aluRoles } from "./alu-format";
 import {
   DataRegister,
   generateDataPath,
@@ -45,7 +40,7 @@ import {
 import { flushInterruptCheck, recordInterruptCheck, resetInterruptCheck } from "./interrupt-check";
 import { playIPIncrement } from "./IPIncrement";
 import {
-  aluOperationAtom,
+  aluInputsAtom,
   aluSnapshotAtom,
   cycleAtom,
   MARAtom,
@@ -407,6 +402,21 @@ async function animateIPIncrement(value: AnyByte) {
   ]);
 }
 
+/** Deja a la vista en la ALU los operandos de la instrucción en curso. */
+function setAluInputs() {
+  const cycle = store.get(cycleAtom);
+  const roles = "metadata" in cycle ? aluRoles(cycle.metadata.name, cycle.metadata.operands) : null;
+  store.set(
+    aluInputsAtom,
+    roles && {
+      roles,
+      left: (store.get(registerAtoms.left) as AnyByte).low.unsigned,
+      right: (store.get(registerAtoms.right) as AnyByte).low.unsigned,
+      epoch: store.get(instructionEpochAtom),
+    },
+  );
+}
+
 export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<void> {
   // Log para todos los eventos CPU
   console.log("🔍 CPU Event:", event.type, event);
@@ -482,23 +492,15 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         console.log("🔧 Operación interna detectada durante INT, saltando espera de fase");
       }
 
-      // Mostrar los textos del left y right y animar los operandos simultáneamente
-      await Promise.all([
-        (async () => {
-          showALULeftText();
-          showALURightText();
-          await anim(
-            [
-              { key: "cpu.alu.operands.opacity", from: 1 },
-              { key: "cpu.alu.operands.strokeDashoffset", from: 1, to: 0 },
-            ],
-            pathsDrawConfig,
-          );
-          hideALULeftText();
-          hideALURightText();
-        })(),
-      ]);
-      store.set(aluOperationAtom, event.operation);
+      // Los dos operandos viajan a la vez y quedan a la vista en las entradas
+      await anim(
+        [
+          { key: "cpu.alu.operands.opacity", from: 1 },
+          { key: "cpu.alu.operands.strokeDashoffset", from: 1, to: 0 },
+        ],
+        pathsDrawConfig,
+      );
+      setAluInputs();
 
       // Cambiar color del fondo de la operación sin animación del engranaje
       await anim(
@@ -538,21 +540,11 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
       store.set(registerAtoms.result, event.result);
       await Promise.all([deactivateRegister("cpu.result"), deactivateRegister("cpu.FLAGS")]);
 
-      // AHORA mostrar el texto del resultado después de actualizar FLAGS
-      console.log("💜 Mostrando texto del resultado después de actualizar FLAGS...");
       if (settings.animations) {
-        showALUResultText();
-
-        // Pequeña pausa para que se vea el texto
+        // Pequeña pausa para que se lea el resultado
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
-      // Ocultar el texto y el bus simultáneamente
-      await Promise.all([
-        anim({ key: "cpu.alu.results.opacity", to: 0 }, { duration: 1, easing: "easeInSine" }),
-        (async () => {
-          hideALUResultText();
-        })(),
-      ]);
+      await anim({ key: "cpu.alu.results.opacity", to: 0 }, { duration: 1, easing: "easeInSine" });
 
       await anim({ key: "cpu.alu.operands.opacity", to: 0 }, { duration: 1, easing: "easeInSine" });
       return;
@@ -627,8 +619,9 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
     }
 
     case "cpu:exception": {
-      // DIV por cero: la tarjeta de la ALU muestra que no se pudo dividir
+      // DIV por cero: la ALU muestra que no se pudo dividir
       const flags = (store.get(registerAtoms.FLAGS) as AnyByte).unsigned;
+      setAluInputs();
       store.set(aluSnapshotAtom, {
         operation: "DIV",
         left: (store.get(registerAtoms.left) as AnyByte).low.unsigned,

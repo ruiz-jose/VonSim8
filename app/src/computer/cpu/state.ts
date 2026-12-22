@@ -6,6 +6,8 @@ import { atom, PrimitiveAtom, SetStateAction, WritableAtom } from "jotai";
 import { chipSelectTargetAtom } from "@/computer/bus/state";
 import { store } from "@/lib/jotai";
 
+import type { AluRoles } from "./alu-format";
+
 // Define a simple InstructionMetadata type
 type InstructionMetadata = {
   name: string;
@@ -151,7 +153,18 @@ export type Cycle =
 
 export const cycleAtom = atom<Cycle>({ phase: "stopped" });
 
-export const aluOperationAtom = atom("ADD");
+/** Datos que ya llegaron a las entradas de la ALU en la instrucción en curso. */
+export type AluInputs = {
+  roles: AluRoles;
+  left: number;
+  right: number;
+  /** Instrucción a la que pertenecen (ver instructionEpochAtom) */
+  epoch: number;
+};
+
+export const aluInputsAtom = atom<AluInputs | null>(
+  null as AluInputs | null,
+) as PrimitiveAtom<AluInputs | null>;
 
 /** Última operación que hizo la ALU, para mostrarla grande en el diagrama. */
 export type AluSnapshot = {
@@ -174,6 +187,7 @@ export const aluSnapshotAtom = atom<AluSnapshot | null>(
 ) as PrimitiveAtom<AluSnapshot | null>;
 
 export function resetCPUState(computer: ComputerState, clearRegisters = false) {
+  store.set(aluInputsAtom, null);
   store.set(aluSnapshotAtom, null);
   // Sin acceso en curso: el Chip select no muestra ningún componente elegido
   store.set(chipSelectTargetAtom, null);

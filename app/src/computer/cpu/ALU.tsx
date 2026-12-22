@@ -1,255 +1,233 @@
 import type { Byte } from "@vonsim/common/byte";
 import clsx from "clsx";
 import { useAtomValue } from "jotai";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { animated, getSpring } from "@/computer/shared/springs";
 import { programUsesInterruptsAtom } from "@/computer/simple-view";
+import { instructionEpochAtom } from "@/hooks/change-epoch";
 import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
-import { AluResultCard, FLAG_HINTS } from "./AluResultCard";
+import {
+  aluBits,
+  aluDecimal,
+  aluNote,
+  aluOperation,
+  aluResult,
+  type AluRoles,
+  aluRoles,
+  FLAG_HINTS,
+  flagBit,
+  type FlagName,
+  hex,
+} from "./alu-format";
 import { ALU_SHAPE, CpuComponentsMask } from "./component-mask";
-import { type DataRegister, generateDataPath } from "./DataBus";
-import { aluOperationAtom, cycleAtom, registerAtoms } from "./state";
+import { generateDataPath } from "./DataBus";
+import {
+  aluInputsAtom,
+  type AluSnapshot,
+  aluSnapshotAtom,
+  cycleAtom,
+  registerAtoms,
+} from "./state";
 
 /** Un flag: su letra y su valor. Se enciende cuando vale 1. */
-function Flag({ name, on, id }: { name: keyof typeof FLAG_HINTS; on: boolean; id?: string }) {
+function Flag({
+  name,
+  on,
+  changed,
+  id,
+}: {
+  name: FlagName;
+  on: boolean;
+  changed: boolean;
+  id?: string;
+}) {
   return (
     <span
       id={id}
-      title={`${FLAG_HINTS[name]}. Ahora vale ${on ? 1 : 0}`}
+      title={`${FLAG_HINTS[name]}. Ahora vale ${on ? 1 : 0}${changed ? " (cambió)" : ""}`}
       className={clsx(
-        "flex h-6 w-[18px] flex-col items-center justify-center gap-px rounded-md font-bold transition-colors duration-200",
-        on ? "bg-amber-400 text-stone-950" : "bg-stone-700 text-stone-300",
+        "flex h-7 w-[22px] flex-col items-center justify-center gap-px rounded-md font-bold transition-colors duration-200",
+        on ? "bg-amber-400 text-stone-950" : "bg-stone-700 text-stone-200",
+        changed && "ring-2 ring-amber-300",
       )}
     >
-      <span className="text-[8px]">{name}</span>
-      <span className="text-xs">{on ? 1 : 0}</span>
+      <span className="text-[10px]">{name}</span>
+      <span className="text-sm leading-none">{on ? 1 : 0}</span>
     </span>
   );
+}
+
+const CHIP_TONES = {
+  left: "border-green-500 text-green-300",
+  right: "border-teal-500 text-teal-300",
+  result: "border-violet-500 text-violet-300",
+} as const;
+
+/**
+ * Casillero de la ALU, sobre el bus: de qué registro viene (o a cuál va) y el
+ * valor. Sin valor queda punteado, con el nombre de lo que va ahí.
+ */
+function Chip({
+  tone,
+  className,
+  placeholder,
+  label,
+  children,
+}: {
+  tone: keyof typeof CHIP_TONES;
+  className: string;
+  placeholder: string;
+  label?: string | null;
+  children?: ReactNode;
+}) {
+  const full = children !== undefined;
+  return (
+    <span
+      data-testid={`alu-${tone}`}
+      className={clsx(
+        label && label.length > 4 ? "gap-1" : "gap-1.5",
+        "absolute flex h-[30px] items-center justify-center whitespace-nowrap rounded-[10px] border-2 leading-none",
+        full
+          ? [
+              "bg-stone-800 font-mono shadow-md duration-300 animate-in zoom-in-75",
+              CHIP_TONES[tone],
+            ]
+          : "border-dashed border-stone-600 text-[10px] font-medium text-stone-400",
+        className,
+      )}
+    >
+      {full ? (
+        <>
+          {label && (
+            <span className={clsx("font-bold", label.length > 4 ? "text-[9px]" : "text-[11px]")}>
+              {label}
+            </span>
+          )}
+          <span
+            className={clsx(
+              "font-extrabold text-stone-50",
+              label && label.length > 4 ? "text-base" : "text-lg",
+            )}
+          >
+            {children}
+          </span>
+        </>
+      ) : (
+        placeholder
+      )}
+    </span>
+  );
+}
+
+/** Debajo del resultado: la misma cuenta en decimal o, si es lógica, en bits. */
+function Explanation({ snapshot, instruction }: { snapshot: AluSnapshot; instruction: string }) {
+  if (snapshot.divideByZero) {
+    return (
+      <span
+        className="font-bold text-red-300"
+        title="Dividir por cero no tiene resultado: la CPU dispara la excepción 0 (interrupción 0)"
+      >
+        no se puede dividir&nbsp;por&nbsp;0 →&nbsp;INT&nbsp;0
+      </span>
+    );
+  }
+  const decimal = aluDecimal(snapshot);
+  const bits = aluBits(snapshot);
+  const note = aluNote(snapshot, instruction);
+  return (
+    <>
+      {decimal && (
+        <span className="font-semibold text-stone-200" title="La misma cuenta en decimal">
+          {/* Si no entra en un renglón, el resultado pasa entero al siguiente */}
+          {decimal.replace("= ", "=\u00a0")}
+        </span>
+      )}
+      {bits && (
+        <span className="flex flex-col font-mono text-[11px] font-semibold" title="En binario">
+          {bits.map((line, i) => (
+            <span
+              key={i}
+              className={clsx(
+                "whitespace-nowrap",
+                i === bits.length - 1
+                  ? "border-t border-stone-500 text-violet-300"
+                  : i === 0
+                    ? "text-green-300"
+                    : "text-teal-300",
+              )}
+            >
+              {line}
+            </span>
+          ))}
+        </span>
+      )}
+      {note && <span className="font-bold text-amber-300 [text-wrap:balance]">{note}</span>}
+    </>
+  );
+}
+
+const NO_PATHS = { left: "", right: "", result: "" };
+
+/** Recorridos de los operandos hasta la ALU y del resultado hasta su destino. */
+function aluPaths({ name, left, right, destination }: AluRoles) {
+  const operand = (from: AluRoles["left"], side: "left" | "right") =>
+    generateDataPath(
+      from,
+      side,
+      name,
+      undefined,
+      from === "MBR" ? { separateMBRPaths: true, direction: side } : undefined,
+    );
+  return {
+    left: operand(left, "left"),
+    right: right && right !== "1" ? operand(right, "right") : "",
+    result: destination ? generateDataPath("result start", destination, name) : "",
+  };
 }
 
 /**
  * ALU component, to be used inside <CPU />
  */
 export function ALU({ active = false, dimmed = false }: { active?: boolean; dimmed?: boolean }) {
-  const FLAGS = useAtomValue(registerAtoms.FLAGS);
-  const result = useAtomValue(registerAtoms.result);
-  const left = useAtomValue(registerAtoms.left);
-  const right = useAtomValue(registerAtoms.right);
-  const operation = useAtomValue(aluOperationAtom);
-  const cycle = useAtomValue(cycleAtom);
-  const [showOperation, setShowOperation] = useState(false);
-  const [leftPath, setLeftPath] = useState("");
-  const [rightPath, setRightPath] = useState("");
-  const [resultPath, setResultPath] = useState("");
-  const [leftSource, setLeftSource] = useState("");
-  const [rightSource, setRightSource] = useState("");
-  const [resultDestination, setResultDestination] = useState("");
+  const FLAGS = useAtomValue(registerAtoms.FLAGS) as Byte<16>;
+  const epoch = useAtomValue(instructionEpochAtom);
+  const lastInputs = useAtomValue(aluInputsAtom);
+  const lastSnapshot = useAtomValue(aluSnapshotAtom);
+  const [paths, setPaths] = useState(NO_PATHS);
 
   const [settings] = useSettings();
   // El flag I se muestra si el programa usa interrupciones
   const showInterruptFlag = useAtomValue(programUsesInterruptsAtom);
 
-  // Obtener la instrucción completa desde el ciclo actual. Se lee del store al
-  // recibir el evento: el valor del último render puede estar atrasado (por
-  // ejemplo, al retroceder un paso no se redibujan los pasos intermedios).
-  const getCurrentInstruction = useCallback(() => {
-    const current = store.get(cycleAtom);
-    if (current && "metadata" in current && current.metadata) {
-      const instruction = `${current.metadata.name}${current.metadata.operands.length ? " " + current.metadata.operands.join(", ") : ""}`;
-      return instruction;
-    }
-    return "";
-  }, []);
-
-  // Función para determinar si una instrucción involucra la ALU
-  const involvesALU = (instruction: string): boolean => {
-    const aluInstructions = ["ADD", "SUB", "CMP", "AND", "OR", "XOR"];
-    return aluInstructions.some(aluInst => instruction.startsWith(aluInst));
-  };
-
-  // Función para detectar los registros origen y destino basándose en la instrucción
-  const detectRegisters = (
-    instruction: string,
-  ): { left: string; right: string; destination: string } => {
-    // Por defecto, asumimos AL y BL para la mayoría de operaciones
-    let leftReg = "AL";
-    let rightReg = "BL";
-    let destReg = "AL"; // Por defecto, el resultado va al primer operando
-
-    // Detectar patrones específicos en la instrucción
-    // Patrón general para instrucciones de dos operandos: INSTRUCCIÓN REG1, REG2
-    const patterns = [
-      /ADD\s+([[\]A-Z0-9]+),\s*([[\]A-Z0-9]+)/,
-      /SUB\s+([[\]A-Z0-9]+),\s*([[\]A-Z0-9]+)/,
-      /CMP\s+([[\]A-Z0-9]+),\s*([[\]A-Z0-9]+)/,
-      /AND\s+([[\]A-Z0-9]+),\s*([[\]A-Z0-9]+)/,
-      /OR\s+([[\]A-Z0-9]+),\s*([[\]A-Z0-9]+)/,
-      /XOR\s+([[\]A-Z0-9]+),\s*([[\]A-Z0-9]+)/,
-    ];
-
-    // Detectar instrucciones aritméticas con destino en memoria (directo o indirecto) y fuente inmediato (decimal o hexadecimal)
-    // Ejemplo: ADD [1000], 5   | ADD [BX], 02h   | ADD 1000h, 5   | ADD [BX], 0x02
-    const aluMemImmediatePattern =
-      /^(ADD|SUB|CMP|AND|OR|XOR)\s+(\[[^\]]+\]|[0-9A-F]+h?)\s*,\s*([0-9A-F]+h?|0x[0-9A-F]+)$/i;
-    const matchMemImmediate = instruction.match(aluMemImmediatePattern);
-    if (matchMemImmediate) {
-      return { left: "mbr", right: "id", destination: "mbr" };
-    }
-    for (const pattern of patterns) {
-      const match = instruction.match(pattern);
-      if (match) {
-        leftReg = match[1]; // Primer operando va a left
-        rightReg = match[2]; // Segundo operando va a right
-        // Si el primer operando contiene corchetes, usar MBR como fuente
-        if (/\[.*\]/.test(leftReg)) {
-          leftReg = "MBR";
-        }
-        // Si el segundo operando contiene corchetes, usar MBR como fuente
-        if (/\[.*\]/.test(rightReg)) {
-          rightReg = "MBR";
-        }
-        destReg = match[1]; // El resultado va al primer operando (destino)
-        break;
-      }
-    }
-
-    // Validar que los registros son válidos (AL, BL, CL, DL, MBR)
-    const validRegisters = ["AL", "BL", "CL", "DL", "MBR"];
-    if (!validRegisters.includes(leftReg)) {
-      leftReg = "AL";
-    }
-    if (!validRegisters.includes(rightReg)) {
-      // Dato inmediato (ej. ADD AL, 5): llega desde la memoria y sale del MBR
-      rightReg = "MBR";
-    }
-    if (!validRegisters.includes(destReg)) {
-      destReg = "AL";
-    }
-
-    return { left: leftReg, right: rightReg, destination: destReg };
-  };
+  // La cuenta queda a la vista hasta que empieza la instrucción siguiente
+  const inputs = lastInputs?.epoch === epoch ? lastInputs : null;
+  const snapshot = inputs && lastSnapshot?.epoch === epoch ? lastSnapshot : null;
+  const roles = inputs?.roles;
+  const operation = roles && aluOperation(roles.name);
 
   useEffect(() => {
-    const handleInstruction = (instruction: string) => {
-      console.log("🎯 handleInstruction llamado con:", instruction);
-      // Usar la instrucción completa del ciclo actual para detectar registros
-      const fullInstruction = getCurrentInstruction();
-      const instructionToUse = fullInstruction || instruction;
-      console.log("🎯 Instrucción completa a usar:", instructionToUse);
-      if (instruction) {
-        // Verificar si la instrucción involucra la ALU
-        const isALUInstruction = involvesALU(instructionToUse);
-
-        if (isALUInstruction) {
-          setShowOperation(true);
-          // Detectar dinámicamente ambos registros origen y destino usando la función parametrizada
-          const {
-            left: leftReg,
-            right: rightReg,
-            destination: destReg,
-          } = detectRegisters(instructionToUse);
-          console.log("🎯 Registros detectados:", {
-            left: leftReg,
-            right: rightReg,
-            destination: destReg,
-          });
-          setLeftSource(leftReg);
-          setRightSource(rightReg);
-          setResultDestination(destReg);
-
-          // Generar paths dinámicos para los buses de entrada
-          let leftPathSVG, rightPathSVG;
-          if (leftReg === "MBR" && rightReg !== "MBR") {
-            leftPathSVG = generateDataPath(
-              leftReg as DataRegister,
-              "left",
-              instruction,
-              undefined,
-              { separateMBRPaths: true, direction: "left" },
-            );
-            rightPathSVG = generateDataPath(rightReg as DataRegister, "right", instruction);
-          } else if (rightReg === "MBR" && leftReg !== "MBR") {
-            leftPathSVG = generateDataPath(leftReg as DataRegister, "left", instruction);
-            rightPathSVG = generateDataPath(
-              rightReg as DataRegister,
-              "right",
-              instruction,
-              undefined,
-              { separateMBRPaths: true, direction: "right" },
-            );
-          } else {
-            leftPathSVG = generateDataPath(leftReg as DataRegister, "left", instruction);
-            rightPathSVG = generateDataPath(rightReg as DataRegister, "right", instruction);
-          }
-
-          // Generar path de resultado desde la ALU al registro destino
-          const resultPathSVG = generateDataPath(
-            "result start" as DataRegister,
-            destReg as DataRegister,
-            instruction,
-          );
-          setLeftPath(leftPathSVG);
-          setRightPath(rightPathSVG);
-          setResultPath(resultPathSVG);
-        } else {
-          // Si no es una instrucción de ALU, ocultar todo
-          setShowOperation(false);
-          setLeftPath("");
-          setRightPath("");
-          setResultPath("");
-          setLeftSource("");
-          setRightSource("");
-          setResultDestination("");
-        }
-      } else {
-        // Si no hay instrucción, ocultar todo
-        setShowOperation(false);
-        setLeftPath("");
-        setRightPath("");
-        setResultPath("");
-        setLeftSource("");
-        setRightSource("");
-        setResultDestination("");
-      }
+    const updatePaths = () => {
+      // Se lee del store al recibir el evento: el valor del último render puede
+      // estar atrasado (por ejemplo, al retroceder un paso no se redibujan los
+      // pasos intermedios).
+      const cycle = store.get(cycleAtom);
+      const roles =
+        "metadata" in cycle ? aluRoles(cycle.metadata.name, cycle.metadata.operands) : null;
+      setPaths(roles ? aluPaths(roles) : NO_PATHS);
     };
+    window.addEventListener("instructionChange", updatePaths);
+    return () => window.removeEventListener("instructionChange", updatePaths);
+  }, []);
 
-    const eventListener = (event: Event) => {
-      const customEvent = event as CustomEvent;
-      // Usar la instrucción completa del ciclo actual en lugar de solo la instrucción del evento
-      const fullInstruction = getCurrentInstruction();
-      handleInstruction(fullInstruction || customEvent.detail.instruction);
-    };
-
-    // Listener para cuando se ejecuta la ALU (mantener por compatibilidad)
-    const aluEventListener = (event: Event) => {
-      const customEvent = event as CustomEvent;
-      if (customEvent.detail && customEvent.detail.instruction) {
-        // Usar la instrucción completa del ciclo actual en lugar de solo la instrucción del evento
-        const fullInstruction = getCurrentInstruction();
-        handleInstruction(fullInstruction || customEvent.detail.instruction);
-      }
-    };
-
-    window.addEventListener("instructionChange", eventListener as EventListener);
-    window.addEventListener("cpu:alu.execute", aluEventListener as EventListener);
-
-    return () => {
-      window.removeEventListener("instructionChange", eventListener);
-      window.removeEventListener("cpu:alu.execute", aluEventListener);
-    };
-  }, [cycle, getCurrentInstruction]); // Agregar getCurrentInstruction como dependencia
-
-  // https://vonsim.github.io/docs/cpu/#flags
-  const CF = (FLAGS as Byte<16>).bit(1);
-  const ZF = (FLAGS as Byte<16>).bit(0);
-  const SF = (FLAGS as Byte<16>).bit(3);
-  const IF = (FLAGS as Byte<16>).bit(4);
-  const OF = (FLAGS as Byte<16>).bit(2);
-
-  const showSignFlags = settings.flagsVisibility.includes("SF_OF");
+  const flags: FlagName[] = [
+    ...(showInterruptFlag ? (["I"] as const) : []),
+    ...(settings.flagsVisibility.includes("SF_OF") ? (["S", "O"] as const) : []),
+    "C",
+    "Z",
+  ];
 
   return (
     <>
@@ -258,22 +236,22 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
         <g mask="url(#cpu-alu-bus-mask)">
           {/* Buses de entrada parametrizados usando paths dinámicos */}
           {/* Bus izquierdo (AL) - Verde más brillante */}
-          {leftPath && (
+          {paths.left && (
             <animated.path
               className="fill-none stroke-green-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
               strokeLinejoin="round"
-              d={leftPath}
+              d={paths.left}
               pathLength={1}
               strokeDasharray={1}
               style={getSpring("cpu.alu.operands")}
             />
           )}
           {/* Bus derecho (BL) - Verde azulado: es un dato, no una dirección */}
-          {rightPath && (
+          {paths.right && (
             <animated.path
               className="fill-none stroke-teal-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(45,212,191,0.6)]"
               strokeLinejoin="round"
-              d={rightPath}
+              d={paths.right}
               pathLength={1}
               strokeDasharray={1}
               style={getSpring("cpu.alu.operands")}
@@ -281,11 +259,11 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
           )}
 
           {/* Bus de resultado - Violeta */}
-          {resultPath && (
+          {paths.result && (
             <animated.path
               className="fill-none stroke-violet-400 stroke-[3px] drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]"
               strokeLinejoin="round"
-              d={resultPath}
+              d={paths.result}
               pathLength={1}
               strokeDasharray={1}
               style={getSpring("cpu.alu.results")}
@@ -293,84 +271,37 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
           )}
 
           {/* Efectos de brillo adicionales para los buses */}
-          {leftPath && (
+          {paths.left && (
             <animated.path
               className="fill-none stroke-green-300 stroke-1 opacity-50"
               strokeLinejoin="round"
-              d={leftPath}
+              d={paths.left}
               pathLength={1}
               strokeDasharray={1}
               style={getSpring("cpu.alu.operands")}
             />
           )}
-          {rightPath && (
+          {paths.right && (
             <animated.path
               className="fill-none stroke-teal-300 stroke-1 opacity-50"
               strokeLinejoin="round"
-              d={rightPath}
+              d={paths.right}
               pathLength={1}
               strokeDasharray={1}
               style={getSpring("cpu.alu.operands")}
             />
           )}
-          {resultPath && (
+          {paths.result && (
             <animated.path
               className="fill-none stroke-violet-300 stroke-1 opacity-50"
               strokeLinejoin="round"
-              d={resultPath}
+              d={paths.result}
               pathLength={1}
               strokeDasharray={1}
               style={getSpring("cpu.alu.results")}
             />
           )}
         </g>
-
-        {/* Etiquetas de los registros fuente - sincronizadas con la animación del operando */}
-        {leftSource && rightSource && showOperation && leftPath && rightPath && (
-          <animated.text
-            x="112"
-            y="74"
-            className="fill-emerald-400"
-            fontSize="12"
-            fontWeight="bold"
-            style={{
-              opacity: getSpring("cpu.alu.leftText").opacity,
-            }}
-          >
-            {leftSource} = {(left as Byte<16>).low.toString("hex")}
-          </animated.text>
-        )}
-        {leftSource && rightSource && showOperation && leftPath && rightPath && (
-          <animated.text
-            x="112"
-            y="166"
-            className="fill-teal-400"
-            fontSize="12"
-            fontWeight="bold"
-            style={{
-              opacity: getSpring("cpu.alu.rightText").opacity,
-            }}
-          >
-            {rightSource} = {(right as Byte<16>).low.toString("hex")}
-          </animated.text>
-        )}
-
-        {/* Etiqueta del registro destino con valor - sincronizada con la animación del engranaje */}
-        {resultDestination && showOperation && (
-          <animated.text
-            x="300"
-            y="102"
-            className="fill-violet-400"
-            fontSize="12"
-            fontWeight="bold"
-            style={{
-              ...getSpring("cpu.alu.cog"),
-              opacity: getSpring("cpu.alu.resultText").opacity,
-            }}
-          >
-            {resultDestination} = {(result as Byte<16>).low.toString("hex")}
-          </animated.text>
-        )}
 
         <defs>
           <filter id="aluGlow" x="-30%" y="-30%" width="160%" height="160%">
@@ -390,60 +321,114 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
             strokeLinejoin="round"
             filter={active ? "url(#aluGlow)" : undefined}
           />
-          <text
-            x={241}
-            y={108}
-            className="fill-sky-100"
-            fontSize="18"
-            fontWeight="bold"
-            textAnchor="middle"
-          >
-            ALU
-          </text>
+          {!operation && (
+            <text
+              x={241}
+              y={108}
+              className="fill-sky-100"
+              fontSize="18"
+              fontWeight="bold"
+              textAnchor="middle"
+            >
+              ALU
+            </text>
+          )}
         </g>
       </svg>
 
-      <animated.span
-        className={clsx(
-          "icon-[lucide--settings] absolute left-[231px] top-[116px] block size-5 transition-opacity duration-300",
-          active ? "text-sky-200" : "text-sky-400",
-          dimmed && "opacity-30",
-        )}
-        style={{
-          transform: getSpring("cpu.alu.cog").rot.to(t => `rotate(${t * 60}deg)`),
-        }}
-      />
-
-      {showOperation && (
-        <animated.span
-          className="absolute left-[284px] top-[46px] z-30 flex w-min items-center rounded-lg border border-sky-600 px-2 py-1 font-mono text-sm font-bold leading-none text-stone-50"
-          style={getSpring("cpu.alu.operation")}
+      {operation ? (
+        // Qué está haciendo: el signo grande, la instrucción y la idea en palabras
+        <span
+          className={clsx(
+            "absolute left-[205px] top-[80px] flex h-[70px] w-[74px] flex-col items-center justify-center text-center leading-none transition-opacity duration-300",
+            dimmed && "opacity-30",
+          )}
         >
-          {operation}
-        </animated.span>
+          <animated.span
+            className={clsx(
+              "flex h-[34px] min-w-[34px] items-center justify-center rounded-full border-2 border-sky-400 px-2 font-extrabold text-white",
+              operation.symbol.length > 1 ? "text-base" : "text-3xl",
+            )}
+            style={getSpring("cpu.alu.operation")}
+          >
+            {operation.symbol}
+          </animated.span>
+          {operation.symbol !== roles.name && (
+            <span className="mt-1 font-mono text-xs font-bold text-sky-100">{roles.name}</span>
+          )}
+          <span className="mt-0.5 text-[10px] font-medium text-sky-200">{operation.meaning}</span>
+        </span>
+      ) : (
+        <animated.span
+          className={clsx(
+            "icon-[lucide--settings] absolute left-[231px] top-[116px] block size-5 transition-opacity duration-300",
+            active ? "text-sky-200" : "text-sky-400",
+            dimmed && "opacity-30",
+          )}
+          style={{
+            transform: getSpring("cpu.alu.cog").rot.to(t => `rotate(${t * 60}deg)`),
+          }}
+        />
       )}
 
-      <AluResultCard active={active} />
+      {/* Los dos datos que entran y el resultado que sale, cada uno en su bus */}
+      <div
+        className="transition-opacity duration-300"
+        style={{ opacity: dimmed ? 0.3 : 1 }}
+        aria-live="polite"
+      >
+        <Chip
+          tone="left"
+          className="left-[98px] top-[70px] w-[72px]"
+          placeholder="dato 1"
+          label={roles?.left}
+        >
+          {inputs ? hex(inputs.left) : undefined}
+        </Chip>
+        <Chip
+          tone="right"
+          className="left-[98px] top-[130px] w-[72px]"
+          placeholder={roles && !roles.right ? "no usa" : "dato 2"}
+          label={roles?.right === "1" ? "fijo" : roles?.right}
+        >
+          {inputs?.roles.right ? hex(inputs.right) : undefined}
+        </Chip>
+        <Chip
+          tone="result"
+          className="left-[288px] top-[100px] w-[84px]"
+          placeholder="resultado"
+          label={roles?.name === "MUL" ? "DL:AL" : roles?.destination}
+        >
+          {snapshot ? (snapshot.divideByZero ? "—" : aluResult(snapshot)) : undefined}
+        </Chip>
+        {snapshot && roles && (
+          <span className="absolute left-[286px] top-[136px] flex w-[88px] flex-col items-center gap-0.5 text-center text-[11px] leading-tight">
+            <Explanation snapshot={snapshot} instruction={roles.name} />
+          </span>
+        )}
+      </div>
 
-      {/* Flags mejoradas (el contenedor las atenúa sin pisar su animación) */}
+      {/* Flags (el contenedor las atenúa sin pisar su animación) */}
       <div className="transition-opacity duration-300" style={{ opacity: dimmed ? 0.3 : 1 }}>
         <animated.div
-          className="absolute right-[368px] top-[194px] flex h-8 items-stretch rounded-[10px] border-2 border-amber-400 bg-stone-800 font-mono leading-none shadow-md"
+          className="absolute right-[368px] top-[193px] flex h-9 items-stretch rounded-[10px] border-2 border-amber-400 bg-stone-800 font-mono leading-none shadow-md"
           style={getSpring("cpu.FLAGS")}
         >
           <span className="flex items-center rounded-l-[7px] bg-amber-900 px-1.5 text-[10px] font-bold text-amber-200">
             FLAGS
           </span>
           <span className="flex items-center gap-1 px-1">
-            {showInterruptFlag && <Flag name="I" on={IF} id="flag-i-indicator" />}
-            {showSignFlags && (
-              <>
-                <Flag name="S" on={SF} />
-                <Flag name="O" on={OF} />
-              </>
-            )}
-            <Flag name="C" on={CF} />
-            <Flag name="Z" on={ZF} />
+            {flags.map(name => (
+              <Flag
+                key={name}
+                name={name}
+                id={name === "I" ? "flag-i-indicator" : undefined}
+                on={flagBit(FLAGS.unsigned, name) === 1}
+                changed={
+                  !!snapshot && flagBit(snapshot.flags, name) !== flagBit(snapshot.prevFlags, name)
+                }
+              />
+            ))}
           </span>
         </animated.div>
       </div>

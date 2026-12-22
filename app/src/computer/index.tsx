@@ -4,12 +4,7 @@ import { ReactZoomPanPinchRef, TransformComponent, TransformWrapper } from "reac
 
 import { ZoomControls } from "@/components/ZoomControls";
 import { RegisterTransferMessages } from "@/computer/cpu/RegisterTransferMessages";
-import {
-  hideALULeftTextOnInit,
-  hideALUResultTextOnInit,
-  hideALURightTextOnInit,
-  hideControlBusTextsOnInit,
-} from "@/computer/shared/animate";
+import { hideControlBusTextsOnInit } from "@/computer/shared/animate";
 import { store } from "@/lib/jotai";
 
 import { SystemBus } from "./bus/SystemBus";
@@ -136,16 +131,10 @@ export function ComputerContainer() {
   useEffect(() => {
     // Ejecutar inmediatamente
     hideControlBusTextsOnInit();
-    hideALUResultTextOnInit();
-    hideALULeftTextOnInit();
-    hideALURightTextOnInit();
 
     // Retry después de un breve delay para asegurar que los springs estén disponibles
     const retryTimer = setTimeout(() => {
       hideControlBusTextsOnInit();
-      hideALUResultTextOnInit();
-      hideALULeftTextOnInit();
-      hideALURightTextOnInit();
       // Verificar estado después del retry
       // Resetear spring si es necesario
     }, 100);
