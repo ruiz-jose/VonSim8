@@ -65,7 +65,7 @@ MOV z, AL       ; z ← AL: guarda el 5 en la memoria
 HLT             ; fin del programa`,
   },
   {
-    nombre: "Sumar Si Iguales",
+    nombre: "Sumar si son iguales",
     filename: "sumarsiiguales.asm",
     contenido: `; Ejemplo guiado: sumar solo si dos números son iguales
 ;
@@ -90,7 +90,7 @@ EsIgual: MOV DL, x      ; trae x otra vez, porque SUB cambió AL
 Fin:     HLT`,
   },
   {
-    nombre: "Sumar Si Menor",
+    nombre: "Sumar si es menor",
     filename: "sumarsimenor.asm",
     contenido: `; Ejemplo guiado: sumar solo si un número es menor que otro
 ;
@@ -118,7 +118,7 @@ EsMenor:  ADD AL, y     ; AL ← x + y
 Fin:      HLT`,
   },
   {
-    nombre: "Bucle con Condición",
+    nombre: "Bucle con condición",
     filename: "bucle_condicion.asm",
     contenido: `; Ejemplo guiado: un bucle que suma los números del 1 al 9
 ;
@@ -144,7 +144,7 @@ Bucle:      MOV BL, x       ; trae x a un registro para poder sumarlo
 FinBucle:   HLT`,
   },
   {
-    nombre: "Máximo en Vector",
+    nombre: "Máximo de un vector",
     filename: "maximo_vector.asm",
     contenido: `; Ejemplo guiado: encontrar el número más grande de un vector
 ;
@@ -176,7 +176,7 @@ Proximo:    ADD BL, 1               ; BL apunta al elemento siguiente
 FinBucle:   HLT`,
   },
   {
-    nombre: "Hola Mundo",
+    nombre: "Hola mundo",
     filename: "holamundo.asm",
     contenido: `; Ejemplo guiado: mostrar un texto en la pantalla con INT 7
 ;
@@ -196,7 +196,7 @@ INT 7                   ; muestra el texto en la pantalla
 HLT`,
   },
   {
-    nombre: "Ingresar Carácter",
+    nombre: "Leer una tecla",
     filename: "ingresar_caracter.asm",
     contenido: `; Ejemplo guiado: leer una tecla del teclado con INT 6
 ;
@@ -214,7 +214,7 @@ INT 6                   ; espera una tecla y la guarda en car
 HLT`,
   },
   {
-    nombre: "Control de LEDs",
+    nombre: "Prender las luces (LEDs)",
     filename: "control_leds.asm",
     contenido: `; Enciende las luces (una sí, una no): 1010 1010b\n; 31h = PB --> puerto de datos para las luces (LEDs)\n; 33h = CB --> puerto de control para las luces\n\n; Configura todos los bits de PB como salida para controlar las luces\nMOV AL, 0                ; 0000 0000b: todos los bits de PB en modo salida\nOUT 33h, AL              ; Escribe en CB para configurar PB como salida\n\n; Enciende las luces alternadas: 1010 1010b (170 decimal)\nMOV AL, 170              ; 1010 1010b: enciende los LEDs impares (7, 5, 3 y 1), apaga los pares\nOUT 31h, AL              ; Escribe el valor en PB para actualizar las luces\n\nHLT`,
   },
@@ -268,7 +268,7 @@ mostrar: MOV AL, [BL]             ; segmentos del dígito actual
          HLT`,
   },
   {
-    nombre: "Leer Contraseña",
+    nombre: "Contraseña con llaves",
     filename: "leer_contrasena.asm",
     contenido: `; Leer el valor de las llaves como contraseña hasta que el usuario la adivine
 ; Contraseña: 00001111b = 15 decimal (llaves 0-3 encendidas)
@@ -461,7 +461,7 @@ fin_interrupcion:
     iret                  ; Retorno de interrupción`,
   },
   {
-    nombre: "Contador Press",
+    nombre: "Contador de pulsaciones",
     filename: "contador_press.asm",
     contenido: `; Programa: Contador de pulsaciones de cualquier tecla usando interrupciones
 ;

@@ -16,8 +16,8 @@ import { toast } from "@/lib/toast";
 import { MissionsButton } from "@/missions/MissionsPanel";
 
 import { goToFirstError } from "./diagnostics";
-import { ejemplos } from "./examples/examples";
-import { gruposEjemplos, numeroEjemplo } from "./examples/groups";
+import { ExamplesPopover } from "./examples/ExamplesPopover";
+import type { Ejemplo } from "./examples/groups";
 import { getSavedProgram } from "./files";
 
 export const lintErrorsAtom = atom(0);
@@ -121,10 +121,10 @@ export function StatusBar() {
 
   // Abrir ejemplo
   const openExample = useCallback(
-    (ejemplo: (typeof ejemplos)[0]) => {
+    (ejemplo: Ejemplo): boolean => {
       if (unsavedChanges) {
         const discard = confirm(translate("editor.files.unsaved"));
-        if (!discard) return;
+        if (!discard) return false;
       }
       setFileHandle(null);
       const contenido = inSyntax(ejemplo.contenido);
@@ -143,6 +143,7 @@ export function StatusBar() {
             : undefined,
         variant: "info",
       });
+      return true;
     },
     [unsavedChanges, setFileHandle, setLastSavedProgram, translate],
   );
@@ -233,131 +234,8 @@ export function StatusBar() {
 
         {/* Iconos de archivo */}
         <div className="flex items-center gap-2">
-          {/* Popover para abrir archivo o ejemplo */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="hover-lift"
-                aria-label={translate("editor.files.open")}
-              >
-                <span className="icon-[lucide--folder-open] size-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              className="w-[22rem] max-w-[calc(100vw-1rem)] border-stone-600/50 bg-stone-900/95 p-0 backdrop-blur-md"
-            >
-              <div className="flex flex-col">
-                {/* Header */}
-                <div className="border-b border-stone-700/50 bg-gradient-to-r from-stone-800 to-stone-900 px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <span className="icon-[lucide--folder-open] size-5 text-mantis-400" />
-                    <span className="font-semibold text-white">Abrir Archivo</span>
-                  </div>
-                  <p className="mt-1 text-xs text-stone-400">
-                    Selecciona un archivo de tu PC o un ejemplo
-                  </p>
-                </div>
-
-                {/* Content */}
-                <div className="space-y-3 p-3">
-                  {/* Abrir desde PC */}
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={openFileFromPC}
-                    className="h-auto w-full justify-start border-0 bg-gradient-to-r from-mantis-600 to-mantis-700 px-4 py-3 text-white shadow-sm transition-all duration-200 hover:from-mantis-500 hover:to-mantis-600"
-                  >
-                    <div className="flex w-full items-center gap-3">
-                      <div className="rounded-lg bg-white/10 p-1.5">
-                        <span className="icon-[lucide--laptop] size-5" />
-                      </div>
-                      <div className="flex-1 text-left">
-                        <div className="font-medium">Abrir desde mi PC</div>
-                        <div className="text-xs text-mantis-100/80">
-                          Archivos .asm, .txt, .vonsim
-                        </div>
-                      </div>
-                      <span className="icon-[lucide--arrow-right] size-4 text-mantis-200" />
-                    </div>
-                  </Button>
-
-                  {/* Divider */}
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-stone-700/60" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-stone-900 px-2 font-medium tracking-wider text-stone-500">
-                        o selecciona un ejemplo
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Ejemplos */}
-                  <div className="space-y-1">
-                    <div className="mb-2 flex items-center gap-2 px-1">
-                      <span className="icon-[lucide--lightbulb] size-4 text-amber-400" />
-                      <span className="text-sm font-medium text-amber-200">
-                        Ejemplos de Programas
-                      </span>
-                    </div>
-                    <div className="custom-scrollbar max-h-[min(24rem,55vh)] space-y-3 overflow-y-auto pr-1">
-                      {gruposEjemplos.map(grupo => (
-                        <section key={grupo.titulo} aria-label={grupo.titulo}>
-                          <div className="sticky top-0 z-10 mb-1 flex items-start gap-2 rounded-md bg-stone-900 p-1 shadow-[0_6px_6px_-6px_rgb(0_0_0/0.4)]">
-                            <span
-                              className={`${grupo.icono} mt-0.5 size-3.5 shrink-0 text-amber-400`}
-                              aria-hidden
-                            />
-                            <div className="min-w-0">
-                              <div className="text-xs font-semibold uppercase tracking-wide text-amber-200">
-                                {grupo.titulo}
-                              </div>
-                              <div className="text-[11px] leading-snug text-stone-400">
-                                {grupo.temas}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="grid gap-0.5">
-                            {grupo.ejemplos.map(ejemplo => (
-                              <button
-                                key={ejemplo.filename}
-                                type="button"
-                                className="group flex w-full items-center rounded-lg border border-transparent p-2 text-left text-xs font-medium text-stone-300 transition-colors duration-200 hover:border-stone-600/30 hover:bg-stone-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
-                                onClick={() => openExample(ejemplo)}
-                              >
-                                <div className="flex w-full items-center gap-3">
-                                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-amber-500/30 bg-gradient-to-br from-amber-400/20 to-orange-500/20">
-                                    <span className="text-xs font-bold text-amber-300">
-                                      {numeroEjemplo.get(ejemplo.filename)}
-                                    </span>
-                                  </div>
-                                  <div className="min-w-0 flex-1 text-left font-medium text-stone-200 transition-colors group-hover:text-white">
-                                    {ejemplo.nombre}
-                                  </div>
-                                  <span className="icon-[lucide--chevron-right] size-4 shrink-0 text-stone-500 transition-colors group-hover:text-amber-400" />
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        </section>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer */}
-                <div className="border-t border-stone-700/50 bg-stone-800/30 px-4 py-2">
-                  <p className="text-center text-xs text-stone-500">
-                    Los ejemplos te ayudan a aprender la sintaxis de VonSim
-                  </p>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
+          {/* Abrir un ejemplo o un archivo de la PC */}
+          <ExamplesPopover onOpenExample={openExample} onOpenFile={openFileFromPC} />
 
           <Tooltip content={translate("editor.files.save")} position="top">
             <Button
