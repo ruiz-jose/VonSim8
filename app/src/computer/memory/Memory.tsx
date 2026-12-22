@@ -19,6 +19,7 @@ import { useChangeHighlight } from "@/hooks/useChangeHighlight";
 import { useTranslate } from "@/lib/i18n";
 
 import { type CellLayout, hasBridge, layoutCells } from "./cell-kind";
+import { CellDetails } from "./CellDetails";
 import { CellLabel } from "./CellLabel";
 import { InstructionBadges } from "./InstructionBadges";
 import {
@@ -132,6 +133,7 @@ export function Memory() {
                         address={cell.address}
                         value={cell.value}
                         layout={layout[address]}
+                        owner={layout[layout[address].start]}
                         isIP={address === ipAddress}
                         isVectorLookup={vectorLookup?.entry === address}
                         stackSource={stackOrigins[address] ?? null}
@@ -226,6 +228,7 @@ function MemoryCell({
   address,
   value,
   layout,
+  owner,
   isIP,
   stackRole,
   stackSource,
@@ -236,6 +239,8 @@ function MemoryCell({
   address: MemoryAddress;
   value: Byte<8>;
   layout: CellLayout;
+  /** Celda del primer byte de la instrucción o variable a la que pertenece. */
+  owner: CellLayout;
   isIP: boolean;
   stackRole: StackRole | null;
   stackSource: StackSource | null;
@@ -245,7 +250,6 @@ function MemoryCell({
 }) {
   const { kind, program, dataLabel, dataOffset, joinedBefore, joinedAfter } = layout;
   const label = program?.name || dataLabel;
-  const length = program?.length ?? null;
   const codeLabel = program?.codeLabel ?? null;
   const setHovered = useSetAtom(hoveredCellAtom);
   const translate = useTranslate();
@@ -429,70 +433,18 @@ function MemoryCell({
         </animated.div>
       </PopoverTrigger>
 
-      <PopoverContent className="w-60">
-        <p className="px-4 py-2 font-medium text-white">
-          {title} {codeLabel && <span className="font-bold text-violet-300">{codeLabel}: </span>}
-          {label ? (
-            <span className="font-bold text-mantis-400">
-              ({label})
-              {length !== null && length !== "" && (
-                <span className="text-xs font-normal text-white"> Bytes: {length}</span>
-              )}
-            </span>
-          ) : (
-            ""
-          )}
-        </p>
-        {vector && vectorStyle && (
-          <>
-            <hr className="border-stone-600" />
-            <div className="flex items-start gap-2 px-4 py-2 text-sm text-stone-200">
-              <span
-                className={clsx(
-                  "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded",
-                  vectorStyle.badge,
-                )}
-              >
-                <span aria-hidden="true" className={clsx(vectorStyle.icon, "size-4")} />
-              </span>
-              <span>
-                <b className="font-medium text-white">Vector de interrupciones</b>
-                <br />
-                {vectorText}
-              </span>
-            </div>
-          </>
-        )}
-        {stackRole && (
-          <>
-            <hr className="border-stone-600" />
-            <div className="flex items-start gap-2 px-4 py-2 text-sm text-stone-200">
-              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded bg-yellow-400 text-stone-900">
-                <span
-                  aria-hidden="true"
-                  className={clsx(
-                    stackRole === "data" ? "icon-[lucide--layers]" : "icon-[lucide--arrow-right]",
-                    "size-4",
-                  )}
-                />
-              </span>
-              <span>
-                <b className="font-medium text-white">Pila</b>
-                <br />
-                {stackText}
-              </span>
-            </div>
-          </>
-        )}
-        <hr className="border-stone-600" />
-        <ul className="px-4 py-2 text-sm">
-          {(["hex", "bin", "uint", "int", "safe-ascii"] as const).map(rep => (
-            <li key={rep}>
-              <b className="font-medium">{translate(`generics.byte-representation.${rep}`)}</b>:{" "}
-              <span className="font-mono text-mantis-400">{value.toString(rep)}</span>
-            </li>
-          ))}
-        </ul>
+      <PopoverContent className="w-80 overflow-hidden !rounded-xl" collisionPadding={8}>
+        <CellDetails
+          address={address.value}
+          title={title}
+          value={value}
+          layout={layout}
+          owner={owner}
+          isIP={isIP}
+          isSP={isSP}
+          vector={vector}
+          stackText={stackText}
+        />
       </PopoverContent>
     </Popover>
   );

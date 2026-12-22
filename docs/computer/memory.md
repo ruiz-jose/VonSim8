@@ -11,4 +11,4 @@ Nótese que, al contrario que en el procesador Intel 8088, la memoria principal 
 - **Bloques**: los bytes de una misma instrucción, o de una misma variable, se dibujan unidos. En una variable de varios bytes, `+1`, `+2`… indican la distancia al primero.
 - **IP y SP**: el marco rojo con la etiqueta `IP` marca la celda a la que apunta IP; el amarillo con la etiqueta `SP`, la celda a la que apunta SP.
 
-Al hacer clic en una celda se ve su valor en hexadecimal, binario, decimal y ASCII.
+Al hacer clic en una celda se abre una ventana con lo que guarda (por ejemplo, a qué instrucción pertenece y qué byte es) y su valor en binario, hexadecimal, decimal y ASCII. Los 8 bits aparecen en dos grupos de 4: cada grupo forma un dígito hexadecimal.

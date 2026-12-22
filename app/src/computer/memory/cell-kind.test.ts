@@ -30,6 +30,12 @@ describe("layoutCells", () => {
       ],
     });
     expect(cells.slice(14, 18).map(c => c.dataOffset)).toEqual([0, 1, 2, 0]);
+    expect(cells.slice(14, 18).map(c => [c.start, c.size])).toEqual([
+      [14, 3],
+      [14, 3],
+      [14, 3],
+      [17, 1],
+    ]);
     expect(cells[17].joinedBefore).toBe(false);
     // Al pasar de fila la variable sigue, pero no se dibuja el puente
     expect(hasBridge(14, cells[14])).toBe(true);
