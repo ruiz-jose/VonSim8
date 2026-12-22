@@ -25,15 +25,18 @@ Dividir por cero no tiene resultado. Si el divisor vale `0`, la ALU no divide y 
 El programa tiene que guardar en la celda `00h` la dirección de su rutina antes de dividir:
 
 ```vonsim
-mensaje DB "Error"
+aviso DB "Error"
 
         MOV BL, 0
-        MOV [BL], error     ; vector[0] = dirección de la rutina "error"
+        MOV [BL], atender_div_cero  ; vector[0] = dirección de la rutina
         MOV AL, 17
         DIV BL              ; BL = 0 → interrupción 0
         HLT
 
-error:  MOV BL, OFFSET mensaje
+; Rutina de tratamiento de la interrupción 0, lejos del programa (60h)
+        ORG 60h
+atender_div_cero:
+        MOV BL, OFFSET aviso
         MOV AL, 5
         INT 7               ; muestra "Error" en la pantalla
         IRET

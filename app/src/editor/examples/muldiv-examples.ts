@@ -45,12 +45,13 @@ baja DB 0       ; y acá la parte baja
 ; - el primer DIV: 17 ÷ 5 = 3 y sobra 2 (AL = 3, DL = 2);
 ; - el segundo DIV: BL = 0. La tarjeta de la ALU dice "¡No se puede!" y el
 ;   panel "Ciclo de instrucción" muestra los pasos de la interrupción 0;
-; - la rutina "error" escribe "Error" en la pantalla y vuelve con IRET.
+; - la CPU salta lejos, a 60h, donde está la rutina "atender_div_cero":
+;   escribe el aviso en la pantalla y vuelve con IRET.
 
-mensaje DB "Error"
+aviso DB "Error"
 
         MOV BL, 0
-        MOV [BL], error     ; vector[0] = dirección de la rutina "error"
+        MOV [BL], atender_div_cero  ; vector[0] = dirección de la rutina
 
         MOV AL, 17
         MOV BL, 5
@@ -61,8 +62,11 @@ mensaje DB "Error"
         DIV BL              ; ¡división por cero! → interrupción 0
         HLT                 ; acá vuelve IRET
 
-; Rutina de la interrupción 0: avisa el error
-error:  MOV BL, OFFSET mensaje
+; Rutina de tratamiento de la interrupción 0 (división por cero),
+; lejos del programa principal: empieza en la dirección 60h
+        ORG 60h
+atender_div_cero:
+        MOV BL, OFFSET aviso
         MOV AL, 5
         INT 7               ; mostrar "Error" en la pantalla
         IRET`,
