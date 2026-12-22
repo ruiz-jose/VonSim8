@@ -47,6 +47,8 @@ export const spanish: Locale = {
       "save-as": "Guardar como",
       "save-error": "Error al guardar el archivo",
     },
+    routineNotice: ({ kind, address }: { kind: "keyboard" | "screen"; address: string }) =>
+      `Ejecutando rutina de ${kind === "keyboard" ? "teclado" : "pantalla"} (${address})`,
     example: dedent`
       ; ¡Bienvenido a VonSim 8!
       ; Este es un ejemplo de código que suma dos variables z = x + y      

@@ -28,6 +28,7 @@ import {
   setMessageAndAddToHistory,
   simulationAtom,
 } from "@/computer/simulation";
+import { instructionMark } from "@/editor/instruction-mark";
 import { highlightCurrentInstruction } from "@/editor/methods";
 import { instructionEpochAtom } from "@/hooks/change-epoch";
 import { store } from "@/lib/jotai";
@@ -706,7 +707,7 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
       // _waitingForFetchingOperands = false;
       // _waitingForExecuting = false;
 
-      highlightCurrentInstruction(event.instruction.position.start);
+      highlightCurrentInstruction(instructionMark(event.instruction));
       store.set(cycleAtom, { phase: "fetching", metadata: event.instruction });
 
       // Verificar si estamos en modo paso a paso para reiniciar la barra
