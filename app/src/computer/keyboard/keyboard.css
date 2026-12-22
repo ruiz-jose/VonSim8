@@ -1,14 +1,22 @@
 /* Class names taken from react-simple-keyboard/build/css/index.css */
 
 .hg-theme-vonsim {
-  @apply bg-stone-900 rounded-lg font-sans overflow-hidden px-1 py-2 touch-manipulation select-none w-full text-sm;
+  @apply rounded-xl font-sans overflow-hidden p-2 touch-manipulation select-none w-full text-sm;
 
   button.hg-button {
     @apply border-0 outline-0;
   }
 
   .hg-button {
-    @apply flex flex-grow items-center justify-center bg-stone-800 border-b border-stone-700 rounded-md shadow-sm cursor-pointer h-8 p-1;
+    @apply flex flex-grow items-center justify-center rounded-lg cursor-pointer h-9 p-1 font-medium text-white;
+    @apply bg-stone-800 border border-b-4 border-stone-700;
+    transition:
+      background-color 100ms,
+      transform 60ms;
+
+    &:hover {
+      @apply bg-stone-700;
+    }
 
     span {
       @apply pointer-events-none;
@@ -18,46 +26,102 @@
       @apply w-5;
     }
 
-    &.hg-functionBtn {
-      @apply border-mantis-400 text-xs;
+    /* Los números se distinguen de las letras: su código no es su valor */
+    &.hg-digit {
+      @apply text-sky-300;
     }
 
-    &.hg-activeButton {
-      @apply bg-mantis-400;
+    &.hg-functionBtn {
+      @apply bg-stone-700 border-stone-600 text-xs text-stone-200;
+
+      &:hover {
+        @apply bg-stone-600;
+      }
+    }
+
+    &.hg-button-space {
+      @apply bg-stone-800 border-stone-700;
+    }
+
+    &.hg-button-enter {
+      @apply bg-mantis-700 border-mantis-600 text-white;
+    }
+
+    /* La tecla se hunde al apretarla */
+    &.hg-activeButton,
+    &:active {
+      @apply bg-mantis-600 text-white;
+      transform: translateY(2px);
     }
   }
 
   .hg-row {
-    @apply flex;
+    @apply flex gap-1;
 
     &:not(:last-child) {
       @apply mb-1;
     }
+  }
 
-    .hg-button-container,
-    .hg-button:not(:last-child) {
-      @apply mr-1;
+  &.hg-size-popup {
+    @apply p-3 text-lg;
+
+    .hg-button {
+      @apply h-11;
+
+      &.hg-functionBtn {
+        @apply text-sm;
+      }
     }
 
-    > div:last-child {
-      @apply mr-0;
-    }
+    .hg-row {
+      @apply gap-1.5;
 
-    .hg-button-container {
-      @apply flex;
+      &:not(:last-child) {
+        @apply mb-1.5;
+      }
+    }
+  }
+
+  &.hg-size-compact {
+    @apply p-1.5 text-xl;
+
+    .hg-button {
+      @apply h-12;
+
+      &.hg-functionBtn {
+        @apply text-sm;
+      }
+
+      &.hg-button-shiftleft,
+      &.hg-button-bksp {
+        @apply w-10;
+      }
+
+      &.hg-button-symbols,
+      &.hg-button-enter {
+        @apply grow-0 w-1/5;
+      }
     }
   }
 }
 
-.hg-shift-once {
-  .hg-button.hg-button-shiftleft,
-  .hg-button.hg-button-shiftright {
-    @apply bg-mantis-400;
+.hg-theme-vonsim.hg-shift-once .hg-button.hg-functionBtn {
+  &.hg-button-shiftleft,
+  &.hg-button-shiftright {
+    @apply bg-mantis-600 text-white;
   }
 }
 
-.hg-shift-lock .hg-button.hg-button-lock {
-  @apply bg-mantis-400;
+.hg-theme-vonsim.hg-shift-lock .hg-button.hg-functionBtn {
+  &.hg-button-lock,
+  &.hg-button-shiftleft {
+    @apply bg-mantis-600 text-white;
+  }
+}
+
+.hg-theme-vonsim.hg-symbols .hg-button.hg-button-symbols {
+  @apply bg-mantis-600 text-white;
 }
 
 .hg-accentDeadKey .hg-button {

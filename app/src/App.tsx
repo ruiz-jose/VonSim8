@@ -8,13 +8,13 @@ import { FirstStepsTour } from "@/components/FirstStepsTour";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InlineNotificationProvider } from "@/components/InlineNotification";
-import { KeyboardInputNotification } from "@/components/KeyboardInputNotification";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { Settings, settingsOpenAtom } from "@/components/Settings";
 import { UpdateBanner } from "@/components/UpdateBanner";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { ComputerContainer } from "@/computer";
 import { cycleAtom } from "@/computer/cpu/state";
+import { KeyboardPopup } from "@/computer/keyboard/KeyboardPopup";
 import { Editor } from "@/editor";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
@@ -52,7 +52,8 @@ const App = memo(() => {
       <FirstStepsTour />
       <KeyboardShortcuts />
       <InlineNotificationProvider />
-      <KeyboardInputNotification />
+      {/* En el celular el popup se ve desde cualquier pestaña */}
+      {isMobile && <KeyboardPopup className="fixed inset-x-2 bottom-2 z-50" />}
     </div>
   );
 });

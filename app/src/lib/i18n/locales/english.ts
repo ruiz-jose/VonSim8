@@ -28,9 +28,8 @@ export const english = {
   messages: {
     "assemble-error": "Assemble error. Fix the errors and try again.",
     "invalid-action": "Invalid action.",
-    "keyboard-input-required": "Enter a character from keyboard",
-    "keyboard-input-description":
-      "The program is waiting for you to enter a character using the virtual keyboard.",
+    "keyboard-input-required": "The program is waiting for a key",
+    "keyboard-input-description": "Pick a key.",
   },
 
   editor: {
@@ -160,9 +159,22 @@ export const english = {
 
     f10: "F10 key",
     keyboard: "Keyboard",
+    "keyboard-popup": {
+      idle: "It opens by itself when the program asks for a key (INT 6).",
+      waiting: "Waiting for a key…",
+      "last-key": "Last key:",
+      destination: ({ address, label }: { address: string; label: string | null }) =>
+        `It will be stored in ${label ? `${label} (${address})` : `address ${address}`}, where BL points.`,
+      "own-keyboard": "You can also use your own keyboard.",
+      ascii: "ASCII code",
+      show: "Show",
+      hide: "Hide",
+    },
     leds: "LEDs",
     printer: { name: "Printer", buffer: "Buffer" },
     screen: "Screen",
+    "screen-characters": (n: number) => (n === 1 ? "1 character" : `${n} characters`),
+    "screen-empty": "What the program writes with INT 7 shows up here.",
     switches: "Switches",
 
     handshake: { name: "Handshake", data: "Data", state: "State" },

@@ -6,8 +6,7 @@ import { isReplaying } from "@/lib/replay-mode";
 export async function handleKeyboardEvent(event: SimulatorEvent<"keyboard:">): Promise<void> {
   switch (event.type) {
     case "keyboard:listen-key": {
-      // El modal KeyboardInputModal se encarga de mostrar el mensaje centrado
-      // No es necesario mostrar un toast adicional
+      // El popup con el teclado (KeyboardPopup) se abre al ver waitingForInput
 
       // Al rehacer la ejecución para retroceder, se usa la tecla que ya se había ingresado
       if (isReplaying()) {

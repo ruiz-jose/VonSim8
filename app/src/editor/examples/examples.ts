@@ -204,7 +204,7 @@ HLT`,
 ; y guarda su código ASCII en la dirección de memoria que está en BL.
 ;
 ; Presioná F4 para ejecutarlo: el programa queda esperando en INT 6.
-; Apretá una tecla del Teclado que muestra el simulador y mirá la celda "car":
+; Apretá una tecla en el teclado que se abre y mirá la celda "car":
 ; por ejemplo, con la A mayúscula queda en 41h y con la a minúscula, en 61h.
 
 car DB 0                ; acá se guarda la tecla

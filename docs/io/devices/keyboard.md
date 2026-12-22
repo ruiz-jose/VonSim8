@@ -15,3 +15,7 @@ hlt
 ; Por ejemplo, si el usuario presionó la tecla 'a', entonces
 ; se almacena el valor 61h en 'car'.
 ```
+
+Cuando el programa llega a `INT 6`, el teclado se abre sobre la computadora y espera. Se puede hacer clic en una tecla o usar el teclado de la computadora. Al elegirla, se muestra su código ASCII y dónde se guarda, y el teclado se cierra. Con «Ocultar» se lo achica para mirar la computadora mientras el programa espera.
+
+Si el programa usa el [PIC](../modules/pic), el teclado se ve completo todo el tiempo, porque cada tecla que se aprieta pide una interrupción por la línea `IRQ1`.

@@ -1,5 +1,6 @@
 // Mantener los imports de React y librerías externas al principio
 import { useCallback, useEffect, useRef } from "react";
+import { useMedia } from "react-use";
 import { ReactZoomPanPinchRef, TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
 import { ZoomControls } from "@/components/ZoomControls";
@@ -15,6 +16,7 @@ import { DMA } from "./dma/DMA";
 import { COMPUTER_FOCUS_EVENT } from "./focus";
 import { Handshake } from "./handshake/Handshake";
 import { Keyboard } from "./keyboard/Keyboard";
+import { KeyboardPopup } from "./keyboard/KeyboardPopup";
 import { Leds } from "./leds/Leds";
 import { Memory } from "./memory/Memory";
 import { StackPanel } from "./memory/StackPanel";
@@ -36,6 +38,7 @@ import { TrafficLight } from "./traffic-light/TrafficLight";
 // - Control lines that exit a component should have a z-index of 15.
 // - Registers/subcomponents should have a z-index of 20.
 export function ComputerContainer() {
+  const isMobile = useMedia("(max-width: 640px)");
   const wrapperRef = useRef<ReactZoomPanPinchRef>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -258,6 +261,8 @@ export function ComputerContainer() {
           onManualZoom={markUserAdjusted}
         />
       </TransformWrapper>
+      {/* En el celular lo muestra App, para que se vea desde cualquier pestaña */}
+      {!isMobile && <KeyboardPopup className="absolute inset-x-3 bottom-3 z-40" />}
     </div>
   );
 }
