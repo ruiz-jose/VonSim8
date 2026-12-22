@@ -136,8 +136,8 @@ export function Settings({ className }: { className?: string }) {
 
         <Switch
           className="ml-8"
-          checked={settings.showStackPanel}
-          onCheckedChange={value => setSettings(prev => ({ ...prev, showStackPanel: value }))}
+          checked={settings.stackPanelVisible}
+          onCheckedChange={value => setSettings(prev => ({ ...prev, stackPanelVisible: value }))}
         />
       </Setting>
 

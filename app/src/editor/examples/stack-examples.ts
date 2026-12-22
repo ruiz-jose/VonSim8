@@ -1,5 +1,5 @@
 // Ejemplos guiados de la pila y las interrupciones. Se recorren con F8
-// (instrucción) mirando el panel "Pila" y la última fila de la memoria.
+// (instrucción) mirando el panel "Pila" (se activa en Configuración) y la última fila de la memoria.
 export const ejemplosPila = [
   {
     nombre: "Pila: PUSH y POP",
@@ -7,7 +7,8 @@ export const ejemplosPila = [
     contenido: `; Ejemplo guiado: la pila con PUSH y POP
 ;
 ; Cómo usarlo: presioná F8 para avanzar de a una instrucción y mirá
-; el panel "Pila" (a la derecha de la memoria) y la última fila de la memoria.
+; la última fila de la memoria. Para ver la pila dibujada, activá
+; "Panel Pila" en Configuración (menú de arriba).
 ;
 ; - SP empieza en FFh, el fondo de la pila (esa celda nunca se escribe).
 ; - PUSH: SP baja una posición y el registro se guarda en la celda de SP.
@@ -31,7 +32,8 @@ HLT`,
     filename: "pila_call_ret.asm",
     contenido: `; Ejemplo guiado: subrutinas con CALL y RET
 ;
-; Presioná F8 y mirá el panel "Pila".
+; Presioná F8 y mirá la última fila de la memoria. Para ver la pila dibujada,
+; activá "Panel Pila" en Configuración (menú de arriba).
 ;
 ; - CALL guarda en la pila la dirección de retorno (la instrucción que
 ;   sigue al CALL) y salta a la subrutina.
@@ -43,7 +45,7 @@ HLT`,
 resultado DB 0
 
         MOV AL, 3
-        CALL doble      ; la pila guarda "retorno a ..." (mirá el panel)
+        CALL doble      ; la pila guarda "retorno a ..." (en la celda de SP)
         MOV resultado, AL
         HLT
 
@@ -66,7 +68,9 @@ doble:  PUSH BL         ; guardar BL encima de la dirección de retorno
 ; - la celda 02h de la memoria: el programa guarda ahí la dirección de "atender";
 ; - el panel "Ciclo de instrucción" durante INT 2: guarda FLAGS e IP en la
 ;   pila, lee la entrada 2 del vector (se ilumina con "→IP") y salta a la rutina;
-; - el panel "Pila": IRET saca IP y FLAGS en orden inverso y el programa vuelve.
+; - la última fila de la memoria: IRET saca IP y FLAGS de la pila en orden
+;   inverso y el programa vuelve. Para ver la pila dibujada, activá
+;   "Panel Pila" en Configuración (menú de arriba).
 
 ID EQU 2                ; número de interrupción que vamos a usar
 

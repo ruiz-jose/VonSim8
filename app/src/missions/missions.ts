@@ -285,7 +285,8 @@ HLT`,
     statement:
       "Cargá A en AL y B en BL, y después intercambialos usando PUSH y POP: AL tiene que terminar con B y BL con A.",
     starter: `; Misión: AL tiene que terminar con B y BL con A.
-; Usá PUSH y POP para intercambiarlos (mirá el panel "Pila").
+; Usá PUSH y POP para intercambiarlos (podés activar
+; "Panel Pila" en Configuración para ver la pila dibujada).
 A DB 1
 B DB 2
 

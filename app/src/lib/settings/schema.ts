@@ -20,8 +20,11 @@ export const settingsSchema = z.object({
 
   /**
    * Mostrar el panel "Pila" (solo aparece si el programa usa la pila).
+   * Oculto por defecto: se activa desde la Configuración.
+   * (Antes era `showStackPanel`, visible por defecto; se renombró para que las
+   * configuraciones ya guardadas no lo dejen visible.)
    */
-  showStackPanel: z.boolean().catch(true),
+  stackPanelVisible: z.boolean().catch(false),
 
   /**
    * Mostrar el panel "Interrupción paso a paso" (solo aparece con el PIC).
