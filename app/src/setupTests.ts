@@ -80,7 +80,7 @@ vi.mock("@/lib/settings", () => ({
       showLeds: true,
       showSwitches: true,
       showConnectScreenAndKeyboard: true,
-      devices: { keyboardAndScreen: true },
+      devices: { keyboard: true, screen: true },
     },
     vi.fn(),
   ]),

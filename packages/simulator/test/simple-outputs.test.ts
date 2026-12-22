@@ -9,7 +9,7 @@ function run(source: string, devices: { trafficLight?: boolean; sevenSegment?: b
   const simulator = new Simulator();
   simulator.loadProgram({
     program,
-    devices: { keyboardAndScreen: false, pic: false, pio: null, handshake: null, ...devices },
+    devices: { keyboard: false, screen: false, pic: false, pio: null, handshake: null, ...devices },
     data: "clean",
   });
   const events: SimulatorEvent[] = [];

@@ -32,7 +32,6 @@ import { announceControlStep, resetControlStep } from "./cpu/control-step";
 import { describeLiveEvent, explainStep, resolveStage } from "./cpu/cycle-explanations";
 import { generateDataPath } from "./cpu/DataBus";
 import {
-  connectScreenAndKeyboardAtom,
   currentInstructionCycleCountAtom,
   cycleAtom,
   cycleCountAtom,
@@ -4382,7 +4381,6 @@ export function showDevicesForProgram(code: string): string[] {
     ...prev,
     devices: { ...prev.devices, ...devicesForNeeds(needs) },
   }));
-  store.set(connectScreenAndKeyboardAtom, needs.keyboardAndScreen);
   const extras = describeExtras(needs);
   // Ya se avisó al abrirlo: al ejecutarlo no se repite el aviso.
   lastProgramExtras = extras.join("|");
@@ -4465,7 +4463,6 @@ async function startRun(until: RunUntil, replay = false) {
   const usesTrafficLight = needs.trafficLight;
   const usesSevenSegment = needs.sevenSegment;
   const usesDMA = needs.dma;
-  const connectScreenAndKeyboard = needs.keyboardAndScreen;
 
   // Configurar dispositivos basado en detección
   const currentSettings = getSettings();
@@ -4486,7 +4483,8 @@ async function startRun(until: RunUntil, replay = false) {
   const extras = describeExtras({
     pic: needsPIC,
     timer: needsTimerAndClock,
-    keyboardAndScreen: connectScreenAndKeyboard,
+    keyboard: needs.keyboard,
+    screen: needs.screen,
     switchesAndLeds: usesPIO,
     printer: usesHandshake,
     trafficLight: usesTrafficLight,
@@ -4510,7 +4508,8 @@ async function startRun(until: RunUntil, replay = false) {
       ...devicesForNeeds({
         pic: needsPIC,
         timer: needsTimerAndClock,
-        keyboardAndScreen: connectScreenAndKeyboard,
+        keyboard: needs.keyboard,
+        screen: needs.screen,
         switchesAndLeds: usesPIO,
         printer: usesHandshake,
         trafficLight: usesTrafficLight,
@@ -4519,9 +4518,6 @@ async function startRun(until: RunUntil, replay = false) {
       }),
     },
   }));
-
-  // Actualizar el átomo con el valor de connectScreenAndKeyboard
-  store.set(connectScreenAndKeyboardAtom, connectScreenAndKeyboard);
 
   // Determinar si se necesita mostrar el vector de interrupciones
   // Se muestra SOLO si hay INT o si se usa PIC (no otros dispositivos como Handshake, Timer)
@@ -4537,7 +4533,6 @@ async function startRun(until: RunUntil, replay = false) {
     shouldActivatePIC,
     usesHandshake,
     usesTimer,
-    connectScreenAndKeyboard,
     hasINTOrInterruptDevices,
     hasInterruptFlagInstructions,
     currentHandshakeConfig: getSettings().devices.handshake,
@@ -4592,7 +4587,8 @@ async function startRun(until: RunUntil, replay = false) {
       program: result,
       data: dataOnLoadConfig,
       devices: {
-        keyboardAndScreen: updatedSettings.devices.keyboardAndScreen ?? false,
+        keyboard: updatedSettings.devices.keyboard ?? false,
+        screen: updatedSettings.devices.screen ?? false,
         pic: updatedSettings.devices.pic ?? false,
         pio: updatedSettings.devices.pio ?? null,
         handshake: updatedSettings.devices.handshake ?? null,
@@ -4956,13 +4952,13 @@ export function useSimulation() {
       // El Timer y el reloj van con el PIC, salvo que el programa no los use (ver simple-view.ts)
       clock: settings.pic && (settings.timer ?? true),
       f10: false,
-      keyboard: settings.keyboardAndScreen && settings.pio !== "switches-and-leds",
+      keyboard: settings.keyboard && settings.pio !== "switches-and-leds",
       handshake: settings.handshake,
       leds: settings.pio === "switches-and-leds",
       pic: settings.pic,
       pio: settings.pio,
       printer: settings.pio === "printer" || settings.handshake === "printer",
-      screen: settings.keyboardAndScreen,
+      screen: settings.screen,
       switches: settings.pio === "switches-and-leds",
       timer: settings.pic && (settings.timer ?? true),
       trafficLight: settings.trafficLight ?? false,

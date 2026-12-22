@@ -9,7 +9,7 @@ function run(source: string) {
   const simulator = new Simulator();
   simulator.loadProgram({
     program,
-    devices: { keyboardAndScreen: false, pic: false, pio: null, handshake: null },
+    devices: { keyboard: false, screen: false, pic: false, pio: null, handshake: null },
     data: "clean",
   });
   const cpu = simulator.startCPU();

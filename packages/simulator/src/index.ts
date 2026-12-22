@@ -23,7 +23,7 @@ import type { EventGenerator, SimulatorEvent } from "./events";
 export class Simulator {
   #computer: Computer = new Computer({
     program: { data: [], instructions: [] },
-    devices: { keyboardAndScreen: false, pic: false, pio: null, handshake: null },
+    devices: { keyboard: false, screen: false, pic: false, pio: null, handshake: null },
     data: "clean",
   });
 

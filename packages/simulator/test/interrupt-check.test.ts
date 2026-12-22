@@ -9,7 +9,7 @@ function intChecks(source: string, pic: boolean) {
   const simulator = new Simulator();
   simulator.loadProgram({
     program,
-    devices: { keyboardAndScreen: false, pic, pio: null, handshake: null },
+    devices: { keyboard: false, screen: false, pic, pio: null, handshake: null },
     data: "clean",
   });
   const cpu = simulator.startCPU();

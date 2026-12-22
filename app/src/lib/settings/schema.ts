@@ -75,7 +75,8 @@ export const settingsSchema = z.object({
    */
   devices: z
     .object({
-      keyboardAndScreen: z.boolean(),
+      keyboard: z.boolean().catch(false),
+      screen: z.boolean().catch(false),
       pic: z.boolean(),
       pio: z.enum(["switches-and-leds", "printer"]).nullable(),
       handshake: z.enum(["printer"]).nullable(),
@@ -85,7 +86,7 @@ export const settingsSchema = z.object({
       /** Mostrar el Timer y el reloj junto al PIC (un programa que solo usa el DMA no los necesita). */
       timer: z.boolean().catch(true),
     })
-    .catch({ keyboardAndScreen: false, pic: false, pio: null, handshake: null }),
+    .catch({ keyboard: false, screen: false, pic: false, pio: null, handshake: null }),
 
   /**
    * Disable animations for faster running. Only affects animations affected

@@ -11,7 +11,7 @@ function markedLines(source: string) {
   const simulator = new Simulator();
   simulator.loadProgram({
     program,
-    devices: { keyboardAndScreen: true, pic: false, pio: null, handshake: null },
+    devices: { keyboard: true, screen: true, pic: false, pio: null, handshake: null },
     data: "clean",
   });
   const lines: string[] = [];

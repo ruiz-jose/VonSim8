@@ -6,7 +6,8 @@ import { describeExtras, joinSpanish, usesIOPort } from "@/computer/simple-view"
 const none = {
   pic: false,
   timer: false,
-  keyboardAndScreen: false,
+  keyboard: false,
+  screen: false,
   switchesAndLeds: false,
   printer: false,
   trafficLight: false,
@@ -22,7 +23,8 @@ describe("vista simple", () => {
   it("nombra lo que el programa agrega", () => {
     expect(describeExtras({ ...none, pic: true, timer: true })).toEqual(["PIC", "Timer y reloj"]);
     expect(describeExtras({ ...none, pic: true, dma: true })).toEqual(["PIC", "DMA"]);
-    expect(describeExtras({ ...none, keyboardAndScreen: true })).toEqual(["teclado y pantalla"]);
+    expect(describeExtras({ ...none, keyboard: true })).toEqual(["teclado"]);
+    expect(describeExtras({ ...none, screen: true })).toEqual(["pantalla"]);
     expect(describeExtras({ ...none, trafficLight: true, sevenSegment: true })).toEqual([
       "semáforo",
       "display de 7 segmentos",

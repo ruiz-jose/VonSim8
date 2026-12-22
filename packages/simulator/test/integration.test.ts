@@ -27,7 +27,8 @@ describe("Simulator Integration", () => {
         simulator.loadProgram({
           program: assembled,
           devices: {
-            keyboardAndScreen: false,
+            keyboard: false,
+            screen: false,
             pic: false,
             pio: null,
             handshake: null,
@@ -53,7 +54,8 @@ describe("Simulator Integration", () => {
         simulator.loadProgram({
           program: assembled,
           devices: {
-            keyboardAndScreen: false,
+            keyboard: false,
+            screen: false,
             pic: false,
             pio: null,
             handshake: null,
@@ -74,7 +76,8 @@ describe("Simulator Integration", () => {
         simulator.loadProgram({
           program: assembled,
           devices: {
-            keyboardAndScreen: false,
+            keyboard: false,
+            screen: false,
             pic: false,
             pio: null,
             handshake: null,

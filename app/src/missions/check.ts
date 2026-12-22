@@ -86,7 +86,8 @@ function run(program: AssembleResultSuccess): RunOutcome {
     data: "clean",
     devices: {
       // La pantalla se conecta para las misiones con INT 7.
-      keyboardAndScreen: usesINT,
+      keyboard: usesINT,
+      screen: usesINT,
       pic: false,
       pio: null,
       handshake: null,
