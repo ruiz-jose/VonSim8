@@ -1,4 +1,9 @@
-import { assemble, type AssembleResultError, type AssembleResultSuccess } from "@vonsim/assembler";
+import {
+  assemble,
+  type AssembleResultError,
+  type AssembleResultSuccess,
+  type Syntax,
+} from "@vonsim/assembler";
 import { Byte } from "@vonsim/common/byte";
 import { Simulator, type SimulatorEvent } from "@vonsim/simulator";
 
@@ -141,7 +146,11 @@ function run(program: AssembleResultSuccess): RunOutcome {
  * cumple el objetivo. Al probar con distintos datos, un programa que deja el
  * resultado escrito a mano no pasa.
  */
-export function checkMission(mission: Mission, source: string): MissionResult {
+export function checkMission(
+  mission: Mission,
+  source: string,
+  syntax: Syntax = "masm",
+): MissionResult {
   const total = mission.cases.length;
   const fail = (message: string, data: MissionData | null, passed = 0): MissionResult => ({
     ok: false,
@@ -151,7 +160,7 @@ export function checkMission(mission: Mission, source: string): MissionResult {
     total,
   });
 
-  const assembled = assemble(source);
+  const assembled = assemble(source, syntax);
   if (!assembled.success) {
     const [first] = (assembled as AssembleResultError).errors;
     const where = first?.position ? ` (línea ${lineOf(source, first.position.start)})` : "";

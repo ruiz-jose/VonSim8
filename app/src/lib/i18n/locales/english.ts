@@ -196,6 +196,15 @@ export const english = {
       description: "Shows the value travelling along the bus in each animation.",
     },
 
+    syntax: {
+      label: "Assembly syntax",
+      description:
+        'To read a value, MASM uses "MOV AL, x" and NASM "MOV AL, [x]". When you switch, your program is converted automatically.',
+      stopFirst: "Stop the execution to change it.",
+      converted: (name: string) => `Now using ${name} syntax`,
+      "converted-description": "The program in the editor is already converted.",
+    },
+
     explainLines: {
       label: "Explain this line",
       description:

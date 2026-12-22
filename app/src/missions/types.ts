@@ -29,6 +29,8 @@ export type Mission = {
   level: MissionLevel;
   /** Enunciado, en una o dos oraciones. */
   statement: string;
+  /** Enunciado en NASM, si nombra algo propio de MASM (como OFFSET). */
+  statementNasm?: string;
   /** Código inicial: declara las variables y deja lugar para el programa. */
   starter: string;
   /** Variables de entrada que el verificador cambia en cada caso, con su cantidad de bytes. */

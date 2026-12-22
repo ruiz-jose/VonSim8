@@ -75,7 +75,12 @@ export class IndirectAddressOperand extends Operand {
   readonly type = "indirect-address";
   readonly size: ByteSize | "auto";
 
-  constructor(size: "BYTE" | "WORD" | undefined, position: Position) {
+  constructor(
+    size: "BYTE" | "WORD" | undefined,
+    position: Position,
+    /** Size to assume when nothing else tells it (`INC [BL]` in NASM), if any. */
+    readonly fallbackSize: ByteSize | null = null,
+  ) {
     super(position);
     if (size) this.size = size === "BYTE" ? 8 : 16;
     else this.size = "auto";
@@ -97,11 +102,15 @@ export class DirectAddressOperand extends Operand {
     readonly value: NumberExpression,
     size: "BYTE" | "WORD" | undefined,
     position: Position,
+    /** NASM: without a size, use the one of the register (or 8 bits). */
+    readonly fallbackSize: ByteSize | null = null,
   ) {
     super(position);
     // Asumir tamaño de 8 bits si no se especifica
     if (size) {
       this.size = size === "BYTE" ? 8 : 16;
+    } else if (fallbackSize) {
+      this.size = "auto";
     } else {
       this.size = 8; // Tamaño predeterminado de 8 bits
     }
@@ -152,6 +161,19 @@ export class NumberExpressionOperand extends Operand {
   }
 
   /**
+   * Error for an operand like this one used as a destination. In NASM, the most
+   * common cause is a variable without its brackets.
+   */
+  asDestinationError(store: GlobalStore) {
+    const variable = this.value
+      .labels()
+      .find(label => label.isPlainValue && ["DB", "DW"].includes(store.getLabelType(label.value)!));
+    return variable
+      ? new AssemblerError("nasm-missing-brackets", variable.value).at(this)
+      : new AssemblerError("destination-cannot-be-immediate").at(this);
+  }
+
+  /**
    * Recursively checks if the expression is a direct address. See {@link NumberExpressionOperand.getAsDirectAddress}.
    */
   private static recursiveGetAsDirectAddress(
@@ -161,7 +183,8 @@ export class NumberExpressionOperand extends Operand {
     if (expression.isLabel()) {
       const label = expression;
 
-      if (label.offset) return false;
+      // In NASM a label without brackets is never a memory access
+      if (label.offset || label.isPlainValue) return false;
 
       if (!store.labelExists(label.value)) {
         throw new AssemblerError("label-not-found", label.value).at(expression.position);

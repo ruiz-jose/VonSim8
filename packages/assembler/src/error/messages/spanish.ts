@@ -85,6 +85,11 @@ export const spanish: Messages = {
   "missing-org": "Falta un ORG antes de esta instrucción, así que no se sabe en qué dirección de memoria ubicarla.",
   "must-have-one-or-more-values": directive => `${directive} necesita al menos un valor.`,
   // prettier-ignore
+  "nasm-missing-brackets": label => `«${label}» sin corchetes es una dirección, no el lugar donde guardar. En NASM se escribe [${label}].`,
+  // prettier-ignore
+  "nasm-no-offset": label => `En NASM no se usa OFFSET: el nombre solo ya es la dirección. Escribí ${label}.`,
+  "nasm-no-ptr": size => `En NASM el tamaño va sin PTR. Escribí solo ${size}.`,
+  // prettier-ignore
   "occupied-address": address => `Esta instrucción quedaría en la dirección ${MemoryAddress.format(address)}, que ya está ocupada por otra parte del programa.`,
   "offset-only-with-data-directive":
     "OFFSET solo se puede usar con variables (definidas con DB o DW).",

@@ -1,9 +1,11 @@
+import { convertMentions } from "@vonsim/assembler";
 import { useCallback } from "react";
 
 import { useSimulation } from "@/computer/simulation";
 import type { MobileTab } from "@/lib/mobile-tab";
+import { getSyntax } from "@/lib/syntax";
 
-import { FIRST_STEPS_PROGRAM, getEditorText, type Live } from "./live";
+import { FIRST_STEPS_PROGRAM, firstStepsProgram, getEditorText, type Live } from "./live";
 import type { Placement } from "./positioning";
 
 export type Step = {
@@ -35,6 +37,9 @@ const Key = ({ children }: { children: React.ReactNode }) => (
   </kbd>
 );
 
+/** Una instrucción del programa de la guía, en la sintaxis elegida. */
+const instruction = (masm: string) => convertMentions(masm, FIRST_STEPS_PROGRAM, getSyntax());
+
 const INSTRUCTION_BUTTON = '[data-testid="controls"] [data-testid="new-button"]';
 const CYCLE_BUTTON = '[data-testid="controls"] [data-testid="cycle-button"]';
 
@@ -45,13 +50,13 @@ export const useSteps = (): Step[] => {
     if (!window.codemirror) return;
     if (status.type !== "stopped") dispatch("cpu.stop", true);
     window.codemirror.dispatch({
-      changes: { from: 0, to: window.codemirror.state.doc.length, insert: FIRST_STEPS_PROGRAM },
+      changes: { from: 0, to: window.codemirror.state.doc.length, insert: firstStepsProgram() },
     });
   }, [status.type, dispatch]);
 
   const runInstruction = useCallback(() => {
     if (status.type === "running") return;
-    if (status.type === "stopped" && getEditorText().trim() !== FIRST_STEPS_PROGRAM.trim()) {
+    if (status.type === "stopped" && getEditorText().trim() !== firstStepsProgram().trim()) {
       loadProgram();
     }
     dispatch("cpu.run", "end-of-instruction");
@@ -135,7 +140,7 @@ export const useSteps = (): Step[] => {
           </p>
           <p>
             Presioná el botón resaltado <strong>Instrucción</strong> (o <Key>F8</Key>) para
-            ensamblar y ejecutar la primera instrucción: <Code>MOV AL, x</Code>.
+            ensamblar y ejecutar la primera instrucción: <Code>{instruction("MOV AL, x")}</Code>.
           </p>
         </>
       ),
@@ -181,9 +186,9 @@ export const useSteps = (): Step[] => {
       body: live => (
         <>
           <p>
-            Los registros son la memoria interna y rapidísima de la CPU. <Code>MOV AL, x</Code>{" "}
-            copió el valor de <Code>x</Code> en <Code>AL</Code>, que ahora vale{" "}
-            <Code>{hex(live.al)}</Code>.
+            Los registros son la memoria interna y rapidísima de la CPU.{" "}
+            <Code>{instruction("MOV AL, x")}</Code> copió el valor de <Code>x</Code> en{" "}
+            <Code>AL</Code>, que ahora vale <Code>{hex(live.al)}</Code>.
           </p>
           <p>
             El registro <Code>IP</Code> (abajo, en rojo) indica la dirección de la <em>próxima</em>{" "}
@@ -211,8 +216,8 @@ export const useSteps = (): Step[] => {
                 (ahora: <Code>{hex(live.al)}</Code>);
               </li>
               <li>
-                después de <Code>MOV z, AL</Code>, la celda de <Code>z</Code> en memoria también
-                vale <Code>05h</Code> (ahora: <Code>{hex(z?.value ?? 0)}</Code>).
+                después de <Code>{instruction("MOV z, AL")}</Code>, la celda de <Code>z</Code> en
+                memoria también vale <Code>05h</Code> (ahora: <Code>{hex(z?.value ?? 0)}</Code>).
               </li>
             </ul>
           </>

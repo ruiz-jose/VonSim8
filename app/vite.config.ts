@@ -46,6 +46,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // El límite por defecto (2 MiB) dejaba afuera el JavaScript principal
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: null,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         skipWaiting: true,

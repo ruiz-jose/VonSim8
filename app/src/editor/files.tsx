@@ -14,6 +14,7 @@ import {
 import { translate, useTranslate } from "@/lib/i18n";
 import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
+import { inSyntax } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
 
 import { programModifiedAtom } from "./state";
@@ -37,7 +38,7 @@ declare global {
 // Sync program with CodeMirror
 const programAtom = atomWithStorage(
   "vonsim-program",
-  translate(getSettings().language, "editor.example"),
+  inSyntax(translate(getSettings().language, "editor.example")),
   undefined,
   { getOnInit: true },
 );

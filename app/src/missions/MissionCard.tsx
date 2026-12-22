@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
 
+import { useSyntax } from "@/lib/settings";
+
 import { checkMission, describeData } from "./check";
 import { findLevel, type LevelInfo, newlyEarnedLevel } from "./levels";
 import { missions } from "./missions";
@@ -16,6 +18,7 @@ import {
   restartMissionCode,
   saveMissionCode,
 } from "./state";
+import { missionHints, missionStatement } from "./syntax";
 
 /**
  * Tarjeta de la misión abierta, arriba del editor: enunciado, botón Verificar
@@ -28,6 +31,7 @@ export function MissionCard() {
   const [hintsShown, setHintsShown] = useState(0);
   /** Insignia ganada con la última verificación (para festejarla). */
   const [badge, setBadge] = useState<LevelInfo | null>(null);
+  const syntax = useSyntax();
   const mission = findMission(activeId);
 
   useEffect(() => {
@@ -39,7 +43,7 @@ export function MissionCard() {
 
   const verify = () => {
     saveMissionCode(mission.id);
-    const outcome = checkMission(mission, currentCode());
+    const outcome = checkMission(mission, currentCode(), syntax);
     setResult(outcome);
     setBadge(outcome.ok ? newlyEarnedLevel(completed, mission.id) : null);
     if (outcome.ok) {
@@ -70,7 +74,7 @@ export function MissionCard() {
     setResult(null);
   };
 
-  const hints = mission.hints.slice(0, hintsShown);
+  const hints = missionHints(mission, syntax).slice(0, hintsShown);
   const level = findLevel(mission.level);
 
   return (
@@ -94,7 +98,7 @@ export function MissionCard() {
               {level.title}
             </span>
           </div>
-          <p className="text-stone-200">{mission.statement}</p>
+          <p className="text-stone-200">{missionStatement(mission, syntax)}</p>
         </div>
         <button
           type="button"

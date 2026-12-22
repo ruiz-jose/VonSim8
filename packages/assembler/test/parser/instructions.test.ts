@@ -185,7 +185,7 @@ it("registers", () => {
     `[Error: Expected end of statement. (6:7)]`,
   );
   expect(() => parse("POP BYTE PTR AL")).toThrowErrorMatchingInlineSnapshot(
-    `[Error: Expected "[" after "PTR".]`,
+    `[Error: Expected "[" after "PTR". (9:12)]`,
   );
 });
 

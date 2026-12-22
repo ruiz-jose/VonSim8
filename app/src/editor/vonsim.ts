@@ -7,17 +7,25 @@ import {
 import { linter, lintGutter } from "@codemirror/lint";
 import { Tag, tags } from "@lezer/highlight";
 import {
-  assemble,
   type AssembleResultError,
+  type AssembleResultSuccess,
   DATA_DIRECTIVES,
+  findMissingBrackets,
   INSTRUCTIONS,
   REGISTERS,
 } from "@vonsim/assembler";
 
 import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
+import { assembleProgram, getSyntax } from "@/lib/syntax";
 
-import { buildDiagnostics, errorLineHighlighter, type LintableError } from "./diagnostics";
+import { syntaxChanged } from "./change-syntax";
+import {
+  buildBracketWarnings,
+  buildDiagnostics,
+  errorLineHighlighter,
+  type LintableError,
+} from "./diagnostics";
 import { firstErrorLineAtom, lintErrorsAtom } from "./StatusBar";
 
 /**
@@ -128,12 +136,15 @@ const vonsimHighlighter = syntaxHighlighting(
 const vonsimLinter = linter(
   view => {
     const source = view.state.doc.toString();
-    const result = assemble(source);
+    const result = assembleProgram(source);
 
     if (result.success) {
       store.set(lintErrorsAtom, 0);
       store.set(firstErrorLineAtom, 0);
-      return [];
+      if (getSyntax() !== "nasm") return [];
+      const { instructions, data } = result as AssembleResultSuccess;
+      const missing = findMissingBrackets(instructions, data);
+      return buildBracketWarnings(missing, source, getSettings().language);
     }
 
     // Type assertion since we know result is AssembleResultError after the success check
@@ -146,6 +157,8 @@ const vonsimLinter = linter(
   },
   {
     delay: 200, // gotta go fast
+    needsRefresh: update =>
+      update.transactions.some(tr => tr.effects.some(effect => effect.is(syntaxChanged))),
   },
 );
 

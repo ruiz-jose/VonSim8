@@ -2,7 +2,6 @@
  * @fileoverview
  * This file exposes methods/state that the UI uses to interact with the simulator.
  */
-import { assemble } from "@vonsim/assembler";
 import { Byte } from "@vonsim/common/byte";
 import { ComputerState, EventGenerator, Simulator, SimulatorError } from "@vonsim/simulator";
 import { atom, useAtomValue } from "jotai";
@@ -25,6 +24,7 @@ import { store } from "@/lib/jotai";
 import { posthog } from "@/lib/posthog";
 import { deferRendering, isReplaying, setReplaying } from "@/lib/replay-mode";
 import { getSettings, settingsAtom, useDevices } from "@/lib/settings";
+import { assembleProgram } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
 
 import { canonicalStep, flagsFromByte } from "./cpu/canonical-step";
@@ -4372,7 +4372,7 @@ async function executeThread(
  * si el programa tiene errores).
  */
 export function showDevicesForProgram(code: string): string[] {
-  const result = assemble(code);
+  const result = assembleProgram(code);
   if (!result.success) return [];
   const needs = detectProgramNeeds(result.instructions, result.mayUsePIC ?? false);
   store.set(settingsAtom, (prev: any) => ({
@@ -4404,7 +4404,7 @@ async function startRun(until: RunUntil, replay = false) {
   // Limpiar el historial de mensajes al reiniciar o ejecutar
   store.set(messageHistoryAtom, []);
   const code = window.codemirror.state.doc.toString();
-  const result = assemble(code);
+  const result = assembleProgram(code);
 
   if (!result.success) return assembleError();
 

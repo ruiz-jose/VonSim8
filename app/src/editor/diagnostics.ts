@@ -8,6 +8,7 @@ import {
   ViewPlugin,
   ViewUpdate,
 } from "@codemirror/view";
+import type { MissingBrackets } from "@vonsim/assembler";
 import type { Language } from "@vonsim/common/i18n";
 
 /**
@@ -73,6 +74,45 @@ export function buildDiagnostics(
       };
     })
     .sort((a, b) => a.from - b.from);
+}
+
+const BRACKET_WARNING = {
+  es: (name: string, operand: string) => ({
+    text: `Estás usando la dirección de ${name}, no su valor.`,
+    hint: `Para usar el valor, escribí [${operand}]. Si querías la dirección, está bien así.`,
+  }),
+  en: (name: string, operand: string) => ({
+    text: `You are using the address of ${name}, not its value.`,
+    hint: `To use the value, write [${operand}]. If you wanted the address, this is fine.`,
+  }),
+} satisfies Record<Language, unknown>;
+
+/**
+ * Avisos para NASM: variables que parecen haber quedado sin corchetes. No son
+ * errores, el programa se puede ejecutar igual.
+ */
+export function buildBracketWarnings(
+  missing: MissingBrackets[],
+  source: string,
+  lang: Language,
+): VonSimDiagnostic[] {
+  const labels = LABELS[lang];
+  return missing.map(({ position, label }) => {
+    const operand = source.slice(position.start, position.end);
+    const name = operand.match(new RegExp(`\\b${label}\\b`, "i"))?.[0] ?? label;
+    const line = lineOfOffset(source, position.start);
+    const { text, hint } = BRACKET_WARNING[lang](name, operand);
+    return {
+      from: position.start,
+      to: position.end,
+      line,
+      hint,
+      severity: "warning",
+      source: `${labels.line} ${line}`,
+      message: `${text}\n💡 ${labels.hint}: ${hint}`,
+      renderMessage: () => renderMessage(text, hint, labels.hint),
+    };
+  });
 }
 
 function renderMessage(text: string, hint: string | null, hintLabel: string): Node {

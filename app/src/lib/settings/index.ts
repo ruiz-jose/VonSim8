@@ -66,6 +66,9 @@ export const useLanguage = () => useAtomValue(languageAtom);
 const flagsVisibilityAtom = atom(get => get(settingsAtom).flagsVisibility);
 export const useFlagsVisibility = () => useAtomValue(flagsVisibilityAtom);
 
+const syntaxAtom = atom(get => get(settingsAtom).syntax);
+export const useSyntax = () => useAtomValue(syntaxAtom);
+
 const editorFontSizeAtom = atom(get => get(settingsAtom).editorFontSize);
 export const useEditorFontSize = () => useAtomValue(editorFontSizeAtom);
 

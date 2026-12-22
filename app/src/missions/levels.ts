@@ -43,7 +43,7 @@ export const levels: LevelInfo[] = [
   {
     id: "memoria",
     title: "Memoria",
-    topics: "Variables, OFFSET y [BL]",
+    topics: "Variables, direcciones y [BL]",
     badge: "Variables en memoria",
     icon: "icon-[lucide--database]",
     colors: {

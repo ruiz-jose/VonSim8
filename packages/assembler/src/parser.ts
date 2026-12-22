@@ -22,7 +22,7 @@ import {
   StringDirectiveValue,
   UnassignedDirectiveValue,
 } from "./statements";
-import { DATA_DIRECTIVES, INSTRUCTIONS, Register, REGISTERS } from "./types";
+import { DATA_DIRECTIVES, INSTRUCTIONS, Register, REGISTERS, type Syntax } from "./types";
 
 /**
  * The Parser
@@ -70,7 +70,10 @@ export class Parser {
    */
   private current = 0;
 
-  constructor(tokens: Token[]) {
+  constructor(
+    tokens: Token[],
+    private readonly syntax: Syntax = "masm",
+  ) {
     this.tokens = tokens;
   }
 
@@ -227,9 +230,15 @@ export class Parser {
       return new RegisterOperand(registerToken);
     }
 
-    // Could start with BYTE PTR or WORD PTR
+    const isNasm = this.syntax === "nasm";
+    const fallbackSize = isNasm ? 8 : null;
+
+    // Could start with BYTE PTR or WORD PTR (just BYTE or WORD in NASM)
     const sizeToken = this.match("BYTE", "WORD");
-    if (sizeToken) {
+    if (sizeToken && isNasm) {
+      const ptrToken = this.match("PTR");
+      if (ptrToken) throw new AssemblerError("nasm-no-ptr", sizeToken.type).at(ptrToken);
+    } else if (sizeToken) {
       this.consume(
         "PTR",
         new AssemblerError("parser.expected-literal-after-literal", "PTR", this.previous().type),
@@ -254,6 +263,7 @@ export class Parser {
         return new IndirectAddressOperand(
           sizeToken?.type,
           Position.merge(sizeToken?.position, start.position, end.position),
+          fallbackSize,
         );
       } else {
         const expression = this.numberExpression();
@@ -266,11 +276,15 @@ export class Parser {
           expression,
           sizeToken?.type,
           Position.merge(sizeToken?.position, start.position, end.position),
+          fallbackSize,
         );
       }
     } else if (sizeToken) {
       // Found BYTE PTR or WORD PTR but no left bracket
-      throw new AssemblerError("parser.expected-literal-after-literal", "[", "PTR");
+      const previous = this.previous();
+      throw new AssemblerError("parser.expected-literal-after-literal", "[", previous.type).at(
+        previous,
+      );
     }
 
     // Could be a label or a literal
@@ -376,6 +390,10 @@ export class Parser {
     const offsetToken = this.match("OFFSET");
     const identifierToken = this.match("IDENTIFIER");
 
+    if (offsetToken && this.syntax === "nasm") {
+      throw new AssemblerError("nasm-no-offset", identifierToken?.lexeme ?? "x").at(offsetToken);
+    }
+
     if (offsetToken && !identifierToken) {
       throw new AssemblerError("parser.expected-label-after-offset").at(this.peek());
     }
@@ -389,6 +407,7 @@ export class Parser {
       identifierToken.lexeme.toUpperCase(),
       offsetToken !== null,
       Position.merge(offsetToken?.position, identifierToken.position),
+      this.syntax === "nasm",
     );
   }
 

@@ -1,4 +1,6 @@
-import { assemble } from "@vonsim/assembler";
+import type { Syntax } from "@vonsim/assembler";
+
+import { assembleProgram, getSyntax } from "@/lib/syntax";
 
 import { parseLine } from "./parse-line";
 
@@ -9,6 +11,7 @@ import { parseLine } from "./parse-line";
  * variables y etiquetas.
  */
 export type ProgramContext = {
+  syntax: Syntax;
   /** Valores iniciales de cada variable, por nombre en mayúsculas. */
   vars: Map<string, { name: string; values: (number | null)[] }>;
   constants: Map<string, number>;
@@ -47,9 +50,11 @@ export function dataValues(operands: string[], constants: Map<string, number>) {
 let cache: { source: string; context: ProgramContext } | null = null;
 
 export function programContext(source: string): ProgramContext {
-  if (cache?.source === source) return cache.context;
+  const syntax = getSyntax();
+  if (cache?.source === source && cache.context.syntax === syntax) return cache.context;
 
   const context: ProgramContext = {
+    syntax,
     vars: new Map(),
     constants: new Map(),
     addresses: new Map(),
@@ -72,7 +77,7 @@ export function programContext(source: string): ProgramContext {
     });
   }
 
-  const result = assemble(source);
+  const result = assembleProgram(source);
   if (result.success) {
     const lineOf = (offset: number) => source.slice(0, offset).split("\n").length;
     for (const data of result.data) {

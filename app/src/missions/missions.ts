@@ -133,6 +133,7 @@ HLT`,
     title: "El tercer elemento",
     level: "memoria",
     statement: "Copiá en RES el tercer valor de TABLA, usando OFFSET y [BL].",
+    statementNasm: "Copiá en RES el tercer valor de TABLA, usando la dirección de TABLA y [BL].",
     starter: `; Misión: copiá en RES el tercer valor de TABLA.
 ; Usá OFFSET TABLA para saber dónde empieza la tabla.
 TABLA DB 10, 20, 30, 40
