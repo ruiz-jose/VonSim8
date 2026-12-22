@@ -1,5 +1,8 @@
+import { convertSyntax, type Syntax } from "@vonsim/assembler";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
+
+import { inSyntax } from "@/lib/syntax";
 
 import { missions } from "./missions";
 import type { Mission, MissionResult } from "./types";
@@ -59,13 +62,22 @@ export function saveMissionCode(id: string) {
 export function loadMissionCode(mission: Mission, current: string | null) {
   if (current) saveMissionCode(current);
   else write(PREVIOUS_KEY, editorText());
-  setEditorText(read(codeKey(mission.id)) ?? mission.starter);
+  setEditorText(read(codeKey(mission.id)) ?? inSyntax(mission.starter));
+}
+
+/** Al cambiar de sintaxis, convierte lo que el alumno dejó guardado en cada misión. */
+export function convertSavedMissions(to: Syntax) {
+  for (const key of [PREVIOUS_KEY, ...missions.map(m => codeKey(m.id))]) {
+    const saved = read(key);
+    if (saved !== null) write(key, convertSyntax(saved, to));
+  }
 }
 
 /** Vuelve a empezar la misión desde el código inicial. */
 export function restartMissionCode(mission: Mission) {
-  setEditorText(mission.starter);
-  write(codeKey(mission.id), mission.starter);
+  const starter = inSyntax(mission.starter);
+  setEditorText(starter);
+  write(codeKey(mission.id), starter);
 }
 
 /** Al salir de la misión, devuelve el programa que había antes. */

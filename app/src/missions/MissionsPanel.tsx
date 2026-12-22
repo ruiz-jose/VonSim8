@@ -3,6 +3,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
 
 import { learningOpenAtom, learningTabAtom } from "@/learning/state";
+import { useSyntax } from "@/lib/settings";
 
 import { type LevelProgress, levelProgress, missionsOf, validDone } from "./levels";
 import { missions } from "./missions";
@@ -13,6 +14,7 @@ import {
   loadMissionCode,
   missionResultAtom,
 } from "./state";
+import { missionStatement } from "./syntax";
 import type { Mission, MissionLevel } from "./types";
 
 /** Botón "Misiones" de la barra del editor: abre el Centro de aprendizaje en el mapa. */
@@ -61,6 +63,7 @@ export function MissionsButton() {
 
 /** Pestaña "Misiones" del Centro de aprendizaje: mapa de niveles, insignias y retos. */
 export function MissionsPanel({ onChosen }: { onChosen: () => void }) {
+  const syntax = useSyntax();
   const [activeId, setActiveId] = useAtom(activeMissionIdAtom);
   const completed = useAtomValue(completedMissionsAtom);
   const setResult = useSetAtom(missionResultAtom);
@@ -161,7 +164,9 @@ export function MissionsPanel({ onChosen }: { onChosen: () => void }) {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-stone-100">{mission.title}</span>
-                  <span className="block text-xs text-stone-400">{mission.statement}</span>
+                  <span className="block text-xs text-stone-400">
+                    {missionStatement(mission, syntax)}
+                  </span>
                 </span>
               </button>
             );

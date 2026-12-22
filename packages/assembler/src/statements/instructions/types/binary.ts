@@ -354,7 +354,7 @@ export class BinaryInstruction extends InstructionStatement {
             address: directAddress.expression,
           };
         } else {
-          throw new AssemblerError("destination-cannot-be-immediate").at(out);
+          throw out.asDestinationError(store);
         }
       }
 

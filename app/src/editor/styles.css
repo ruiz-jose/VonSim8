@@ -573,6 +573,10 @@
   line-height: 1.4;
 }
 
+:root.light .cm-vonsim-diagnostic-hint {
+  color: #854d0e;
+}
+
 /* Marcador rojo en el margen de los números de línea */
 .cm-editor .cm-gutter-lint {
   width: 1.1em;

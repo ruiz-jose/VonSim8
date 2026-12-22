@@ -65,11 +65,30 @@ export class Values {
     return this.ctx.vars.get(name.toUpperCase())?.values ?? null;
   }
 
-  /** Número escrito en el código: literal, constante EQU u OFFSET variable. */
+  /**
+   * Variable cuya dirección es el operando: `OFFSET x` en MASM, `x` en NASM
+   * (con un desplazamiento opcional, como `x + 1`).
+   */
+  addressOf(text: string): { name: string; index: number } | null {
+    const nasm = this.ctx.syntax === "nasm";
+    const m = (nasm ? /^(\w+)(?:\s*\+\s*(\w+))?$/ : /^OFFSET\s+(\w+)(?:\s*\+\s*(\w+))?$/i).exec(
+      text.trim(),
+    );
+    if (!m || (nasm && !this.ctx.vars.has(m[1].toUpperCase()))) return null;
+    return { name: m[1], index: m[2] ? (parseNumber(m[2]) ?? 0) : 0 };
+  }
+
+  /** Dato de memoria que nombra el operando (sin corchetes): `x` o `x + 1`. */
+  private variableCell(text: string): number | null {
+    const m = /^(\w+)(?:\s*\+\s*(\w+))?$/.exec(text.trim());
+    return m ? this.varValue(m[1], m[2] ? (parseNumber(m[2]) ?? 0) : 0) : null;
+  }
+
+  /** Número escrito en el código: literal, constante EQU o dirección de una variable. */
   immediate(text: string): number | null {
     const t = text.trim();
-    const offset = /^OFFSET\s+(\w+)$/i.exec(t);
-    if (offset) return this.address(offset[1]) ?? DEFAULT_ADDRESS;
+    const pointed = this.addressOf(t);
+    if (pointed) return (this.address(pointed.name) ?? DEFAULT_ADDRESS) + pointed.index;
     return parseNumber(t) ?? this.ctx.constants.get(t.toUpperCase()) ?? null;
   }
 
@@ -80,10 +99,12 @@ export class Values {
       const parsed = parseLine(this.lines[i]);
       if (!parsed || parsed.op !== "MOV" || parsed.operands[0]?.toUpperCase() !== upper) continue;
       const src = parsed.operands[1] ?? "";
-      const offset = /^OFFSET\s+(\w+)$/i.exec(src);
       const imm = this.immediate(src);
-      if (imm !== null) return { value: byte(imm), fromVar: offset?.[1] };
-      const fromVar = this.varValue(src);
+      if (imm !== null) {
+        const pointed = this.addressOf(src);
+        return { value: byte(imm), fromVar: pointed?.index === 0 ? pointed.name : undefined };
+      }
+      const fromVar = this.variableCell(src.replace(/^\[(.+)\]$/, "$1"));
       if (fromVar !== null) return { value: fromVar };
       break;
     }
@@ -91,7 +112,7 @@ export class Values {
   }
 
   resolve(raw: string): Resolved {
-    const text = raw.replace(/^(BYTE|WORD)\s+PTR\s+/i, "").trim();
+    const text = raw.replace(/^(BYTE|WORD)\s+(PTR\s+)?/i, "").trim();
     if (isRegister(text)) return { kind: "reg", name: text, ...this.register(text) };
 
     const imm = this.immediate(text);
@@ -110,15 +131,14 @@ export class Values {
           pointer: { name: inner, value: hexOnly(ptr.value) },
         };
       }
+      const cell = this.variableCell(inner);
+      if (cell !== null) return { kind: "mem", name: text, value: cell };
       const address = this.immediate(inner);
       if (address !== null) return { kind: "mem", name: text, value: DEFAULT_MEMORY };
       return this.resolve(inner);
     }
 
-    const indexed = /^(\w+)\s*\+\s*(\w+)$/.exec(text);
-    const name = indexed ? indexed[1] : text;
-    const index = indexed ? (parseNumber(indexed[2]) ?? 0) : 0;
-    const value = this.varValue(name, index);
+    const value = this.variableCell(text);
     if (value !== null) return { kind: "mem", name: text, value };
 
     return { kind: "label", name: text, address: this.address(text) };

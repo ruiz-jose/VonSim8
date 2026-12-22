@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { instructionCountAtom, registerAtoms } from "@/computer/cpu/state";
 import { dataAddressesAtom, memoryAtom } from "@/computer/memory/state";
 import { useSimulation } from "@/computer/simulation";
+import { inSyntax } from "@/lib/syntax";
 
 export const FIRST_STEPS_PROGRAM = `; Primeros pasos: calcula z = x + y
 x DB 3        ; variable x, vale 3
@@ -15,6 +16,9 @@ ADD AL, y     ; suma y a AL  (AL = 3 + 2)
 MOV z, AL     ; guarda AL en la variable z
 HLT           ; detiene la CPU
 `;
+
+/** El programa de la guía en la sintaxis elegida en la Configuración. */
+export const firstStepsProgram = () => inSyntax(FIRST_STEPS_PROGRAM);
 
 /** Estado de la simulación que la guía muestra en vivo. */
 export type Live = {
@@ -41,7 +45,7 @@ export const useLiveState = (): Live => {
   // El contenido del editor no vive en un átomo: lo consultamos periódicamente.
   const [programLoaded, setProgramLoaded] = useState(false);
   useEffect(() => {
-    const check = () => setProgramLoaded(getEditorText().trim() === FIRST_STEPS_PROGRAM.trim());
+    const check = () => setProgramLoaded(getEditorText().trim() === firstStepsProgram().trim());
     check();
     const id = window.setInterval(check, 400);
     return () => window.clearInterval(id);

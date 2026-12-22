@@ -198,6 +198,15 @@ export const spanish: Locale = {
       description: "Muestra el dato que viaja por el bus en cada animación.",
     },
 
+    syntax: {
+      label: "Sintaxis del ensamblador",
+      description:
+        "Para leer un dato, MASM usa «MOV AL, x» y NASM «MOV AL, [x]». Al cambiar, tu programa se convierte solo.",
+      stopFirst: "Detené la ejecución para poder cambiarla.",
+      converted: (name: string) => `Ahora usás la sintaxis ${name}`,
+      "converted-description": "El programa del editor ya está convertido.",
+    },
+
     explainLines: {
       label: "Explicame esta línea",
       description:

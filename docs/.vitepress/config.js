@@ -39,6 +39,7 @@ export default defineConfig({
           { text: "CPU", link: "/computer/cpu" },
           { text: "Memoria principal", link: "/computer/memory" },
           { text: "Lenguaje ensamblador", link: "/computer/assembly" },
+          { text: "Sintaxis MASM y NASM", link: "/computer/masm-nasm" },
           {
             text: "Instrucciones",
             link: "/computer/instructions/",

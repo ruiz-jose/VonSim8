@@ -11,6 +11,7 @@ import { joinSpanish } from "@/computer/simple-view";
 import { showDevicesForProgram } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { inSyntax } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
 import { MissionsButton } from "@/missions/MissionsPanel";
 
@@ -126,13 +127,14 @@ export function StatusBar() {
         if (!discard) return;
       }
       setFileHandle(null);
-      setLastSavedProgram(ejemplo.contenido);
+      const contenido = inSyntax(ejemplo.contenido);
+      setLastSavedProgram(contenido);
       window.codemirror!.dispatch({
-        changes: { from: 0, to: window.codemirror!.state.doc.length, insert: ejemplo.contenido },
+        changes: { from: 0, to: window.codemirror!.state.doc.length, insert: contenido },
       });
       // Se muestran ya los dispositivos que usa el ejemplo (teclado, PIC, luces…),
       // así el alumno no tiene que activarlos a mano desde la configuración.
-      const extras = showDevicesForProgram(ejemplo.contenido);
+      const extras = showDevicesForProgram(contenido);
       toast({
         title: `Ejemplo cargado: ${ejemplo.nombre}`,
         description:

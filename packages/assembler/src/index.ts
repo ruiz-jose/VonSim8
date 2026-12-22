@@ -5,6 +5,7 @@ import { GlobalStore } from "./global-store";
 import { Scanner } from "./lexer/scanner";
 import { Parser } from "./parser";
 import type { Data, InstructionStatement } from "./statements";
+import type { Syntax } from "./types";
 
 export type Program = {
   data: Data[];
@@ -29,13 +30,16 @@ export type AssembleResult = AssembleResultSuccess | AssembleResultError;
  * {@link https://vonsim.github.io/docs/cpu/assembly/ | documentation}.
  *
  * It should never throw an error, but it can return a list of errors.
+ *
+ * @param syntax How memory operands are written (see {@link Syntax}). Both
+ * syntaxes generate the same bytes.
  */
-export function assemble(source: string): AssembleResult {
+export function assemble(source: string, syntax: Syntax = "masm"): AssembleResult {
   try {
     const scanner = new Scanner(source);
     const tokens = scanner.scanTokens();
 
-    const parser = new Parser(tokens);
+    const parser = new Parser(tokens, syntax);
     const statements = parser.parse();
 
     const lastStatement = statements.at(-1);
@@ -110,5 +114,6 @@ export function assemble(source: string): AssembleResult {
 
 export type * from "./statements";
 export { unassigned } from "./statements";
+export * from "./syntax";
 export * from "./syscalls";
 export * from "./types";

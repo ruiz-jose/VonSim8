@@ -1,7 +1,7 @@
 ﻿import type { Language } from "@vonsim/common/i18n";
 import { z } from "zod";
 
-import { DATA_ON_LOAD_VALUES, LANGUAGES } from "./consts";
+import { DATA_ON_LOAD_VALUES, LANGUAGES, SYNTAXES } from "./consts";
 
 export const settingsSchema = z.object({
   /**
@@ -53,6 +53,12 @@ export const settingsSchema = z.object({
    * Interface language.
    */
   language: z.enum(LANGUAGES).catch(getDefaultLanguage),
+
+  /**
+   * Sintaxis del lenguaje ensamblador. Para cambiarla usar `changeSyntax`, que
+   * también convierte el programa abierto.
+   */
+  syntax: z.enum(SYNTAXES).catch("masm"),
 
   /**
    * Font size of the editor. Default is 14.

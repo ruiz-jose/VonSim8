@@ -1,3 +1,5 @@
+import { getSyntax } from "@/lib/syntax";
+
 import { CATALOG } from "./catalog";
 import type { HelpEntry } from "./catalog-types";
 import { programContext } from "./context";
@@ -35,11 +37,22 @@ export function explainLine(source: string, lineNumber: number): LineExplanation
     example = null; // una línea a medio escribir no debe romper la ficha
   }
 
+  let what = entry.what(line.operands, line.label);
+  const origin = line.operands[1] ?? "";
+  const pointed = values.addressOf(origin);
+  if (pointed) {
+    // "Copia el valor de `OFFSET x`" → "Copia la dirección de `x`"
+    const operand = origin.replace(/^OFFSET\s+/i, "");
+    what = what.replace(`el valor de \`${origin}\``, `la dirección de \`${operand}\``);
+    if (getSyntax() === "nasm" && example && !example.note)
+      example.note = `Sin corchetes, ${operand} es una dirección. Para usar el valor guardado ahí se escribe [${operand}].`;
+  }
+
   return {
     op: line.op,
     entry,
     line,
-    what: entry.what(line.operands, line.label),
+    what,
     changes: entry.changes(line.operands, line.label),
     example,
   };

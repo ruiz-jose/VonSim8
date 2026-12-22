@@ -153,20 +153,22 @@ export class UnaryInstruction extends InstructionStatement {
     }
 
     if (out.isDirectAddress()) {
-      if (out.size === "auto") {
+      const size = out.size === "auto" ? out.fallbackSize : out.size;
+      if (!size) {
         throw new AssemblerError("unknown-size").at(out);
       }
 
-      this.#initialOperation = { mode: "mem-direct", size: out.size, address: out.value };
+      this.#initialOperation = { mode: "mem-direct", size, address: out.value };
       return;
     }
 
     if (out.isIndirectAddress()) {
-      if (out.size === "auto") {
+      const size = out.size === "auto" ? out.fallbackSize : out.size;
+      if (!size) {
         throw new AssemblerError("unknown-size").at(out);
       }
 
-      this.#initialOperation = { mode: "mem-indirect", size: out.size };
+      this.#initialOperation = { mode: "mem-indirect", size };
       return;
     }
 
@@ -187,7 +189,7 @@ export class UnaryInstruction extends InstructionStatement {
       return;
     }
 
-    throw new AssemblerError("destination-cannot-be-immediate").at(out);
+    throw out.asDestinationError(store);
   }
 
   evaluateExpressions(store: GlobalStore): void {

@@ -50,6 +50,14 @@ export abstract class NumberExpression {
     return this.type === "binary-operation";
   }
 
+  /** Labels used in the expression, from left to right. */
+  labels(): Label[] {
+    if (this.isLabel()) return [this];
+    if (this.isUnaryOperation()) return this.right.labels();
+    if (this.isBinaryOperation()) return [...this.left.labels(), ...this.right.labels()];
+    return [];
+  }
+
   toJSON() {
     return {
       type: this.type,
@@ -100,6 +108,11 @@ class Label extends NumberExpression {
     readonly value: string,
     readonly offset: boolean,
     position: Position,
+    /**
+     * NASM: a label on its own is always its value: the address of a variable,
+     * the number of a constant or the address of an instruction.
+     */
+    readonly isPlainValue = false,
   ) {
     super(position);
   }
@@ -108,6 +121,8 @@ class Label extends NumberExpression {
     if (!store.labelExists(this.value)) {
       throw new AssemblerError("label-not-found", this.value).at(this.position);
     }
+
+    if (this.isPlainValue) return store.getLabelValue(this.value)!;
 
     const type = store.getLabelType(this.value)!;
 

@@ -1,6 +1,18 @@
 import type { TupleToUnion } from "type-fest";
 
 // #=========================================================================#
+// # Syntax                                                                  #
+// #=========================================================================#
+
+/**
+ * Estilo del lenguaje ensamblador:
+ * - `masm`: `MOV AL, x` lee el dato y `OFFSET x` da la dirección.
+ * - `nasm`: `MOV AL, [x]` lee el dato y `x` da la dirección.
+ */
+export const SYNTAXES = ["masm", "nasm"] as const;
+export type Syntax = TupleToUnion<typeof SYNTAXES>;
+
+// #=========================================================================#
 // # Registers                                                               #
 // #=========================================================================#
 

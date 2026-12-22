@@ -1,5 +1,9 @@
 # Lenguaje ensamblador
 
+::: tip
+Esta página usa la sintaxis MASM, la que viene por defecto. VonSim8 también acepta NASM: mirá [las diferencias](./masm-nasm).
+:::
+
 El lenguaje ensamblador (o lenguaje _assembly_) utilizado por el simulador se escribe de la siguiente manera:
 
 ```vonsim

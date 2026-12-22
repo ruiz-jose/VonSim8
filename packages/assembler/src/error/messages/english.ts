@@ -54,6 +54,11 @@ export const english = {
   // prettier-ignore
   "must-have-one-or-more-values": (directive: string) => `${directive} must have at least one value.`,
   // prettier-ignore
+  "nasm-missing-brackets": (label: string) => `"${label}" without brackets is an address, not a place to store data. In NASM, write [${label}].`,
+  // prettier-ignore
+  "nasm-no-offset": (label: string) => `NASM doesn't use OFFSET: the name alone is already the address. Write ${label}.`,
+  "nasm-no-ptr": (size: string) => `In NASM the size goes without PTR. Write just ${size}.`,
+  // prettier-ignore
   "occupied-address": (address: MemoryAddress) => `This instruction would be placed in address ${address}, which is already occupied.`,
   "offset-only-with-data-directive": "OFFSET can only be use with data directives.",
   // prettier-ignore

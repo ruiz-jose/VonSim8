@@ -11,10 +11,13 @@ import {
 import { Slider } from "@/components/ui/Slider";
 import { Switch } from "@/components/ui/Switch";
 import { stopAllAnimations } from "@/computer/shared/animate";
+import { useSimulation } from "@/computer/simulation";
+import { changeSyntax } from "@/editor/change-syntax";
 import { useTranslate } from "@/lib/i18n";
-import { HANDSHAKE_CONNECTIONS, PIO_CONNECTIONS, useSettings } from "@/lib/settings";
+import { HANDSHAKE_CONNECTIONS, PIO_CONNECTIONS, SYNTAXES, useSettings } from "@/lib/settings";
 import { defaultSettings } from "@/lib/settings/schema";
 import { isLightTheme, setTheme } from "@/lib/theme";
+import { toast } from "@/lib/toast";
 
 export const settingsOpenAtom = atom(false);
 
@@ -27,6 +30,8 @@ function getTimerFrequency(clockSpeedMs: number): string {
 export function Settings({ className }: { className?: string }) {
   const translate = useTranslate();
   const [settings, setSettings] = useSettings();
+  const { status } = useSimulation();
+  const stopped = status.type === "stopped";
 
   return (
     <div className={clsx("overflow-auto scrollbar-stone-700", className)}>
@@ -48,6 +53,43 @@ export function Settings({ className }: { className?: string }) {
           checked={isLightTheme()}
           onCheckedChange={value => setTheme(value ? "light" : "dark")}
         />
+      </Setting>
+
+      <Setting>
+        <SettingInfo>
+          <SettingTitle>
+            <span className="icon-[lucide--brackets] size-6" />
+            {translate("settings.syntax.label")}
+          </SettingTitle>
+          <SettingSubtitle>
+            {translate("settings.syntax.description")}
+            {!stopped && ` ${translate("settings.syntax.stopFirst")}`}
+          </SettingSubtitle>
+        </SettingInfo>
+
+        <Select
+          value={settings.syntax}
+          disabled={!stopped}
+          onValueChange={(value: (typeof SYNTAXES)[number]) => {
+            changeSyntax(value);
+            toast({
+              title: translate("settings.syntax.converted", value.toUpperCase()),
+              description: translate("settings.syntax.converted-description"),
+              variant: "info",
+            });
+          }}
+        >
+          <SelectTrigger className="w-32" data-testid="syntax-select">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SYNTAXES.map(value => (
+              <SelectItem key={value} value={value}>
+                {value.toUpperCase()}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Setting>
 
       <Setting>
@@ -509,6 +551,8 @@ export function Settings({ className }: { className?: string }) {
               ...defaultSettings,
               // Keep language because, why would you want to reset it?
               language: prev.language,
+              // Keep syntax because the program in the editor is written in it
+              syntax: prev.syntax,
               // Keep devices because it could break the simulation
               devices: prev.devices,
             }))
