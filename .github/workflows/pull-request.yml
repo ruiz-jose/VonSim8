@@ -18,7 +18,6 @@ concurrency:
 
 env:
   NODE_VERSION: "22"
-  PNPM_VERSION: "10"
 
 jobs:
   # Job de análisis de código
@@ -28,19 +27,17 @@ jobs:
 
     steps:
       - name: 📥 Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Necesario para análisis de cambios
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: 📦 Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v6
 
       - name: 📋 Install dependencies
         run: pnpm install --frozen-lockfile
@@ -64,17 +61,15 @@ jobs:
 
     steps:
       - name: 📥 Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: 📦 Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v6
 
       - name: 📋 Install dependencies
         run: pnpm install --frozen-lockfile
@@ -86,7 +81,7 @@ jobs:
         run: pnpm test:coverage
 
       - name: 📈 Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           directory: ./coverage/
           fail_ci_if_error: false
@@ -99,17 +94,15 @@ jobs:
 
     steps:
       - name: 📥 Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: 📦 Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v6
 
       - name: 📋 Install dependencies
         run: pnpm install --frozen-lockfile
@@ -118,7 +111,7 @@ jobs:
         run: pnpm build
 
       - name: 📋 Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pr-build-${{ github.event.number }}
           path: dist/
@@ -140,7 +133,7 @@ jobs:
 
     steps:
       - name: 📊 Generate PR Summary
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             // Antes se buscaban los check runs por id de job, pero GitHub los
@@ -207,7 +200,7 @@ jobs:
             }
 
       - name: 🏷️ Add labels
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             // Antes se buscaban los check runs por id de job, pero GitHub los
