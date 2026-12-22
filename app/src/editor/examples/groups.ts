@@ -2,83 +2,160 @@
 // Cada grupo lista los archivos de `ejemplos` en el orden en que conviene verlos.
 import { ejemplos } from "./examples";
 
-export type Ejemplo = (typeof ejemplos)[number];
+export type Ejemplo = (typeof ejemplos)[number] & {
+  /** Qué hace o qué muestra el programa, en una línea. */
+  resumen: string;
+};
 
-export type GrupoEjemplos = {
+export type ColoresGrupo = {
+  /** Fondo y color del ícono del grupo. */
+  icono: string;
+  /** Borde y fondo del grupo abierto. */
+  abierto: string;
+  /** Número del ejemplo. */
+  numero: string;
+};
+
+type InfoGrupo = {
   titulo: string;
   /** Qué se trabaja en el grupo, en pocas palabras. */
   temas: string;
   /** Ícono de lucide (clase de Tailwind iconify). */
   icono: string;
-  ejemplos: Ejemplo[];
+  /** Clases literales para que Tailwind las encuentre. */
+  colores: ColoresGrupo;
 };
 
-const definicion: { titulo: string; temas: string; icono: string; archivos: string[] }[] = [
+export type GrupoEjemplos = InfoGrupo & { ejemplos: Ejemplo[] };
+
+/**
+ * Los colores siguen la paleta de la memoria (código azul, datos verde, pila
+ * amarillo, teclado y pantalla fucsia); el resto usa tonos que no se confunden
+ * con esos.
+ */
+const definicion: (InfoGrupo & {
+  /** Archivo y resumen de cada ejemplo. */
+  archivos: [archivo: string, resumen: string][];
+})[] = [
   {
     titulo: "Ciclo de instrucción",
-    temas: "Búsqueda y ejecución, modos de direccionamiento",
+    temas: "Búsqueda, ejecución y direccionamiento",
     icono: "icon-[lucide--refresh-cw]",
+    colores: {
+      icono: "bg-blue-500/20 text-blue-300",
+      abierto: "border-blue-500/40 bg-blue-500/5",
+      numero: "bg-blue-500/20 text-blue-200",
+    },
     archivos: [
-      "ciclo_instruccion.asm",
-      "ciclo_registro_inmediato.asm",
-      "ciclo_directo.asm",
-      "ciclo_indirecto.asm",
+      ["ciclo_instruccion.asm", "Empezá por acá: qué hace la CPU en cada ciclo"],
+      ["ciclo_registro_inmediato.asm", "El dato está en la CPU o en la instrucción"],
+      ["ciclo_directo.asm", "La instrucción trae la dirección del dato"],
+      ["ciclo_indirecto.asm", "BL guarda la dirección del dato"],
     ],
   },
   {
     titulo: "Datos, aritmética y decisiones",
-    temas: "Variables, MOV, ADD, SUB, MUL, CMP, flags y saltos condicionales",
+    temas: "Variables, cuentas, flags y saltos",
     icono: "icon-[lucide--calculator]",
-    archivos: ["sumador.asm", "sumarsiiguales.asm", "sumarsimenor.asm", "multiplicar.asm"],
+    colores: {
+      icono: "bg-emerald-500/20 text-emerald-300",
+      abierto: "border-emerald-500/40 bg-emerald-500/5",
+      numero: "bg-emerald-500/20 text-emerald-200",
+    },
+    archivos: [
+      ["sumador.asm", "Suma dos variables: z = x + y"],
+      ["sumarsiiguales.asm", "Decide con SUB, el flag Z y JZ"],
+      ["sumarsimenor.asm", "Decide con CMP, el flag C y JC"],
+      ["multiplicar.asm", "El resultado ocupa dos registros: DL y AL"],
+    ],
   },
   {
     titulo: "Bucles y vectores",
-    temas: "Repeticiones, contadores y recorrido de memoria con BL",
+    temas: "Repetir y recorrer la memoria con BL",
     icono: "icon-[lucide--repeat]",
-    archivos: ["bucle_condicion.asm", "maximo_vector.asm"],
+    colores: {
+      icono: "bg-cyan-500/20 text-cyan-300",
+      abierto: "border-cyan-500/40 bg-cyan-500/5",
+      numero: "bg-cyan-500/20 text-cyan-200",
+    },
+    archivos: [
+      ["bucle_condicion.asm", "Suma los números del 1 al 9"],
+      ["maximo_vector.asm", "Busca el número más grande entre diez"],
+    ],
   },
   {
     titulo: "Pila y subrutinas",
     temas: "PUSH, POP, CALL y RET",
     icono: "icon-[lucide--layers]",
-    archivos: ["pila_push_pop.asm", "pila_call_ret.asm", "ciclo_saltos.asm"],
+    colores: {
+      icono: "bg-yellow-500/20 text-yellow-300",
+      abierto: "border-yellow-500/40 bg-yellow-500/5",
+      numero: "bg-yellow-500/20 text-yellow-200",
+    },
+    archivos: [
+      ["pila_push_pop.asm", "El último dato que entra es el primero que sale"],
+      ["pila_call_ret.asm", "Llama a una subrutina que duplica AL"],
+      ["ciclo_saltos.asm", "Cómo cambia IP con JMP, CALL y RET"],
+    ],
   },
   {
     titulo: "Pantalla y teclado",
-    temas: "Servicios del sistema: INT 7 (mostrar) e INT 6 (leer)",
+    temas: "Mostrar con INT 7 y leer con INT 6",
     icono: "icon-[lucide--monitor]",
-    archivos: ["holamundo.asm", "ingresar_caracter.asm"],
+    colores: {
+      icono: "bg-fuchsia-500/20 text-fuchsia-300",
+      abierto: "border-fuchsia-500/40 bg-fuchsia-500/5",
+      numero: "bg-fuchsia-500/20 text-fuchsia-200",
+    },
+    archivos: [
+      ["holamundo.asm", "Escribe «Hola!» en la pantalla"],
+      ["ingresar_caracter.asm", "Espera una tecla y guarda su código ASCII"],
+    ],
   },
   {
     titulo: "Entrada/salida por puertos",
-    temas: "IN y OUT: luces, display, llaves e impresora con sondeo",
+    temas: "IN y OUT con luces, llaves e impresora",
     icono: "icon-[lucide--cable]",
+    colores: {
+      icono: "bg-orange-500/20 text-orange-300",
+      abierto: "border-orange-500/40 bg-orange-500/5",
+      numero: "bg-orange-500/20 text-orange-200",
+    },
     archivos: [
-      "semaforo.asm",
-      "control_leds.asm",
-      "display_7_segmentos.asm",
-      "leer_contrasena.asm",
-      "impresora_sondeo.asm",
+      ["semaforo.asm", "Cambia las luces de un semáforo"],
+      ["control_leds.asm", "Prende una luz sí y una no"],
+      ["display_7_segmentos.asm", "Cuenta de 0 a 9 en el display"],
+      ["leer_contrasena.asm", "Las luces se prenden si acertás las llaves"],
+      ["impresora_sondeo.asm", "Pregunta si la impresora está libre e imprime"],
     ],
   },
   {
     titulo: "Interrupciones",
-    temas:
-      "Vector de interrupciones, INT, IRET, división por cero, PIC, teclado, timer e impresora",
+    temas: "Vector, INT, IRET, PIC y dispositivos",
     icono: "icon-[lucide--zap]",
+    colores: {
+      icono: "bg-rose-500/20 text-rose-300",
+      abierto: "border-rose-500/40 bg-rose-500/5",
+      numero: "bg-rose-500/20 text-rose-200",
+    },
     archivos: [
-      "pila_int_iret.asm",
-      "division_por_cero.asm",
-      "contador_press.asm",
-      "timer_mensaje.asm",
-      "impresora_interrupcion.asm",
+      ["pila_int_iret.asm", "Qué se guarda en la pila al interrumpir"],
+      ["division_por_cero.asm", "La CPU se interrumpe a sí misma"],
+      ["contador_press.asm", "Cada tecla interrumpe y suma 1"],
+      ["timer_mensaje.asm", "Muestra «hola» a los 10 segundos"],
+      ["impresora_interrupcion.asm", "La impresora avisa cuando está lista"],
     ],
   },
   {
     titulo: "Acceso directo a memoria (DMA)",
-    temas: "El DMA copia bytes sin la CPU: HOLD, HLDA y aviso por interrupción",
+    temas: "Copiar bytes sin la CPU",
     icono: "icon-[lucide--arrow-left-right]",
-    archivos: ["dma_copiar.asm"],
+    colores: {
+      icono: "bg-violet-500/20 text-violet-300",
+      abierto: "border-violet-500/40 bg-violet-500/5",
+      numero: "bg-violet-500/20 text-violet-200",
+    },
+    archivos: [["dma_copiar.asm", "Copia «HOLA» mientras la CPU hace otra cosa"]],
   },
 ];
 
@@ -86,10 +163,10 @@ const porArchivo = new Map(ejemplos.map(e => [e.filename, e]));
 
 export const gruposEjemplos: GrupoEjemplos[] = definicion.map(({ archivos, ...grupo }) => ({
   ...grupo,
-  ejemplos: archivos.map(archivo => {
+  ejemplos: archivos.map(([archivo, resumen]) => {
     const ejemplo = porArchivo.get(archivo);
     if (!ejemplo) throw new Error(`Ejemplo no encontrado: ${archivo}`);
-    return ejemplo;
+    return { ...ejemplo, resumen };
   }),
 }));
 
