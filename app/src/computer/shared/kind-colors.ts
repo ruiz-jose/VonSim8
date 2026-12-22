@@ -18,10 +18,12 @@ export type KindColors = {
   name: string;
   /** Explicación breve (título de la leyenda). */
   description: string;
-  /** Borde izquierdo de una celda de memoria. */
-  border: string;
-  /** Rótulo pequeño dentro de la celda (mnemónico, variable...). */
+  /** Ícono o rótulo con fondo pleno (ventana emergente). */
   badge: string;
+  /** Fondo y borde de una celda de memoria con este contenido. */
+  cell: string;
+  /** Texto del rótulo de una celda de memoria. */
+  label: string;
   /** Punto de color de la leyenda. */
   dot: string;
 };
@@ -30,29 +32,33 @@ export const kindColors: Record<ContentKind, KindColors> = {
   code: {
     name: "Código",
     description: "Instrucciones del programa",
-    border: "border-l-4 border-l-blue-500",
     badge: "bg-blue-900/80 text-blue-200",
+    cell: "border-blue-600/70 bg-blue-900/50",
+    label: "text-blue-200",
     dot: "bg-blue-500",
   },
   data: {
     name: "Datos",
     description: "Variables definidas con DB",
-    border: "border-l-4 border-l-emerald-500",
     badge: "bg-emerald-900/80 text-emerald-200",
+    cell: "border-emerald-600/70 bg-emerald-900/50",
+    label: "text-emerald-200",
     dot: "bg-emerald-500",
   },
   stack: {
     name: "Pila",
     description: "Lo guardado con PUSH, CALL o INT, entre SP y el fondo (FFh)",
-    border: "border-l-4 border-l-yellow-500",
     badge: "bg-yellow-500 text-stone-900",
+    cell: "border-yellow-600/70 bg-yellow-900/50",
+    label: "text-yellow-200",
     dot: "bg-yellow-400",
   },
   io: {
     name: "E/S",
     description: "Vector de interrupciones y rutinas de teclado y pantalla",
-    border: "border-l-4 border-l-fuchsia-500",
     badge: "bg-fuchsia-600 text-white",
+    cell: "border-fuchsia-600/70 bg-fuchsia-900/50",
+    label: "text-fuchsia-200",
     dot: "bg-fuchsia-500",
   },
 };

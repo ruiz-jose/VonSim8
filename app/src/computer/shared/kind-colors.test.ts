@@ -11,7 +11,7 @@ describe("kindColors", () => {
   });
 
   it("pinta el vector y las rutinas de teclado y pantalla con el color de E/S", () => {
-    expect(vectorRoutineStyles.keyboard.border).toBe(kindColors.io.border);
-    expect(vectorRoutineStyles.screen.border).toBe(kindColors.io.border);
+    expect(vectorRoutineStyles.keyboard.cell).toBe(kindColors.io.cell);
+    expect(vectorRoutineStyles.screen.cell).toBe(kindColors.io.cell);
   });
 });
