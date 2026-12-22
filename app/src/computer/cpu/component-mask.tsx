@@ -14,6 +14,13 @@
 /** Contorno de la ALU: el mismo path que dibuja ALU.tsx. Las entradas están en y 85 y 145. */
 export const ALU_SHAPE = "M 180 48 V 98 L 204 115 L 180 132 V 182 L 280 142 V 88 Z";
 
+/** Casilleros de los operandos y del resultado de la ALU (ver ALU.tsx). */
+const ALU_CHIPS = [
+  { x: 98, y: 70, width: 72 },
+  { x: 98, y: 130, width: 72 },
+  { x: 288, y: 100, width: 84 },
+];
+
 /** Tamaño de los registros (ver CpuRegister.tsx). */
 const REGISTER_WIDTH = 64;
 const REGISTER_HEIGHT = 32;
@@ -63,7 +70,11 @@ export function CpuComponentsMask({
         {/* ALU */}
         <path d={ALU_SHAPE} fill="black" stroke="black" strokeWidth={2} strokeLinejoin="round" />
         {/* FLAGS: franja por donde pasa la línea que baja de la ALU al IR */}
-        <rect x={236} y={194} width={28} height={32} rx={8} fill="black" />
+        <rect x={236} y={193} width={28} height={36} rx={8} fill="black" />
+        {/* Operandos y resultado de la ALU */}
+        {ALU_CHIPS.map(({ x, y, width }) => (
+          <rect key={`${x}-${y}`} x={x} y={y} width={width} height={30} rx={10} fill="black" />
+        ))}
         {/* Registros */}
         {registerBoxes({ showid, showSP, showri }).map(({ x, y }) => (
           <rect
