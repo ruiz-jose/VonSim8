@@ -20,6 +20,7 @@ import { useAtomValue } from "jotai";
 import { cpuRegisterAnchor, tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import { animated, getSpring } from "@/computer/shared/springs";
 
+import { BusNode, BusTip, BusTrack } from "./BusTrack";
 import { CpuComponentsMask } from "./component-mask";
 import type { PhysicalRegister } from "./state";
 import { cycleAtom } from "./state";
@@ -29,9 +30,9 @@ type Node = { position: [x: number, y: number] };
 const dataBus = new UndirectedGraph<Node>({ allowSelfLoops: false });
 
 // These are the endpoints of the bus
-dataBus.addNode("MBR", { position: [615, 249] }); // Actualizado centro del MBR a x=615
-dataBus.addNode("MBR bottom", { position: [615, 274] }); // Nodo de salida inferior - coincide con línea gris estática
-dataBus.addNode("MBR reg input", { position: [595, 249] }); // Nodo de entrada desde registros al MBR (1cm antes del MBR)
+dataBus.addNode("MBR", { position: [600, 250] });
+dataBus.addNode("MBR bottom", { position: [590, 250] });
+dataBus.addNode("MBR reg input", { position: [590, 250] });
 dataBus.addNode("AL", { position: [455, 45] }); // Ajustado para el centro del registro de 8 bits
 dataBus.addNode("BL", { position: [455, 85] }); // Ajustado para el centro del registro de 8 bits
 dataBus.addNode("CL", { position: [455, 125] }); // Ajustado para el centro del registro de 8 bits
@@ -61,36 +62,36 @@ dataBus.addNode("bleft2", { position: [90, 16] });
 dataBus.addNode("bleft3", { position: [90, 85] });
 
 // These are the intermediate nodes
-dataBus.addNode("CL join", { position: [425, 125] }); // Ajustado para conectar con el registro de 8 bits
-dataBus.addNode("AL join", { position: [425, 45] }); // Ajustado para conectar con el registro de 8 bits
-dataBus.addNode("BL join", { position: [425, 85] }); // Ajustado para conectar con el registro de 8 bits
-dataBus.addNode("MBR top", { position: [615, 215] }); // Nodo de entrada superior - más arriba para simular entrada
-dataBus.addNode("DL join", { position: [425, 165] }); // Ajustado para conectar con el registro de 8 bits
-dataBus.addNode("id join", { position: [425, 205] }); // Alineado con AL join
+dataBus.addNode("CL join", { position: [390, 125] });
+dataBus.addNode("AL join", { position: [390, 45] });
+dataBus.addNode("BL join", { position: [390, 85] });
+dataBus.addNode("MBR top", { position: [590, 250] });
+dataBus.addNode("DL join", { position: [390, 165] });
+dataBus.addNode("id join", { position: [390, 205] });
 dataBus.addNode("data mbr join", { position: [390, 250] });
 // Nodos intermedios para conexión con ángulos de 90 grados desde registros al MBR
 dataBus.addNode("mbr approach horizontal", { position: [580, 250] }); // Punto horizontal antes del MBR (1cm antes)
-dataBus.addNode("mbr approach vertical", { position: [580, 215] }); // Punto vertical para subir hacia MBR top
-dataBus.addNode("mbr top approach", { position: [600, 215] }); // Punto de aproximación hacia la entrada superior (más a la derecha)
-dataBus.addNode("mbr top entry", { position: [615, 215] }); // Punto de entrada específico a MBR top (coincide con MBR top)
+dataBus.addNode("mbr approach vertical", { position: [580, 250] });
+dataBus.addNode("mbr top approach", { position: [585, 250] });
+dataBus.addNode("mbr top entry", { position: [590, 250] });
 // Nodos para la ruta MBR bottom → IR siguiendo el camino del bus gris
-dataBus.addNode("mbr bottom exit", { position: [615, 285] }); // Punto de salida inferior (siguiendo bus gris)
-dataBus.addNode("mbr to bus horizontal", { position: [585, 285] }); // Punto donde se conecta con el bus horizontal
-dataBus.addNode("mbr to bus join", { position: [585, 250] }); // Punto donde sube al bus principal horizontal
+dataBus.addNode("mbr bottom exit", { position: [590, 250] });
+dataBus.addNode("mbr to bus horizontal", { position: [585, 250] });
+dataBus.addNode("mbr to bus join", { position: [585, 250] });
 dataBus.addNode("mbr to cpu center", { position: [390, 250] }); // Punto en el centro de la CPU (data mbr join)
 dataBus.addNode("mbr to ir horizontal", { position: [250, 250] }); // Punto horizontal hacia IR (siguiendo línea gris 390->250)
 dataBus.addNode("mbr to ir vertical end", { position: [250, 272] }); // Final de la línea gris vertical
 dataBus.addNode("mbr to ir approach", { position: [250, 275] }); // Punto de aproximación a IR (directamente al centro del registro IR)
 // Nodos para la ruta MBR bottom → ri siguiendo el mismo camino inicial que MBR→IR
-dataBus.addNode("mbr to ri vertical", { position: [425, 388] }); // Punto donde baja hacia ri desde el centro de CPU
-dataBus.addNode("SP join", { position: [425, 309] });
+dataBus.addNode("mbr to ri vertical", { position: [390, 388] });
+dataBus.addNode("SP join", { position: [390, 309] });
 dataBus.addNode("IP join", { position: [390, 349] }); // Alineado con data mbr join y NodoRegIn
-dataBus.addNode("ri join", { position: [425, 388] });
+dataBus.addNode("ri join", { position: [390, 388] });
 dataBus.addNode("MAR join1", { position: [550, 388] });
 dataBus.addNode("MAR join2", { position: [550, 349] });
-dataBus.addNode("result mbr join", { position: [370, 250] });
+dataBus.addNode("result mbr join", { position: [390, 250] });
 dataBus.addNode("FLAGS mbr join", { position: [250, 250] }); // FLAGS sigue a la izquierda
-dataBus.addNode("left join", { position: [30, 85] });
+dataBus.addNode("left join", { position: [90, 85] });
 dataBus.addNode("right join", { position: [90, 145] });
 dataBus.addNode("operands mbr join", { position: [90, 250] });
 dataBus.addNode("outr mbr join", { position: [550, 250] });
@@ -103,20 +104,20 @@ dataBus.addNode("BL out", { position: [483, 85] }); // Lado izquierdo del regist
 dataBus.addNode("CL out", { position: [483, 125] }); // Lado izquierdo del registro CL
 dataBus.addNode("DL out", { position: [483, 165] }); // Lado izquierdo del registro DL
 dataBus.addNode("id out", { position: [483, 205] }); // Lado izquierdo del registro id
-dataBus.addNode("MBR out", { position: [626, 249] }); // Nodo de salida de MBR
+dataBus.addNode("MBR out", { position: [595, 250] });
 dataBus.addNode("MBR out join", { position: [550, 250] }); // Nodo de unión de salida de MBR
 dataBus.addNode("SP out", { position: [510, 309] });
 dataBus.addNode("IP out", { position: [510, 349] }); // Más a la derecha, borde derecho del registro IP
 dataBus.addNode("IP out join", { position: [550, 349] });
-dataBus.addNode("ri out join", { position: [525, 388] });
-dataBus.addNode("SP out join", { position: [525, 309] });
+dataBus.addNode("ri out join", { position: [550, 388] });
+dataBus.addNode("SP out join", { position: [550, 309] });
 
 // Añadir nodos de unión para los buses de salida en la parte posterior de los registros
-dataBus.addNode("AL out join", { position: [525, 45] }); // 60 unidades a la derecha de AL out
-dataBus.addNode("BL out join", { position: [525, 85] }); // 60 unidades a la derecha de BL out
-dataBus.addNode("CL out join", { position: [525, 125] }); // 60 unidades a la derecha de CL out
-dataBus.addNode("DL out join", { position: [525, 165] }); // 60 unidades a la derecha de DL out
-dataBus.addNode("id out join", { position: [521, 205] }); // 60 unidades a la derecha de id out
+dataBus.addNode("AL out join", { position: [550, 45] });
+dataBus.addNode("BL out join", { position: [550, 85] });
+dataBus.addNode("CL out join", { position: [550, 125] });
+dataBus.addNode("DL out join", { position: [550, 165] });
+dataBus.addNode("id out join", { position: [550, 205] });
 
 dataBus.addUndirectedEdge("AL", "AL out");
 dataBus.addUndirectedEdge("BL", "BL out");
@@ -130,7 +131,6 @@ dataBus.addUndirectedEdge("SP", "SP out");
 // Crear las aristas necesarias para conectar estos nodos de unión con los buses de salida
 dataBus.addUndirectedEdge("AL out", "AL out join");
 dataBus.addUndirectedEdge("BL out", "BL out join");
-dataBus.addUndirectedEdge("BL out", "mbr approach horizontal"); // Conexión directa para ruta BL→MBR evitando NodoRegIn
 dataBus.addUndirectedEdge("CL out", "CL out join");
 dataBus.addUndirectedEdge("DL out", "DL out join");
 dataBus.addUndirectedEdge("id out", "id out join");
@@ -195,7 +195,6 @@ dataBus.addUndirectedEdge("MBR", "data mbr join");
 dataBus.addUndirectedEdge("MBR", "MBR top"); // Conectar MBR centro con MBR superior
 dataBus.addUndirectedEdge("MBR", "MBR bottom"); // Conectar MBR centro con MBR inferior
 dataBus.addUndirectedEdge("MBR", "MBR reg input"); // Conectar MBR centro con entrada desde registros
-dataBus.addUndirectedEdge("NodoRegOut", "MBR reg input"); // Conexión directa para escritura de registros a memoria
 // Conexiones para entrada al MBR por la parte superior (simplificado)
 dataBus.addUndirectedEdge("outr mbr join", "mbr approach horizontal"); // Desde outr mbr join hacia el punto horizontal
 dataBus.addUndirectedEdge("mbr approach horizontal", "mbr approach vertical"); // Ángulo 90° hacia arriba
@@ -257,12 +256,12 @@ dataBus.addUndirectedEdge("NodoRegOutRight", "outr mbr join");
 
 // Nodos virtuales para separar horizontalmente el tramo NodoRegOut -> outr mbr join
 // Nodo para right (a la izquierda, 10px a la izquierda del centro)
-dataBus.addNode("NodoRegOutToRight", { position: [540, 115] });
+dataBus.addNode("NodoRegOutToRight", { position: [550, 115] });
 dataBus.addUndirectedEdge("NodoRegOut", "NodoRegOutToRight");
 dataBus.addUndirectedEdge("NodoRegOutToRight", "outr mbr join");
 // Nodo para left (a la derecha, 10px a la derecha del centro)
-dataBus.addNode("outr mbr join left", { position: [560, 250] });
-dataBus.addNode("NodoRegOutToLeft", { position: [560, 115] });
+dataBus.addNode("outr mbr join left", { position: [550, 250] });
+dataBus.addNode("NodoRegOutToLeft", { position: [550, 115] });
 dataBus.addUndirectedEdge("outr mbr join left", "NodoRegOutToLeft");
 dataBus.addUndirectedEdge("NodoRegOutToLeft", "NodoRegOut");
 
@@ -422,8 +421,8 @@ function computeDataPath(
   });
   if (normalizedFrom === "ri" && normalizedTo === "MAR" && mode === "mem<-imd") {
     // Ruta directa desde ri hasta MAR para instrucciones con modo directo e inmediato
-    console.log("🎯 Usando ruta especial ri → MAR:", "M 455 388 H 550 V 348 H 580");
-    return "M 455 388  H 480 H 525 L 550 V 348 H 580";
+    console.log("🎯 Usando ruta especial ri → MAR:", "M 455 388 H 550 V 349 H 600");
+    return "M 455 388 H 550 V 349 H 600";
   }
 
   // Código anterior deshabilitado eliminado - reemplazado por la ruta directa más abajo
@@ -432,7 +431,7 @@ function computeDataPath(
   if (normalizedFrom === "ri" && normalizedTo === "left end") {
     console.log("🎯 Usando ruta especial ri → left end");
     // Ruta: ri → ri out → ri out join → NodoRegOut → bleft1 → bleft2 → bleft3 → left → left end
-    return "M 455 388 H 480 H 550 H 590 V 250 H 30 V 85 H 125 H 220";
+    return "M 455 388 H 550 V 16 H 90 V 85 H 220";
   }
 
   // Path especial: ri -> right end para animaciones simultáneas
@@ -457,8 +456,7 @@ function computeDataPath(
   if (normalizedFrom === "FLAGS" && normalizedTo === "MBR") {
     console.log("🎯 Usando ruta FLAGS → MBR pasando por secuencia completa de nodos");
     // Ruta: FLAGS → FLAGS mbr join → data mbr join → outr mbr join → mbr approach horizontal → mbr approach vertical → mbr top approach → mbr top entry → MBR top → MBR
-    // Posiciones: FLAGS [250, 225] → FLAGS mbr join [250, 250] → data mbr join [390, 250] → outr mbr join [550, 250] → mbr approach horizontal [580, 250] → mbr approach vertical [580, 215] → mbr top approach [600, 215] → mbr top entry [615, 215] → MBR top [615, 215] → MBR [615, 249]
-    return "M 250 225 L 250 250 L 390 250 L 550 250 L 580 250 L 580 215 L 600 215 L 615 215 L 615 215 L 615 249";
+    return "M 250 225 V 250 H 600";
   }
 
   // CASO ESPECIAL PRIORITARIO: MBR → IR (debe ejecutarse ANTES que cualquier otra lógica)
@@ -532,37 +530,19 @@ function computeDataPath(
       "left end", // Terminar en la entrada izquierda de la ALU
     ];
   } else if (normalizedTo === "right") {
-    // Si es MBR → right, bajar primero y luego ir a la derecha, evitando la altura de salidas de registros
-    if (normalizedFrom === "MBR") {
-      // Añadimos un nodo virtual para el desvío hacia abajo (por ejemplo, x=620, y=300)
-      const downNode = "MBR_down300";
-      if (!dataBus.hasNode(downNode)) {
-        dataBus.addNode(downNode, { position: [620, 300] });
-        dataBus.addUndirectedEdge("MBR", downNode);
-      }
-      // Ahora ir a la derecha (x=125, y=300), luego subir a right
-      const rightNode = "MBR_right125_300";
-      if (!dataBus.hasNode(rightNode)) {
-        dataBus.addNode(rightNode, { position: [125, 300] });
-        dataBus.addUndirectedEdge(downNode, rightNode);
-      }
-      // Finalmente subir a right (iniciando desde MBR bottom)
-      path = ["MBR bottom", "MBR", downNode, rightNode, "right", "right end"];
-    } else {
-      path = [
-        normalizedFrom,
-        `${normalizedFrom} out`,
-        `${normalizedFrom} out join`,
-        "NodoRegOut",
-        "outr mbr join",
-        "mbr reg join",
-        "IR mbr join",
-        "operands mbr join",
-        "right join",
-        "right",
-        "right end",
-      ];
-    }
+    path = [
+      normalizedFrom,
+      `${normalizedFrom} out`,
+      `${normalizedFrom} out join`,
+      "NodoRegOut",
+      "outr mbr join",
+      "mbr reg join",
+      "IR mbr join",
+      "operands mbr join",
+      "right join",
+      "right",
+      "right end",
+    ];
   } else if (normalizedFrom === "BL" && normalizedTo === "ri") {
     // Caso específico: BL → ri (pero la animación va a MAR)
     // Ruta especial: BL → BL out → BL out join → NodoRegOut → outr mbr join → MAR join2 → MAR
@@ -640,21 +620,6 @@ function computeDataPath(
       `🎯 Path definido para MBR → ${normalizedTo} (animación desde MBR bottom, pasando por bus gris y nodos de entrada):`,
       path,
     );
-  } else if (normalizedFrom === "BL" && normalizedTo === "MBR") {
-    // Caso específico: BL → MBR (evitar NodoRegIn y mbr reg join)
-    // Ruta directa: BL → BL out → mbr approach horizontal → mbr approach vertical → mbr top approach → mbr top entry → MBR top → MBR
-    console.log("🎯 Caso específico BL → MBR detectado - evitando NodoRegIn y mbr reg join");
-    path = [
-      "BL",
-      "BL out",
-      "mbr approach horizontal",
-      "mbr approach vertical",
-      "mbr top approach",
-      "mbr top entry",
-      "MBR top",
-      "MBR",
-    ];
-    console.log("🎯 Path definido para BL → MBR:", path);
   } else if (
     registers.includes(normalizedFrom) &&
     normalizedTo === "MBR" &&
@@ -845,7 +810,7 @@ function computeDataPath(
   if (normalizedFrom === "ri" && normalizedTo === "IP") {
     // Ruta: ri → ri out → ri out join → outr mbr join (bus central a altura MBR) → mbr reg join → NodoRegIn → IP join → IP
     console.log("🎯 Usando ruta especial ri → IP pasando por bus central a altura MBR");
-    return "M 455 388 H 480 H 525 L 550 349 V 250 H 390 V 349 H 455";
+    return "M 455 388 H 550 V 250 H 390 V 349 H 455";
   }
 
   // Resto de la lógica específica de instrucciones usando nombres normalizados
@@ -882,7 +847,7 @@ function computeDataPath(
     (instruction === "INT" || instruction === "CALL")
   ) {
     // Ruta IP → MBR entrando por la parte superior (como memoria → MBR)
-    return "M 455 349 H 550 V 233 H 615 V 249";
+    return "M 455 349 H 550 V 250 H 600";
   }
 
   if (path.length === 0) {
@@ -898,14 +863,16 @@ function computeDataPath(
     }
   }
 
-  // Generar el path SVG
-  const start = dataBus.getNodeAttribute(path[0], "position");
-  let d = `M ${start[0]} ${start[1]}`;
-
-  for (let i = 1; i < path.length; i++) {
-    const [x, y] = dataBus.getNodeAttribute(path[i], "position");
-    d += ` L ${x} ${y}`;
+  // Generar el path SVG. Los nodos alineados con el anterior y el siguiente no
+  // hacen falta, y a veces obligarían a ir y volver por el mismo tramo.
+  const points: Node["position"][] = [];
+  for (const node of path) {
+    const [x, y] = dataBus.getNodeAttribute(node, "position");
+    const [a, b] = points.slice(-2);
+    if (a && b && ((a[0] === b[0] && b[0] === x) || (a[1] === b[1] && b[1] === y))) points.pop();
+    points.push([x, y]);
   }
+  const d = points.map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x} ${y}`).join(" ");
 
   console.log("🎯 generateDataPath retornando:", d);
   console.log("🎯 Path completo:", path);
@@ -917,28 +884,11 @@ function computeDataPath(
 }
 
 /**
- * Genera la ruta MBR→MAR desde el punto de salida inferior del MBR
- * Para mantener consistencia con otras animaciones que salen del MBR
+ * Genera la ruta MBR→MAR: sale por la izquierda del MBR y baja hasta el MAR.
  * Sigue exactamente el bus gris de la CPU sin salirse de él
  */
 export function generateMBRtoMARPath(): string {
-  // Ruta: MBR bottom → mbr bottom exit → mbr to bus horizontal → mbr to bus join → outr mbr join → MAR join2 → MAR
-  // Esta ruta sigue exactamente el camino del bus gris interno de la CPU
-  const mbrBottom = [615, 274]; // MBR bottom
-  const mbrBottomExit = [615, 285]; // mbr bottom exit
-  const mbrToBusHorizontal = [580, 285]; // mbr to bus horizontal
-  const mbrToBusJoin = [580, 250]; // mbr to bus join (punto donde sube al bus principal)
-  const outrMbrJoin = [550, 250]; // outr mbr join (nodo central del bus)
-  const marJoin2 = [550, 349]; // MAR join2
-  const mar = [630, 349]; // MAR (centrado en el registro MAR)
-
-  return tagPathTarget(
-    tagPathSource(
-      `M ${mbrBottom[0]} ${mbrBottom[1]} L ${mbrBottomExit[0]} ${mbrBottomExit[1]} L ${mbrToBusHorizontal[0]} ${mbrToBusHorizontal[1]} L ${mbrToBusJoin[0]} ${mbrToBusJoin[1]} L ${outrMbrJoin[0]} ${outrMbrJoin[1]} L ${marJoin2[0]} ${marJoin2[1]} L ${mar[0]} ${mar[1]}`,
-      "MBR",
-    ),
-    "cpu.MAR",
-  );
+  return tagPathTarget(tagPathSource("M 590 250 H 550 V 349 H 600", "MBR"), "cpu.MAR");
 }
 
 type DataBusProps = {
@@ -976,67 +926,25 @@ export function DataBus({ showSP, showid, showri }: DataBusProps) {
     return "stroke-mantis-300";
   };
 
+  // Las filas del banco de registros que se ven en este programa
+  const bankRows = [45, 85, 125, 165, ...(showid ? [205] : [])];
+  const pointerRows = [...(showSP ? [309] : []), 349, ...(showri ? [388] : [])];
+
   const basePath = [
-    // ALU registers
-    "M 220 145 H 90", // left
-    "V 250 H 580", // Long path hacia MBR, termina mucho antes del registro para evitar superposición (movido de 600 a 580)
-    "M 90 145 H 90", // right
-    "M 272 115 H 390", // result (más a la derecha, sin bajar)
-    "M 250 225 V 250", // flags
-    "M 580 250 H 390", // Línea horizontal desde el final del bus principal hasta el centro de la CPU
-    "M 390 250 H 250", // Línea horizontal desde el centro de la CPU hasta el área de IR
-    // Internal ALU
-    //"M 85 85 H 220", // left
-    //"M 85 145 H 220", // right
-    //"M 272 115 h 100", // result
-    "M 250 145 v 46", // flags
-    // Decoder
-    "M 250 250 V 272", // IR (vertical junto a IR)
-    "M 250 300 V 320", // vertical bajo IR, alineado con IR
-    // Address registers
-    // "M 430 349 H 421", // ri (eliminado)
-    // "V 250", // Long path to MBR, eliminado
-    "M 451 349 H 390 V 250", // IP alineado y vertical hasta data mbr join/NodoRegIn
-    showSP ? "M 390 349 L 425 309 L 455 309" : "", // SP alineado, // línea recta de IP join a SP join y luego a SP
-    showri ? "M 390 349 L 425 388 L 455 388" : "", // ri alineado, igual que SP
-    // Data registers - ajustados para conectar con registros más pequeños
-    "M 455 45 H 425", // AL - ajustado
-    //"V 170", // Long path to MBR, here to get nice joins
-    "M 455 85 H 425", // BL - ajustado
-    "M 455 125 H 425", // CL - ajustado
-    "M 455 165 H 425", // DL - ajustado
-    showid ? "M 455 205 H 425" : "", // id - ajustado para conectar con registro redimensionado
-    // Output buses - eliminados para evitar redundancia visual
-    // Las conexiones ahora se manejan desde NodoRegOut directamente
-    //showri ? "M 550 388 H 480" : "", // ri out - ajustado para conectar con registro redimensionado
-    //"M 550 10 V 250", // Vertical join for output buses
-    "M 550 40 V 250", // Vertical join for output buses
-    // "M 550 45 H 492", // Connect to data mbr join
-    // Connect output buses to left of ALU
-    "M 550 45 V 16 H 90 V 84 H 220", // out to left
-    /*"M 550 12 V 60", // BX out to left
-          "M 555 10 H 100 V 84", // CX out to left
-          "M 555 10 H 100 V 84", // DX out to left*/
-    //"M 510 205 H 60", // id out to left
-    "M 390 250 V 115", // línea vertical que conecta el bus central con NodoRegIn
-    "M 390 115 L 425 45 L 455 45", // línea recta de NodoRegIn a AL join y luego a AL
-    "M 390 115 L 425 85 L 455 85", // línea recta de NodoRegIn a BL join y luego a BL
-    "M 390 115 L 425 125 L 455 125", // línea recta de NodoRegIn a CL join y luego a CL
-    "M 390 115 L 425 165 L 455 165", // línea recta de NodoRegIn a DL join y luego a DL
-    showid ? "M 390 115 L 425 205 L 451 205" : "", // línea recta de NodoRegIn a id join y luego a id
-    // Líneas para NodoRegOut - estética profesional similar al bus de entrada
-    "M 550 115 L 525 45 L 445 45", // línea recta de NodoRegOut a AL out join y luego a AL out
-    "M 550 115 L 525 85 L 445 85", // línea recta de NodoRegOut a BL out join y luego a BL out
-    "M 550 115 L 525 125 L 445 125", // línea recta de NodoRegOut a CL out join y luego a CL out
-    "M 550 115 L 525 165 L 445 165", // línea recta de NodoRegOut a DL out join y luego a DL out
-    showid ? "M 550 115 L 521 205 L 441 205" : "", // línea recta de NodoRegOut a id out join y luego a id out
-    // Nueva ruta con ángulos de 90 grados hacia el MBR (entrada superior)
-    "M 550 250 H 585 V 222 H 615", // Línea desde outr mbr join hacia MBR top con ángulos de 90 grados
-    // Nueva ruta con ángulos de 90 grados desde el MBR (salida inferior)
-    "M 550 250 H 585 V 285 H 700", // Línea desde MBR bottom hacia MBR out join con ángulos de 90 grados
-    "M 645 249 V 222 H 615 V 233", // Path para lectura: CPU boundary -> sube más arriba -> centro MBR -> baja hasta entrada superior
-    "M 615 274 V 285 H 645 V 249", // Path para escritura: desde parte inferior MBR -> baja más -> sale horizontalmente -> memoria
-    // Elimino cualquier línea que conecte outr mbr join (x=540,250) y outr mbr join left (x=560,250)
+    // Bus principal: del MBR a la entrada derecha de la ALU
+    "M 590 250 H 90 V 145 H 200",
+    // Salida del MBR hacia el bus de datos externo
+    "M 640 249 H 650",
+    // Bus de entrada: baja por la izquierda de los registros
+    `M 390 45 V ${pointerRows[pointerRows.length - 1]}`,
+    ...[...bankRows, ...pointerRows].map(y => `M 390 ${y} H 445`),
+    // Bus de salida: sube por la derecha y vuelve a la entrada izquierda de la ALU
+    "M 550 250 V 16 H 90 V 85 H 200",
+    ...bankRows.map(y => `M 495 ${y} H 550`),
+    // Resultado de la ALU
+    "M 270 115 H 390",
+    // ALU → FLAGS → bus → IR → unidad de control
+    "M 250 150 V 323",
   ].join(" ");
 
   return (
@@ -1044,88 +952,24 @@ export function DataBus({ showSP, showid, showri }: DataBusProps) {
       <CpuComponentsMask id="cpu-data-bus-mask" showid={showid} showSP={showSP} showri={showri} />
       {/* Las líneas no pasan por encima de la ALU ni de los registros */}
       <g mask="url(#cpu-data-bus-mask)">
-        <path
-          className="fill-none stroke-stone-700 stroke-bus"
-          strokeLinejoin="round"
-          d={basePath}
-        />
-        {/* Color del bus de datos (verde) sobre los caminos internos */}
-        <path
-          className="fill-none stroke-mantis-500 stroke-[3px] opacity-40"
-          strokeLinejoin="round"
-          d={basePath}
-        />
-        {/* Círculos de los nodos (ANTES de las animaciones para que queden DEBAJO) */}
-        {/* Círculos de los nodos principales, siempre detrás de las animaciones */}
-        <circle
-          cx={390}
-          cy={115}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />
-        <circle
-          cx={550}
-          cy={115}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />
-        <circle
-          cx={250}
-          cy={250}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />
-        <circle
-          cx={390}
-          cy={250}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />
-        <circle
-          cx={550}
-          cy={250}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />
-        <circle
-          cx={550}
-          cy={348}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />
-        {/* Círculos de MBR top y MBR bottom, siempre detrás de las animaciones */}
-        <circle
-          cx={615}
-          cy={222}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />{" "}
-        {/* MBR top */}
-        <circle
-          cx={615}
-          cy={287}
-          r={8}
-          className="fill-stone-800 stroke-stone-700"
-          strokeWidth={2}
-        />{" "}
-        {/* MBR bottom */}
-        {/* Círculo del nodo IP join - solo visible cuando showri es true */}
-        {(showri || showSP) && (
-          <circle
-            cx={390}
-            cy={349}
-            r={8}
-            className="fill-stone-800 stroke-stone-700"
-            strokeWidth={2}
-          />
-        )}
+        <BusTrack d={basePath} tone="data" />
+        {/* Uniones entre buses, siempre detrás de las animaciones */}
+        <BusNode x={250} y={250} tone="data" />
+        <BusNode x={390} y={115} tone="data" />
+        <BusNode x={390} y={250} tone="data" />
+        <BusNode x={550} y={250} tone="data" />
+        <BusNode x={550} y={349} tone="address" />
+        {/* Sentido de cada tramo: por dónde entra el dato */}
+        {[...bankRows, ...pointerRows].map(y => (
+          <BusTip key={y} x={437} y={y} dir="right" tone="data" />
+        ))}
+        <BusTip x={179} y={85} dir="right" tone="data" />
+        <BusTip x={179} y={145} dir="right" tone="data" />
+        <BusTip x={382} y={115} dir="right" tone="data" />
+        <BusTip x={250} y={269} dir="down" tone="data" />
+        <BusTip x={250} y={322} dir="down" tone="data" />
+        <BusTip x={581} y={250} dir="right" tone="data" />
+        <BusTip x={559} y={250} dir="left" tone="data" />
         {/* Path animado del bus de datos (verde/violeta según fase) - DESPUÉS para estar ENCIMA */}
         <animated.path
           d={path}

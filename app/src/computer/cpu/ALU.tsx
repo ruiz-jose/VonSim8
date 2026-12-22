@@ -8,10 +8,27 @@ import { programUsesInterruptsAtom } from "@/computer/simple-view";
 import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 
-import { AluResultCard } from "./AluResultCard";
+import { AluResultCard, FLAG_HINTS } from "./AluResultCard";
 import { ALU_SHAPE, CpuComponentsMask } from "./component-mask";
 import { type DataRegister, generateDataPath } from "./DataBus";
 import { aluOperationAtom, cycleAtom, registerAtoms } from "./state";
+
+/** Un flag: su letra y su valor. Se enciende cuando vale 1. */
+function Flag({ name, on, id }: { name: keyof typeof FLAG_HINTS; on: boolean; id?: string }) {
+  return (
+    <span
+      id={id}
+      title={`${FLAG_HINTS[name]}. Ahora vale ${on ? 1 : 0}`}
+      className={clsx(
+        "flex h-6 w-[18px] flex-col items-center justify-center gap-px rounded-md font-bold transition-colors duration-200",
+        on ? "bg-amber-400 text-stone-950" : "bg-stone-700 text-stone-300",
+      )}
+    >
+      <span className="text-[8px]">{name}</span>
+      <span className="text-xs">{on ? 1 : 0}</span>
+    </span>
+  );
+}
 
 /**
  * ALU component, to be used inside <CPU />
@@ -105,7 +122,8 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
       leftReg = "AL";
     }
     if (!validRegisters.includes(rightReg)) {
-      rightReg = "BL";
+      // Dato inmediato (ej. ADD AL, 5): llega desde la memoria y sale del MBR
+      rightReg = "MBR";
     }
     if (!validRegisters.includes(destReg)) {
       destReg = "AL";
@@ -173,18 +191,9 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
             destReg as DataRegister,
             instruction,
           );
-
-          // Para debugging: usar paths hardcodeados si los dinámicos fallan
-          const fallbackLeftPath =
-            "M 455 45 L 465 45 L 550 45 L 550 16 L 90 16 L 90 85 L 130 85 L 220 85";
-          const fallbackRightPath =
-            "M 455 85 L 465 85 L 550 85 L 550 250 L 90 250 L 90 145 L 125 145 L 220 145";
-          const fallbackResultPath = "M 280 115 L 370 115 L 390 115 L 425 115 L 425 45 L 455 45"; // Desde result start hasta AL
-
-          // Usar los paths dinámicos si están disponibles, sino usar los hardcodeados
-          setLeftPath(leftPathSVG || fallbackLeftPath);
-          setRightPath(rightPathSVG || fallbackRightPath);
-          setResultPath(resultPathSVG || fallbackResultPath);
+          setLeftPath(leftPathSVG);
+          setRightPath(rightPathSVG);
+          setResultPath(resultPathSVG);
         } else {
           // Si no es una instrucción de ALU, ocultar todo
           setShowOperation(false);
@@ -239,6 +248,8 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
   const SF = (FLAGS as Byte<16>).bit(3);
   const IF = (FLAGS as Byte<16>).bit(4);
   const OF = (FLAGS as Byte<16>).bit(2);
+
+  const showSignFlags = settings.flagsVisibility.includes("SF_OF");
 
   return (
     <>
@@ -317,9 +328,9 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
         {/* Etiquetas de los registros fuente - sincronizadas con la animación del operando */}
         {leftSource && rightSource && showOperation && leftPath && rightPath && (
           <animated.text
-            x="125"
-            y="65"
-            fill="#34D399"
+            x="112"
+            y="74"
+            className="fill-emerald-400"
             fontSize="12"
             fontWeight="bold"
             style={{
@@ -331,9 +342,9 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
         )}
         {leftSource && rightSource && showOperation && leftPath && rightPath && (
           <animated.text
-            x="125"
-            y="168"
-            fill="#2DD4BF"
+            x="112"
+            y="166"
+            className="fill-teal-400"
             fontSize="12"
             fontWeight="bold"
             style={{
@@ -347,9 +358,9 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
         {/* Etiqueta del registro destino con valor - sincronizada con la animación del engranaje */}
         {resultDestination && showOperation && (
           <animated.text
-            x="310"
-            y="95"
-            fill="#A855F7"
+            x="300"
+            y="102"
+            className="fill-violet-400"
             fontSize="12"
             fontWeight="bold"
             style={{
@@ -361,38 +372,29 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
           </animated.text>
         )}
 
-        {/* ALU con gradiente mejorado */}
         <defs>
-          <linearGradient id="aluGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style={{ stopColor: "rgb(var(--c-gray-700))" }} />
-            <stop offset="50%" style={{ stopColor: "rgb(var(--c-gray-600))" }} />
-            <stop offset="100%" style={{ stopColor: "rgb(var(--c-gray-800))" }} />
-          </linearGradient>
           <filter id="aluGlow" x="-30%" y="-30%" width="160%" height="160%">
             <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="rgba(56,189,248,0.7)" />
           </filter>
-          <filter id="aluShadow">
-            <feDropShadow dx="2" dy="2" stdDeviation="3" floodColor="rgba(0,0,0,0.3)" />
-          </filter>
         </defs>
 
-        {/* ALU más grande: se ilumina cuando calcula y se atenúa si no participa */}
+        {/* Se ilumina cuando calcula y se atenúa si no participa */}
         <g className="transition-opacity duration-300" style={{ opacity: dimmed ? 0.3 : 1 }}>
           <path
             d={ALU_SHAPE}
-            fill="url(#aluGradient)"
-            className={active ? "stroke-sky-400" : "stroke-gray-500"}
+            className={clsx(
+              "transition-colors duration-300",
+              active ? "fill-sky-800 stroke-sky-300" : "fill-sky-950 stroke-sky-600",
+            )}
             strokeWidth={active ? 3 : 2}
             strokeLinejoin="round"
-            filter={active ? "url(#aluGlow)" : "url(#aluShadow)"}
+            filter={active ? "url(#aluGlow)" : undefined}
           />
-
-          {/* Etiqueta ALU centrada */}
           <text
-            x="250"
-            y="105"
-            className="fill-gray-200"
-            fontSize="12"
+            x={241}
+            y={108}
+            className="fill-sky-100"
+            fontSize="18"
             fontWeight="bold"
             textAnchor="middle"
           >
@@ -403,8 +405,8 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
 
       <animated.span
         className={clsx(
-          "icon-[lucide--settings] absolute left-[244px] top-[120px] block size-5 transition-opacity duration-300",
-          active ? "text-sky-300" : "text-stone-300",
+          "icon-[lucide--settings] absolute left-[231px] top-[116px] block size-5 transition-opacity duration-300",
+          active ? "text-sky-200" : "text-sky-400",
           dimmed && "opacity-30",
         )}
         style={{
@@ -414,7 +416,7 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
 
       {showOperation && (
         <animated.span
-          className="absolute left-[244px] top-[40px] z-30 flex w-min items-center rounded-md border border-stone-600 px-2 py-1 font-mono leading-none"
+          className="absolute left-[284px] top-[46px] z-30 flex w-min items-center rounded-lg border border-sky-600 px-2 py-1 font-mono text-sm font-bold leading-none text-stone-50"
           style={getSpring("cpu.alu.operation")}
         >
           {operation}
@@ -426,81 +428,23 @@ export function ALU({ active = false, dimmed = false }: { active?: boolean; dimm
       {/* Flags mejoradas (el contenedor las atenúa sin pisar su animación) */}
       <div className="transition-opacity duration-300" style={{ opacity: dimmed ? 0.3 : 1 }}>
         <animated.div
-          className={clsx(
-            "absolute flex items-center justify-center gap-0.5 rounded-xl border-2 border-amber-400 bg-transparent font-bold text-stone-200 shadow-lg ring-1 ring-amber-300",
-            settings.flagsVisibility === "SF_OF_CF_ZF"
-              ? "left-[210px] top-[190px] min-h-[40px] min-w-[60px] px-2"
-              : "left-[230px] top-[190px] min-h-[40px] min-w-[40px] px-1",
-          )}
+          className="absolute right-[368px] top-[194px] flex h-8 items-stretch rounded-[10px] border-2 border-amber-400 bg-stone-800 font-mono leading-none shadow-md"
           style={getSpring("cpu.FLAGS")}
         >
-          <span className="pointer-events-none absolute left-0.5 top-0.5 rounded bg-stone-900/80 px-0.5 text-[7px] font-bold text-stone-300">
+          <span className="flex items-center rounded-l-[7px] bg-amber-900 px-1.5 text-[10px] font-bold text-amber-200">
             FLAGS
           </span>
-
-          {/* Contenido centrado en el registro */}
-          <div className="mt-3 flex items-center gap-0.5">
-            {showInterruptFlag && (
-              <span
-                id="flag-i-indicator"
-                className={clsx(
-                  "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                  IF
-                    ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                    : "border-stone-600 bg-stone-800 text-stone-300",
-                )}
-              >
-                I
-              </span>
-            )}
-
-            {(settings.flagsVisibility === "SF_OF_CF_ZF" ||
-              settings.flagsVisibility === "IF_SF_OF_CF_ZF") && (
+          <span className="flex items-center gap-1 px-1">
+            {showInterruptFlag && <Flag name="I" on={IF} id="flag-i-indicator" />}
+            {showSignFlags && (
               <>
-                <span
-                  className={clsx(
-                    "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                    SF
-                      ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                      : "border-stone-600 bg-stone-800 text-stone-300",
-                  )}
-                >
-                  S
-                </span>
-                <span
-                  className={clsx(
-                    "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                    OF
-                      ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                      : "border-stone-600 bg-stone-800 text-stone-300",
-                  )}
-                >
-                  O
-                </span>
+                <Flag name="S" on={SF} />
+                <Flag name="O" on={OF} />
               </>
             )}
-
-            <span
-              className={clsx(
-                "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                CF
-                  ? "border-amber-400 bg-amber-400 text-stone-950 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
-                  : "border-stone-600 bg-stone-800 text-stone-300",
-              )}
-            >
-              C
-            </span>
-            <span
-              className={clsx(
-                "rounded border px-0.5 py-0 text-[10px] font-bold transition-all duration-200",
-                ZF
-                  ? "border-yellow-400 bg-yellow-400 text-stone-950 shadow-[0_0_4px_rgba(250,204,21,0.6)]"
-                  : "border-stone-600 bg-stone-800 text-stone-300",
-              )}
-            >
-              Z
-            </span>
-          </div>
+            <Flag name="C" on={CF} />
+            <Flag name="Z" on={ZF} />
+          </span>
         </animated.div>
       </div>
     </>

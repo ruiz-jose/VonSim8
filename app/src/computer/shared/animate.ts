@@ -6,6 +6,7 @@ import { simulationAtom } from "@/computer/simulation";
 import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
+import { isLightTheme } from "@/lib/theme";
 
 import { startBusValue } from "./bus-values";
 import {
@@ -179,26 +180,26 @@ export function stopAllAnimations() {
 
 // Definir colores específicos para cada tipo de registro usando solo colores disponibles
 const registerColors = {
-  // Registros de datos - usar variaciones de blue
-  AX: colors.blue[500],
-  BX: "#4F46E5", // índigo 600
-  CX: "#3B82F6", // blue 500
-  DX: "#1E40AF", // blue 700
+  // Registros de uso general y MBR: guardan datos (verde, como el bus de datos)
+  AL: colors.mantis[600],
+  BL: colors.mantis[600],
+  CL: colors.mantis[600],
+  DL: colors.mantis[600],
+  MBR: colors.mantis[600],
 
-  // Registros de dirección - usar variaciones de red/mantis
   IP: colors.red[500],
-  SP: "#FACC15", // yellow-400 (amarillo)
-  MAR: colors.blue[500], // cambiar a azul para consistencia
+  // Más oscuros en modo oscuro: el valor va en blanco encima
+  SP: isLightTheme() ? "#FACC15" : "#a16207", // amarillo
+  MAR: colors.blue[500], // azul, como el bus de direcciones
+  IR: colors.indigo[500],
 
-  // Registros especiales - usar el mismo color que MAR (azul)
-  MBR: colors.blue[500], // mismo que MAR (azul)
-  IR: colors.blue[500], // mismo que MAR (azul)
+  // Registros especiales
   FLAGS: "#F59E0B", // amber 500
   result: "#10B981", // emerald 500
 
   // Registros de instrucción - usar el mismo color y estilo que ri
-  id: "#06B6D4", // cyan 500 - mismo color que ri para consistencia visual
-  ri: "#06B6D4", // cyan 500 - coincide con el color del registro ri
+  id: isLightTheme() ? "#06B6D4" : "#0e7490", // cian
+  ri: isLightTheme() ? "#06B6D4" : "#0e7490", // cian
 
   // Registros ALU - usar tonos verdes
   left: "#22C55E", // green 500

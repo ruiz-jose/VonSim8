@@ -5,9 +5,9 @@ import { useSettings } from "@/lib/settings";
 
 /** Colores de cada bus, los mismos que usan las animaciones. */
 export const BUS_COLORS = {
-  address: { line: "bg-blue-500", base: "stroke-blue-500/30", label: "direcciones" },
-  data: { line: "bg-mantis-400", base: "stroke-mantis-500/25", label: "datos" },
-  control: { line: "bg-red-500", base: "stroke-red-500/35", label: "control" },
+  address: { line: "bg-blue-500", label: "direcciones" },
+  data: { line: "bg-mantis-400", label: "datos" },
+  control: { line: "bg-red-500", label: "control" },
 } as const;
 
 /**
@@ -25,35 +25,26 @@ export function CpuZones({ showid }: { showid: boolean }) {
       <rect
         x={72}
         y={26}
-        width={308}
+        width={304}
         height={212}
-        rx={18}
-        className="fill-sky-500/[0.07] stroke-sky-500/30"
-        strokeWidth={1.5}
-        strokeDasharray="6 4"
+        rx={16}
+        className="fill-sky-500/[0.06] stroke-sky-500/25"
       />
-      <text x={100} y={39} className="fill-sky-400 text-[9px] font-bold uppercase tracking-wider">
+      <text x={100} y={43} className="fill-sky-400 text-[10px] font-bold">
         Unidad aritmético-lógica
       </text>
 
       {/* Registros de uso general */}
       <rect
-        x={436}
-        y={24}
-        width={68}
-        height={showid ? 214 : 190}
+        x={428}
+        y={21}
+        width={84}
+        height={showid ? 208 : 188}
         rx={16}
-        className="fill-mantis-500/[0.08] stroke-mantis-500/35"
-        strokeWidth={1.5}
-        strokeDasharray="6 4"
+        className="fill-mantis-500/[0.08] stroke-mantis-500/25"
       />
       {!showid && (
-        <text
-          x={470}
-          y={206}
-          textAnchor="middle"
-          className="fill-mantis-400 text-[9px] font-bold uppercase tracking-wider"
-        >
+        <text x={470} y={200} textAnchor="middle" className="fill-mantis-400 text-[10px] font-bold">
           Registros
         </text>
       )}

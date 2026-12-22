@@ -3,6 +3,7 @@ import type { MARRegister } from "@vonsim/simulator/cpu";
 import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
 import { animated, getSpring } from "@/computer/shared/springs";
 
+import { BusTip, BusTrack } from "./BusTrack";
 import { CpuComponentsMask } from "./component-mask";
 
 export type { MARRegister as AddressRegister };
@@ -34,22 +35,22 @@ export function generateAddressPath(
 function computeAddressPath(from: MARRegister, showpath1?: boolean, showpath2?: boolean): string {
   let path = "";
   if (showpath1) {
-    path = "M 455 388 L 525 388 L 550 348 H 610"; // ri - usando líneas que siguen el bus gris
+    path = "M 455 388 H 550 V 349 H 600"; // ri - usando líneas que siguen el bus gris
   }
   if (showpath2) {
-    path = "M 594 249 H 550 V 348 H 610"; // mbr - ajustado para conectar con MAR
+    path = "M 590 250 H 550 V 349 H 600"; // mbr - ajustado para conectar con MAR
   }
   switch (from) {
     case "SP":
-      return "M 455 309 L 525 309 L 550 348 H 610";
+      return "M 455 309 H 550 V 349 H 600";
 
     case "IP":
-      return "M 460 349 H 610";
+      return "M 460 349 H 600";
 
     case "ri":
       // Si showpath1 o showpath2 están definidos, usar esa lógica
       // Si no, retornar el path por defecto de ri → MAR que sigue el bus gris estático
-      return showpath1 || showpath2 ? path : "M 455 388 L 525 388 L 550 348 H 610";
+      return showpath1 || showpath2 ? path : "M 455 388 H 550 V 349 H 600";
 
     default:
       throw new Error(`Invalid register ${from}`);
@@ -62,40 +63,22 @@ function computeAddressPath(from: MARRegister, showpath1?: boolean, showpath2?: 
 export function AddressBus({ showSP, showri }: AddressBusProps) {
   const { path, ...style } = getSpring("cpu.internalBus.address");
 
-  const paths = [
-    showSP ? "M 455 309 L 525 309 L 550 348" : "", // SP: línea recta desde SP a SP out y luego a circulo
-    "M 400 349 H 550 V 255", // IP (ampliado desde la izquierda)
-    showri ? "M 455 388 L 525 388 L 550 348" : "", // ri: igual que SP, conecta ri, ri out y MAR join1
-    "M 400 349 H 610", // Connection to MAR (ampliado desde la izquierda)
-    "M 610 349 H 650", // MAR to external address bus (conexión gris)
-  ];
+  const basePath = [
+    "M 495 349 H 650", // IP → MAR → bus de direcciones externo
+    "M 550 250 V 349", // del bus de datos al MAR
+    showSP && "M 495 309 H 550",
+    showri && "M 495 388 H 550 V 349",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <svg viewBox="0 0 650 500" className="pointer-events-none absolute inset-0 z-30">
       <CpuComponentsMask id="cpu-address-bus-mask" showSP={showSP} showri={showri} />
       {/* Las líneas no pasan por encima de los registros */}
       <g mask="url(#cpu-address-bus-mask)">
-        {/* Primero los paths base (grises) */}
-        {paths.map((d, index) => (
-          <path
-            key={index}
-            className={`fill-none stroke-stone-700 stroke-bus`}
-            strokeLinejoin="round"
-            d={d}
-          />
-        ))}
-
-        {/* Color del bus de direcciones (azul) sobre los caminos que llevan direcciones */}
-        <g className="opacity-50">
-          {paths.slice(0, 5).map((d, index) => (
-            <path
-              key={index}
-              className="fill-none stroke-blue-500 stroke-[3px]"
-              strokeLinejoin="round"
-              d={d}
-            />
-          ))}
-        </g>
+        <BusTrack d={basePath} tone="address" />
+        <BusTip x={581} y={349} dir="right" tone="address" />
 
         {/* Luego los paths animados (azules) para que queden arriba */}
         <animated.path

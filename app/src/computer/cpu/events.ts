@@ -2002,16 +2002,13 @@ export async function handleCPUEvent(event: SimulatorEvent<"cpu:">): Promise<voi
         await animateSequencerOnly(0.05);
 
         // Crear path personalizado desde DL/DX hacia MAR usando el bus de direcciones
-        // DL está en [455, 165], DL out en [483, 165]
-        // DX está en [455, 125], DX out en [483, 125]
-        // MAR join2 en [550, 349], MAR en [610, 349]
         let pathFromRegisterToMAR = "";
         if (src === "DL") {
           // Path desde DL: salir del registro, subir al nodo común, luego bajar hasta MAR
-          pathFromRegisterToMAR = "M 455 165 L 483 165 L 525 165 L 550 115 L 550 348 H 610";
+          pathFromRegisterToMAR = "M 455 165 H 550 V 349 H 600";
         } else if (src === "DX") {
           // Path desde DX: salir del registro, subir al nodo común, luego bajar hasta MAR
-          pathFromRegisterToMAR = "M 455 125 L 483 125 L 525 125 L 550 115 L 550 348 H 610";
+          pathFromRegisterToMAR = "M 455 125 H 550 V 349 H 600";
         }
 
         console.log(`🎯 Path del bus de direcciones (${src} → MAR): ${pathFromRegisterToMAR}`);

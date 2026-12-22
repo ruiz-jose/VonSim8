@@ -43,31 +43,8 @@ function clearAccessedCell() {
  * similar a como funciona el bus interno del CPU
  */
 function generateExternalDataPath(direction: "memory-to-mbr" | "mbr-to-memory"): string {
-  // Coordenadas que coinciden exactamente con las líneas grises estáticas en DataLines.tsx
-
-  // Coordenadas exactas que coinciden con las líneas grises estáticas en DataLines.tsx
-  const mbrCenterX = 615; // Coordenada x del centro exacto del MBR
-  const mbrTopY = 233; // Coordenada y de entrada superior (coincide con línea gris)
-  const mbrBottomY = 274; // Coordenada y de la parte inferior del MBR (coincide con línea gris)
-  const mbrUpperY = 222; // Coordenada y más arriba para la ruta de entrada (coincide con línea gris)
-  const mbrLowerY = 285; // Coordenada y más abajo para la ruta de salida (coincide con línea gris)
-
-  // Coordenadas de la memoria (coinciden con dataPath)
-  const memoryX = 800;
-  const memoryY = 249; // Misma altura que el centro del MBR
-
-  // Coordenadas intermedias para el path con ángulos de 90 grados (coinciden con línea gris)
-  const cpuBoundaryX = 645; // Punto donde la línea llega al área del CPU (coincide con línea gris)
-
-  if (direction === "memory-to-mbr") {
-    // Animación desde la memoria hacia el MBR por la parte superior (simétrica a la de salida)
-    // Ruta: Memoria → CPU boundary → subir más arriba → centro MBR superior → bajar hacia el centro
-    return `M ${memoryX} ${memoryY} L ${cpuBoundaryX} ${memoryY} L ${cpuBoundaryX} ${mbrUpperY} L ${mbrCenterX} ${mbrUpperY} L ${mbrCenterX} ${mbrTopY}`;
-  } else {
-    // Animación desde el MBR hacia la memoria - RUTA POR LA PARTE INFERIOR
-    // Ruta: Parte inferior MBR → bajar más → salir horizontalmente hasta CPU boundary → ir hasta memoria
-    return `M ${mbrCenterX} ${mbrBottomY} L ${mbrCenterX} ${mbrLowerY} L ${cpuBoundaryX} ${mbrLowerY} L ${cpuBoundaryX} ${memoryY} L ${memoryX} ${memoryY}`;
-  }
+  // Línea recta entre el borde derecho del MBR y la memoria (igual que DataLines.tsx)
+  return direction === "memory-to-mbr" ? "M 800 249 H 646" : "M 646 249 H 800";
 }
 
 // Función para animar el bus de datos externo (igual que el interno del CPU)
@@ -112,12 +89,10 @@ const resetExternalDataPath = () =>
 /**
  * Genera el path SVG para el bus de direcciones (MAR → memoria)
  * usando las mismas coordenadas que el path estático en DataLines.tsx
- * La animación comienza más a la derecha del registro MAR
+ * La animación comienza en el borde derecho del registro MAR
  */
 function generateExternalAddressPath(): string {
-  // Comienza más a la derecha del registro MAR (645, 349) y va hacia la memoria
-  // Usando el mismo patrón que los buses de control pero desde una posición más a la derecha del MAR
-  return "M 635 349 H 800";
+  return "M 646 349 H 800";
 }
 
 // Función para animar el bus de direcciones externo (igual que el interno del CPU)

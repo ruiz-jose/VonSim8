@@ -20,8 +20,12 @@ export const colors = {
   blue: {
     500: "#3b82f6",
   },
+  indigo: {
+    500: "#6366f1",
+  },
   mantis: {
     400: light ? "#4c8435" : "#82bd69",
+    600: light ? "#82bd69" : "#4c8435",
   },
   red: {
     500: "#ef4444",
