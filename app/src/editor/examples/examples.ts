@@ -46,42 +46,177 @@ HLT`,
   {
     nombre: "Sumador simple",
     filename: "sumador.asm",
-    contenido: `; Ejemplo: Sumador simple z = x + y\nx DB 3\ny DB 2\nz DB 0\nMOV AL, x\nADD AL, y\nMOV z, AL\nHLT`,
+    contenido: `; Ejemplo guiado: sumar dos variables, z = x + y
+;
+; La ALU no suma dos celdas de memoria entre sí: primero hay que traer
+; un dato a un registro (AL), sumarle el otro y guardar el resultado.
+;
+; Presioná F8 para avanzar de a una instrucción y mirá:
+; - el registro AL: primero vale 3 y después 5;
+; - la celda "z" de la memoria: al final cambia de 0 a 5.
+
+x DB 3          ; primer número
+y DB 2          ; segundo número
+z DB 0          ; acá se guarda el resultado
+
+MOV AL, x       ; AL ← x: trae el 3 de la memoria
+ADD AL, y       ; AL ← AL + y: 3 + 2 = 5
+MOV z, AL       ; z ← AL: guarda el 5 en la memoria
+HLT             ; fin del programa`,
   },
   {
     nombre: "Sumar Si Iguales",
     filename: "sumarsiiguales.asm",
-    contenido: `; Ejemplo: Sumar Si Iguales x = y\nx DB 1\ny DB 2\nz DB 0\n         MOV AL, x\n         SUB AL, y\n         JZ EsIgual\n         JMP Fin\nEsIgual: MOV DL, x\n         ADD y, DL\nFin:     HLT`,
+    contenido: `; Ejemplo guiado: sumar solo si dos números son iguales
+;
+; En un lenguaje de alto nivel sería:  si (x == y) entonces y = y + x
+;
+; ¿Cómo sabe la CPU si son iguales? Los resta: si x - y da 0, son iguales
+; y el flag Z queda en 1. JZ salta solamente cuando Z = 1.
+;
+; Presioná F8 y mirá el flag Z después de SUB: como 1 - 2 no da 0,
+; Z = 0, JZ no salta y no se suma nada.
+; Probá cambiar "y" a 1: ahora Z = 1, JZ salta a EsIgual e "y" pasa a valer 2.
+
+x DB 1
+y DB 2          ; si es igual a x, acá queda la suma
+
+         MOV AL, x
+         SUB AL, y      ; AL ← x - y: si da 0, el flag Z queda en 1
+         JZ EsIgual     ; ¿Z = 1? Son iguales: salta a sumar
+         JMP Fin        ; son distintos: saltea la suma
+EsIgual: MOV DL, x      ; trae x otra vez, porque SUB cambió AL
+         ADD y, DL      ; y ← y + x
+Fin:     HLT`,
   },
   {
     nombre: "Sumar Si Menor",
     filename: "sumarsimenor.asm",
-    contenido: `; Ejemplo: Sumar Si Menor\nx DB 2\ny DB 3\nz DB 0\n          MOV AL, x\n          CMP AL, y\n          JC EsMenor\n          JMP Fin\nEsMenor:  ADD AL, y\n          MOV z, AL\nFin:      HLT`,
+    contenido: `; Ejemplo guiado: sumar solo si un número es menor que otro
+;
+; En un lenguaje de alto nivel sería:  si (x < y) entonces z = x + y
+;
+; CMP hace la resta AL - y, pero no guarda el resultado: solo cambia los flags.
+; Si AL es menor que y, la resta "pide prestado" y el flag C queda en 1.
+; Por eso, después de CMP, JC significa "saltar si es menor"
+; (para números sin signo).
+;
+; Presioná F8 y mirá el flag C después de CMP: 2 es menor que 3, así que
+; C = 1, JC salta a EsMenor y z queda en 5.
+; Probá cambiar "x" a 4: C = 0, JC no salta y z sigue en 0.
+
+x DB 2
+y DB 3
+z DB 0          ; acá se guarda la suma, si corresponde
+
+          MOV AL, x
+          CMP AL, y     ; compara x con y: AL no cambia, los flags sí
+          JC EsMenor    ; ¿C = 1? x es menor: salta a sumar
+          JMP Fin       ; x es mayor o igual: saltea la suma
+EsMenor:  ADD AL, y     ; AL ← x + y
+          MOV z, AL     ; guarda la suma en z
+Fin:      HLT`,
   },
   {
     nombre: "Bucle con Condición",
     filename: "bucle_condicion.asm",
-    contenido: `; Ejemplo: Bucle que suma números del 1 al 9\nx     db 1\nsuma  DB 0\nCondicion:  CMP x, 10\n            JC Bucle\n            JMP FinBucle\nBucle:      MOV BL, x\n            ADD suma, BL\n            ADD x, 1\n            JMP Condicion\nFinBucle:   hlt`,
+    contenido: `; Ejemplo guiado: un bucle que suma los números del 1 al 9
+;
+; En un lenguaje de alto nivel sería:
+;   mientras (x < 10):  suma = suma + x;  x = x + 1
+;
+; El bucle tiene tres partes: la condición (CMP y JC), el cuerpo (la suma)
+; y el JMP que vuelve a la condición. Se repite mientras x sea menor que 10.
+;
+; Presioná F8 y mirá las celdas "x" y "suma" en cada vuelta.
+; Al final, x vale 10 (0Ah) y suma vale 45 (2Dh).
+
+x     DB 1      ; número que se va a sumar en cada vuelta
+suma  DB 0      ; acá se acumula el total
+
+Condicion:  CMP x, 10       ; compara x con 10: si x es menor, C = 1
+            JC Bucle        ; x < 10: da otra vuelta
+            JMP FinBucle    ; x llegó a 10: sale del bucle
+Bucle:      MOV BL, x       ; trae x a un registro para poder sumarlo
+            ADD suma, BL    ; suma ← suma + x
+            ADD x, 1        ; pasa al número siguiente
+            JMP Condicion   ; vuelve a preguntar
+FinBucle:   HLT`,
   },
   {
     nombre: "Máximo en Vector",
     filename: "maximo_vector.asm",
-    contenido: `; Ejemplo: Encontrar el máximo en un vector\nmax     DB 0\nvector  DB 5, 2, 10, 4, 5, 0, 4, 8, 1, 9\n            MOV CL, 0\n            MOV BL, OFFSET vector\nCondicion:  CMP CL, 10\n            JC Bucle\n            JMP FinBucle\nBucle:      MOV AL, [BL]\n            CMP AL, max\n            JC Proximo\n            MOV max, AL\nProximo:    ADD BL, 1\n            ADD CL, 1\n            JMP Condicion\nFinBucle:   HLT`,
+    contenido: `; Ejemplo guiado: encontrar el número más grande de un vector
+;
+; Un vector son varios datos en celdas seguidas de la memoria. Para
+; recorrerlo, BL guarda la DIRECCIÓN del elemento actual y [BL] es su VALOR:
+; al sumar 1 a BL, se pasa al elemento siguiente.
+;
+;   BL = dirección del elemento actual    AL  = su valor
+;   CL = cuántos elementos ya se miraron  max = el mayor hasta ahora
+;
+; Presioná F8 y mirá la celda "max": cambia a 5 y después a 10 (0Ah).
+; Los demás números no son mayores que 10, así que ahí queda.
+
+max     DB 0                              ; el mayor encontrado hasta ahora
+vector  DB 5, 2, 10, 4, 5, 0, 4, 8, 1, 9  ; 10 elementos
+
+            MOV CL, 0               ; todavía no se miró ninguno
+            MOV BL, OFFSET vector   ; BL apunta al primer elemento
+Condicion:  CMP CL, 10              ; ¿ya se miraron los 10?
+            JC Bucle                ; CL < 10: quedan elementos
+            JMP FinBucle            ; se miraron todos: termina
+Bucle:      MOV AL, [BL]            ; AL ← valor del elemento actual
+            CMP AL, max             ; lo compara con el mayor hasta ahora
+            JC Proximo              ; es menor que max: no hay que cambiarlo
+            MOV max, AL             ; si no, es el nuevo máximo
+Proximo:    ADD BL, 1               ; BL apunta al elemento siguiente
+            ADD CL, 1               ; un elemento más ya mirado
+            JMP Condicion           ; vuelve a preguntar
+FinBucle:   HLT`,
   },
   {
     nombre: "Hola Mundo",
     filename: "holamundo.asm",
-    contenido: `; Ejemplo: Hola Mundo\ncadena DB "Hola!"\nMOV BL, OFFSET cadena\nMOV AL, 5\nINT 7\nHLT`,
+    contenido: `; Ejemplo guiado: mostrar un texto en la pantalla con INT 7
+;
+; INT 7 es un servicio del sistema que escribe en la pantalla.
+; Antes de llamarlo hay que dejarle dos datos en los registros:
+;   BL = dirección donde empieza el texto    AL = cantidad de caracteres
+;
+; Presioná F4 para ejecutarlo y mirá la pantalla.
+; En la memoria, cada letra ocupa una celda con su código ASCII (H = 48h).
+; Probá cambiar el texto: acordate de cambiar también la cantidad en AL.
+
+cadena DB "Hola!"       ; 5 caracteres, uno por celda
+
+MOV BL, OFFSET cadena   ; BL ← dirección de la primera letra
+MOV AL, 5               ; AL ← cantidad de caracteres a mostrar
+INT 7                   ; muestra el texto en la pantalla
+HLT`,
   },
   {
     nombre: "Ingresar Carácter",
     filename: "ingresar_caracter.asm",
-    contenido: `; Ejemplo: Ingresar un carácter por teclado\ncar DB 0\nMOV BL, OFFSET car\nINT 6\nHLT`,
+    contenido: `; Ejemplo guiado: leer una tecla del teclado con INT 6
+;
+; INT 6 es un servicio del sistema que espera a que se apriete una tecla
+; y guarda su código ASCII en la dirección de memoria que está en BL.
+;
+; Presioná F4 para ejecutarlo: el programa queda esperando en INT 6.
+; Apretá una tecla del Teclado que muestra el simulador y mirá la celda "car":
+; por ejemplo, con la A mayúscula queda en 41h y con la a minúscula, en 61h.
+
+car DB 0                ; acá se guarda la tecla
+
+MOV BL, OFFSET car      ; BL ← dirección donde guardar la tecla
+INT 6                   ; espera una tecla y la guarda en car
+HLT`,
   },
   {
     nombre: "Control de LEDs",
     filename: "control_leds.asm",
-    contenido: `; Enciende las luces (una sí, una no): 1010 1010b\n; 31h = PB --> puerto de datos para las luces (LEDs)\n; 33h = CB --> puerto de control para las luces\n\n; Configura todos los bits de PB como salida para controlar las luces\nMOV AL, 0                ; 0000 0000b: todos los bits de PB en modo salida\nOUT 33h, AL              ; Escribe en CB para configurar PB como salida\n\n; Enciende las luces alternadas: 1010 1010b (170 decimal)\nMOV AL, 170              ; 1010 1010b: enciende LEDs pares, apaga impares\nOUT 31h, AL              ; Escribe el valor en PB para actualizar las luces\n\nHLT`,
+    contenido: `; Enciende las luces (una sí, una no): 1010 1010b\n; 31h = PB --> puerto de datos para las luces (LEDs)\n; 33h = CB --> puerto de control para las luces\n\n; Configura todos los bits de PB como salida para controlar las luces\nMOV AL, 0                ; 0000 0000b: todos los bits de PB en modo salida\nOUT 33h, AL              ; Escribe en CB para configurar PB como salida\n\n; Enciende las luces alternadas: 1010 1010b (170 decimal)\nMOV AL, 170              ; 1010 1010b: enciende los LEDs impares (7, 5, 3 y 1), apaga los pares\nOUT 31h, AL              ; Escribe el valor en PB para actualizar las luces\n\nHLT`,
   },
   {
     nombre: "Semáforo",
@@ -384,10 +519,10 @@ atenderPress:
   {
     nombre: "Timer con mensaje",
     filename: "timer_mensaje.asm",
-    contenido: `; Programa: Imprime "Hola" a los 10 segundos de iniciado y luego termina.
-; Utiliza la interrupción del TIMER (ID = 1).
+    contenido: `; Programa: Muestra "hola" en la pantalla a los 10 segundos de iniciado y luego termina.
+; Utiliza la interrupción del TIMER (línea IRQ0 del PIC, ID = 0).
 
-mensaje db "hola"        ; Mensaje a imprimir
+mensaje db "hola"        ; Mensaje a mostrar
 imprimio db 0            ; Flag para saber si ya imprimió
 
 ; Definición de direcciones de registros de dispositivos
@@ -396,8 +531,8 @@ COMP equ 11h             ; Registro de comparación del timer
 
 EOI  equ 20h             ; End Of Interrupt (para PIC)
 IMR  equ 21h             ; Interrupt Mask Register (PIC)
-IRQ0 equ 24h             ; Registro de vector de interrupción 0
-ID   equ 0               ; ID de la interrupción para el timer (puede ser 0-7)
+IRQ0 equ 24h             ; Registro con el ID de la línea IRQ0 (timer)
+ID   equ 0               ; ID de la interrupción para el timer (0 a 5: 6 y 7 son del sistema)
 
 ; --- Habilitar interrupciones del timer ---
 ; IMR = 1111 1110b (solo habilita interrupciones del timer)
@@ -406,14 +541,14 @@ out IMR, al
 
 ; --- Configurar vector de interrupción del timer ---
 mov al, ID               ; ID de interrupción del timer
-out IRQ0, al             ; Asigna rutina de atención a la posición ID
+out IRQ0, al             ; La línea IRQ0 va a pedir la interrupción ID
 
 ; --- Instalar rutina de interrupción en el vector ---
-mov bl, ID               ; Vector de interrupción ID
-mov [bl], imp_msj        ; Apunta a la rutina imp_msj
+mov bl, ID               ; BL = posición ID del vector de interrupciones
+mov [bl], imp_msj        ; vector[ID] = dirección de la rutina imp_msj
 
-; --- Configurar timer para 3 segundos ---
-mov al, 10                ; Valor de comparación (10 segundos)
+; --- Configurar timer para 10 segundos ---
+mov al, 10               ; Valor de comparación (10 segundos)
 out COMP, al
 
 mov al, 0                ; Reinicia el contador del timer
@@ -429,8 +564,8 @@ hlt                      ; Termina el programa
 org 50h
 imp_msj:
          mov bl, offset mensaje ; Dirección del mensaje
-         mov al, 4             ; Servicio de impresión
-         int 7                 ; Llama a la interrupción de impresión
+         mov al, 4             ; Cantidad de caracteres de "hola"
+         int 7                 ; Muestra el mensaje en la pantalla
          mov imprimio, 1       ; Marca que ya imprimió
          mov al, 20h           ; Señal de fin de interrupción
          out EOI, al           ; Notifica al PIC
