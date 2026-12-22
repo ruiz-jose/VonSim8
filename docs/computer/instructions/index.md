@@ -24,6 +24,8 @@ Aquí se listan todas las instrucciones que soporta el simulador. Cada instrucci
 | [`NEG dest`](./neg)         | Negativo de _dest_          |  X  |  X  |  X  |  X  |  -  |
 | [`INC dest`](./inc)         | Incrementa _dest_           |  X  |  -  |  X  |  X  |  -  |
 | [`DEC dest`](./dec)         | Decrementa _dest_           |  X  |  -  |  X  |  X  |  -  |
+| [`MUL reg`](./mul)          | `DL:AL` ← `AL` × _reg_ (16 bits en dos registros) |  -  |  X  |  -  |  X  |  -  |
+| [`DIV reg`](./div)          | `AL` ← cociente de `AL` ÷ _reg_, `DL` ← resto. Si _reg_ = 0, interrupción 0 |  -  |  -  |  -  |  -  |  -  |
 
 ### Instrucciones lógicas
 

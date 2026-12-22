@@ -91,6 +91,48 @@ export function buildExample(line: ParsedLine, v: Values): Example | null {
     };
   }
 
+  if (op === "MUL" || op === "DIV") {
+    const al = v.resolve("AL");
+    const reg = v.resolve(first || "BL");
+    const a = al.kind === "label" ? 0 : al.value;
+    const b = reg.kind === "label" ? 0 : reg.value;
+    const before = compact([cellOf(al), first.toUpperCase() === "AL" ? null : cellOf(reg)]);
+    if (op === "MUL") {
+      const product = a * b;
+      const high = Math.floor(product / 256);
+      const low = product % 256;
+      const overflow: 0 | 1 = high !== 0 ? 1 : 0;
+      return {
+        before,
+        after: [
+          { name: "DL", value: fmt(high), changed: true },
+          { name: "AL", value: fmt(low), changed: true },
+        ],
+        flags: { C: overflow, O: overflow },
+        note: `${hexOnly(a)} × ${hexOnly(b)} = ${product.toString(16).toUpperCase().padStart(4, "0")}h: ${
+          high
+            ? "no entra en AL, la parte alta queda en DL."
+            : "entra en AL, así que DL queda en 0."
+        }`,
+      };
+    }
+    if (b === 0) {
+      return {
+        before,
+        after: [],
+        note: "Dividir por cero no tiene resultado: la CPU guarda FLAGS e IP en la pila y salta a la rutina de la interrupción 0 (la dirección que está en la celda 00h).",
+      };
+    }
+    return {
+      before,
+      after: [
+        { name: "AL", value: fmt(Math.floor(a / b)), changed: true },
+        { name: "DL", value: fmt(a % b), changed: true },
+      ],
+      note: `${a} ÷ ${b} = ${Math.floor(a / b)} y sobra ${a % b}: el cociente va a AL y el resto a DL.`,
+    };
+  }
+
   if (op === "PUSH" || op === "PUSHF") {
     const value = op === "PUSH" ? v.resolve(first) : null;
     const shown = value && value.kind !== "label" ? value.value : 0x02;

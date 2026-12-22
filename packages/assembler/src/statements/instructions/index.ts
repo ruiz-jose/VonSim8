@@ -8,6 +8,7 @@ import { BinaryInstruction } from "./types/binary";
 import { IntInstruction } from "./types/int";
 import { IOInstruction } from "./types/io";
 import { JumpInstruction } from "./types/jump";
+import { MulDivInstruction } from "./types/muldiv";
 import { StackInstruction } from "./types/stack";
 import { UnaryInstruction } from "./types/unary";
 import { ZeroaryInstruction } from "./types/zeroary";
@@ -44,6 +45,9 @@ export function createInstructionStatement(
     case "DEC":
     case "NOT":
       return new UnaryInstruction(token.type, operands, label, position);
+    case "MUL":
+    case "DIV":
+      return new MulDivInstruction(token.type, operands, label, position);
     case "PUSH":
     case "POP":
       return new StackInstruction(token.type, operands, label, position);
@@ -73,6 +77,7 @@ export {
   IntInstruction,
   IOInstruction,
   JumpInstruction,
+  MulDivInstruction,
   StackInstruction,
   UnaryInstruction,
   ZeroaryInstruction,

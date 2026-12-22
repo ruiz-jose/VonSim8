@@ -118,6 +118,15 @@ A continuación se muestran las combinaciones posibles para cada instrucción bi
 | 14  | `PUSH Ry`     | Pone el valor de `Ry` en la pila                              | `1110 01Ry`            |
 | 14  | `POP Rx`      | Retira el valor del tope de la pila y lo carga en `Rx`        | `1110 10Rx`            |
 
+## Multiplicación y división
+
+`MUL` y `DIV` ocupan un byte y usan códigos que el resto de las instrucciones dejaba libres. `AL` y `DL` son implícitos: el único operando es el registro `Rx`, con los mismos códigos que usa el ensamblador para el resto de las instrucciones (`AL` = 00, `BL` = 01, `CL` = 10, `DL` = 11).
+
+| Instrucción | Acción                                                       | Codificación |
+| ----------- | ------------------------------------------------------------ | ------------ |
+| `MUL Rx`    | `DL:AL` ← `AL` × `Rx`                                        | `1110 01Rx`  |
+| `DIV Rx`    | `AL` ← cociente de `AL` ÷ `Rx`, `DL` ← resto (si `Rx` = 0, interrupción 0) | `1110 10Rx`  |
+
 ## Instrucciones sin código único de operación
 
 El simulador utiliza un código de operación de 4 bits para las instrucciones, lo que simplifica la arquitectura del sistema pero limita el número máximo de instrucciones implementables a 16 opciones diferentes. Con el objetivo de ampliar el repertorio de instrucciones sin incrementar el tamaño de la codificación, se adoptó una estrategia de agrupación para el código de operación 15.

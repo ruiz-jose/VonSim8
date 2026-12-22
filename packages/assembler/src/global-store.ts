@@ -135,9 +135,10 @@ export class GlobalStore {
       throw new AssemblerError("missing-org").at(statements[0].position);
     }
 
-    // Verificar si el programa contiene la instrucción INT
+    // Verificar si el programa contiene la instrucción INT (o DIV, que puede
+    // disparar la interrupción 0): el código empieza después del vector
     const hasINTInstruction = statements.some(
-      stmt => stmt.isInstruction() && stmt.instruction === "INT",
+      stmt => stmt.isInstruction() && (stmt.instruction === "INT" || stmt.instruction === "DIV"),
     );
 
     // Detectar si el programa puede usar PIC (SOLO PIC, no otros dispositivos)

@@ -134,6 +134,15 @@ export function executeSteps(ins: InstructionInfo, flags: Flags): string[] | nul
     }
     return null;
   }
+  // MUL y DIV: AL y DL son implícitos. El resultado ocupa dos registros.
+  // (DIV por cero no sigue este ciclo: dispara la interrupción 0.)
+  if (name === "MUL" && ops.length === 1) {
+    return [`DL:AL ← AL MUL ${ops[0].toUpperCase()} | update(FLAGS)`];
+  }
+  if (name === "DIV" && ops.length === 1) {
+    const reg = ops[0].toUpperCase();
+    return [`AL ← AL DIV ${reg} | DL ← AL MOD ${reg}`];
+  }
   if (name === "CLI") return ["update(Flags I=0)"];
   if (name === "STI") return ["update(Flags I=1)"];
   return null;

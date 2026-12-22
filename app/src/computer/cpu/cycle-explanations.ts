@@ -190,6 +190,18 @@ function explainPart(part: string, ctx: ExplainContext): string | null {
   if (/^update\(Flags I=1\)$/i.test(p)) return "Se activan las interrupciones (flag I = 1).";
   if (/^update\(FLAGS\)$/i.test(p)) return "Los flags se actualizan según el resultado.";
 
+  // MUL y DIV: el resultado ocupa dos registros
+  const mul = /^DL:AL ← AL MUL (\S+)$/.exec(p);
+  if (mul) {
+    return `La ALU multiplica AL por ${mul[1]}. El producto puede tener hasta 16 bits y no entra en un solo registro: la parte alta queda en DL y la baja en AL.`;
+  }
+  const div = /^AL ← AL DIV (\S+)$/.exec(p);
+  if (div) return `La ALU divide AL por ${div[1]} y el cociente queda en AL.`;
+  if (/^DL ← AL MOD \S+$/.test(p)) return "El resto de la división queda en DL.";
+  if (p === "ri ← 0") {
+    return "No se puede dividir por cero: la CPU dispara una excepción, la interrupción 0. El número 0 se guarda en ri para leer la entrada 0 del vector de interrupciones.";
+  }
+
   // Operación de la ALU: "AL ADD MBR" o "AL ← AL ADD MBR"
   const alu = /^(?:\S+ ← )?(\S+) ([A-Z]+) (\S+)$/.exec(p);
   if (alu && ALU_OPS.has(alu[2])) {

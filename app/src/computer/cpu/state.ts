@@ -159,6 +159,10 @@ export type AluSnapshot = {
   left: number;
   right: number;
   result: number;
+  /** Parte alta del resultado (MUL: DL; DIV: el resto, que va a DL) */
+  resultHigh?: number;
+  /** DIV por cero: la ALU no pudo operar y la CPU disparó la interrupción 0 */
+  divideByZero?: boolean;
   flags: number;
   prevFlags: number;
   /** Instrucción en la que se hizo (ver instructionEpochAtom) */

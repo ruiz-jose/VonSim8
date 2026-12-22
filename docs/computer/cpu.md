@@ -110,6 +110,8 @@ Específicamente, el procesador:
 
 Y así se comienza a ejecutar la rutina de interrupción. Estas tienen el mismo formato que una [subrutina](#subrutinas) salvo que terminan en [`IRET`](./instructions/iret) en vez de [`RET`](./instructions/ret).
 
+La CPU también puede interrumpirse a sí misma cuando una instrucción no se puede completar. Esto se llama **excepción**. En VonSim8 la única es la división por cero: si [`DIV`](./instructions/div) recibe un divisor `0`, la CPU ejecuta la interrupción `0`, con los mismos pasos de arriba.
+
 ### Llamadas al sistema
 
 El simulador permite realizar llamadas al sistema o _syscalls_. En el simulador, estas llamadas son realizadas idénticamente a las interrupciones. Así, para realizar una _syscall_ basta con interrumpir a la CPU con el número de interrupción correspondiente. Estos números son:

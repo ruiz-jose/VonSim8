@@ -65,6 +65,8 @@ export const spanish: Messages = {
   "expects-one-operand": "Esta instrucción lleva exactamente un operando.",
   "expects-two-operands": "Esta instrucción lleva dos operandos separados por coma.",
   "expects-word-register": "Esta instrucción necesita un registro de 8 bits como operando.",
+  "muldiv-expects-register":
+    "MUL y DIV llevan un solo operando y tiene que ser un registro: AL, BL, CL o DL.",
   "parser.data-block-no-parameters":
     "La directiva .DATA no lleva nada más en la línea (solo se permite un comentario).",
   "parser.code-block-no-parameters":

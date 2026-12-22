@@ -35,6 +35,7 @@ export const english = {
   "expects-one-operand": "This instruction expects one operand.",
   "expects-two-operands": "This instruction expects two operands.",
   "expects-word-register": "This instruction expects a 8-bits register as its operand.",
+  "muldiv-expects-register": "MUL and DIV take a single register operand: AL, BL, CL or DL.",
   "parser.data-block-no-parameters":
     "La directiva .DATA no debe tener parámetros. Solo se permiten comentarios en la misma línea.",
   "parser.code-block-no-parameters":

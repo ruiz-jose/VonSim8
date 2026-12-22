@@ -56,3 +56,17 @@ describe("INC, DEC, NOT y NEG", () => {
     ]);
   });
 });
+
+describe("MUL y DIV", () => {
+  it("MUL es un paso: el producto va a DL:AL", () => {
+    expect(executeSteps({ name: "MUL", operands: ["BL"] }, noFlags)).toEqual([
+      "DL:AL ← AL MUL BL | update(FLAGS)",
+    ]);
+  });
+
+  it("DIV deja el cociente en AL y el resto en DL", () => {
+    expect(executeSteps({ name: "DIV", operands: ["cl"] }, noFlags)).toEqual([
+      "AL ← AL DIV CL | DL ← AL MOD CL",
+    ]);
+  });
+});

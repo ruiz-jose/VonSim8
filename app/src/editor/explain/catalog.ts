@@ -88,6 +88,27 @@ const ALU_ENTRIES: Record<string, HelpEntry> = {
     a => `Invierte cada bit de ${a}: los 0 pasan a 1 y los 1 pasan a 0 (complemento a 1).`,
     "Z y S según el resultado. C y O quedan en 0.",
   ),
+  MUL: {
+    kind: "code",
+    title: "Multiplicar",
+    syntax: "registro (AL, BL, CL o DL)",
+    what: ops =>
+      `Multiplica \`AL\` × ${arg(ops, 0, "registro")}. El producto puede ocupar hasta 16 bits y no entra en un solo registro: la parte alta queda en \`DL\` y la baja en \`AL\` (\`DL:AL\`). Por ejemplo, 20h × 10h = 0200h deja DL = 02h y AL = 00h.`,
+    changes: () => ["AL", "DL", "Flags"],
+    flags:
+      "C y O quedan en 1 si DL no es 0 (el resultado no entró en AL); si no, en 0. Z y S no cambian.",
+    tip: "AL y DL se usan siempre, aunque no se escriban: si DL tenía un dato, MUL lo pisa.",
+  },
+  DIV: {
+    kind: "code",
+    title: "Dividir",
+    syntax: "registro (AL, BL, CL o DL)",
+    what: ops =>
+      `Divide \`AL\` ÷ ${arg(ops, 0, "registro")}: el cociente queda en \`AL\` y el resto en \`DL\`. Por ejemplo, 17 ÷ 5 deja AL = 3 y DL = 2. Si ${arg(ops, 0, "registro")} vale 0 no se puede dividir: la CPU dispara la excepción de división por cero, que es la interrupción 0.`,
+    changes: () => ["AL", "DL"],
+    flags: "Ninguno. Si divide por cero, I queda en 0 al entrar a la rutina de la interrupción 0.",
+    tip: "La rutina de la interrupción 0 es la que tiene la dirección guardada en la celda 00h del vector de interrupciones. Termina con IRET.",
+  },
   AND: binary(
     "Y lógico bit a bit",
     (a, b) =>
