@@ -128,7 +128,7 @@ export async function animateIOWrite(chip: IOTransferChip, register: string) {
   // Igual que al escribir en memoria: todo sale a la vez y, al llegar, el
   // registro se actualiza enseguida (sin esperar a que se apaguen MAR y MBR)
   void activateRegister("cpu.MAR", colors.blue[500]);
-  void activateRegister("cpu.MBR", colors.mantis[400]);
+  void activateRegister("cpu.MBR", colors.mantis[600]);
   await Promise.all([
     drawBus("address", tagPathTarget(tagPathSource(branch.address, "MAR"), null)),
     drawBus("data", tagPathTarget(tagPathSource(`${FROM_MBR} ${branch.data}`, "MBR"), hasAnchor)),
@@ -162,6 +162,6 @@ export async function animateIOReadValue(chip: IOTransferChip, value: Byte<8>) {
   await drawBus("data", tagPathTarget(tagPathSource(path, value), "cpu.MBR"));
   // Como al leer de memoria: el MBR muestra el valor apenas llega y después se resalta
   store.set(MBRAtom, value);
-  await activateRegister("cpu.MBR", colors.mantis[400]);
+  await activateRegister("cpu.MBR", colors.mantis[600]);
   await deactivateRegister("cpu.MBR");
 }
