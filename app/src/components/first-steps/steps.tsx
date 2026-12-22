@@ -38,7 +38,9 @@ const Key = ({ children }: { children: React.ReactNode }) => (
 );
 
 /** Una instrucción del programa de la guía, en la sintaxis elegida. */
-const instruction = (masm: string) => convertMentions(masm, FIRST_STEPS_PROGRAM, getSyntax());
+const instruction = (masm: string) =>
+  // Ya está en MASM: convertirla de nuevo la cambiaría por "MOV AL, OFFSET x"
+  getSyntax() === "masm" ? masm : convertMentions(masm, FIRST_STEPS_PROGRAM, getSyntax());
 
 const INSTRUCTION_BUTTON = '[data-testid="controls"] [data-testid="new-button"]';
 const CYCLE_BUTTON = '[data-testid="controls"] [data-testid="cycle-button"]';
@@ -170,7 +172,7 @@ export const useSteps = (): Step[] => {
               Ejecutá al menos una instrucción para ver dónde quedó cada variable.
             </p>
           )}
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-stone-400 max-sm:hidden">
             Si no ves la memoria, arrastrá el panel de la computadora o usá el zoom.
           </p>
         </>

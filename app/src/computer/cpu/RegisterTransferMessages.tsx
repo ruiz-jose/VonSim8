@@ -2,29 +2,14 @@ import clsx from "clsx";
 import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 
-import { isHaltExecutionAtom, simulationAtom, useSimulation } from "@/computer/simulation";
-import { programModifiedAtom } from "@/editor/state";
-import { store } from "@/lib/jotai";
+import { simulationAtom, useSimulation } from "@/computer/simulation";
 import { useSettings } from "@/lib/settings";
-import { toast } from "@/lib/toast";
 
 import { CycleStepList } from "./CycleStepList";
 import { PracticeToggle } from "./PracticeToggle";
-import {
-  animationSyncAtom,
-  currentInstructionCycleCountAtom,
-  instructionCompleteAtom,
-  instructionCountAtom,
-  liveStepAtom,
-  messageHistoryAtom,
-} from "./state";
+import { currentInstructionCycleCountAtom, instructionCompleteAtom, liveStepAtom } from "./state";
+import { useCycleHistory } from "./useCycleHistory";
 import { usePracticeMode } from "./usePracticeMode";
-
-function clearHistory() {
-  store.set(messageHistoryAtom, []);
-  store.set(liveStepAtom, null);
-  store.set(animationSyncAtom, { canAnimate: true, pendingMessage: null });
-}
 
 /**
  * Panel "Ciclo de instrucción": muestra, paso a paso, qué hace la CPU en la
@@ -32,52 +17,14 @@ function clearHistory() {
  * explicación en lenguaje simple.
  */
 export function RegisterTransferMessages() {
-  const messageHistory = useAtomValue(messageHistoryAtom);
+  const messageHistory = useCycleHistory();
   const liveStep = useAtomValue(liveStepAtom);
   const instructionComplete = useAtomValue(instructionCompleteAtom);
   const cycleCount = useAtomValue(currentInstructionCycleCountAtom);
   const simulationStatus = useAtomValue(simulationAtom);
-  const programModified = useAtomValue(programModifiedAtom);
   const { devices } = useSimulation();
   const [settings] = useSettings();
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Limpiar el historial cuando se detiene la simulación (salvo si terminó con HLT,
-  // para que el alumno pueda revisar el último ciclo)
-  useEffect(
-    () =>
-      store.sub(simulationAtom, () => {
-        if (store.get(simulationAtom).type === "stopped" && !store.get(isHaltExecutionAtom)) {
-          clearHistory();
-        }
-      }),
-    [],
-  );
-
-  // Avisar si el programa en ejecución es modificado
-  useEffect(() => {
-    if (simulationStatus.type === "running" && programModified) {
-      toast({
-        title: "El programa ha sido modificado",
-        description: "La ejecución se reiniciará desde el principio para aplicar los cambios.",
-        variant: "info",
-      });
-    }
-  }, [simulationStatus, programModified]);
-
-  // Limpiar el historial al empezar una nueva ejecución (pero no al ejecutar HLT)
-  useEffect(
-    () =>
-      store.sub(instructionCountAtom, () => {
-        const isNewRun =
-          store.get(instructionCountAtom) === 0 && store.get(simulationAtom).type === "running";
-        if (isNewRun && !store.get(isHaltExecutionAtom)) {
-          clearHistory();
-          store.set(isHaltExecutionAtom, false);
-        }
-      }),
-    [],
-  );
 
   // Mantener a la vista el paso actual (siempre es el último de la lista)
   useEffect(() => {

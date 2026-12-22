@@ -76,11 +76,16 @@ export const english = {
       reset: "Reset",
       pause: "Pause",
       "step-back": "Back",
+      "next-step": "Next step",
+      "previous-step": "Back",
       "step-back-hint": "Go back to the previous step to watch it again",
     },
     tabs: {
       editor: "Editor",
-      computer: "Computer",
+      computer: "Run",
+      settings: "Settings",
+      steps: "Step by step",
+      diagram: "Diagram",
     },
     zoom: {
       in: "Zoom in",

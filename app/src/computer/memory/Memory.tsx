@@ -46,9 +46,14 @@ import {
 } from "./state";
 import { vectorLookupAtom } from "./vector-lookup";
 
-export function Memory() {
-  const translate = useTranslate();
+/** Tamaño de una celda en el diagrama. */
+const DIAGRAM_CELL = "h-[42px] w-[41px]";
 
+/**
+ * Celdas de memoria listas para dibujar con <MemoryCell>: qué guarda cada una y
+ * qué registros la apuntan. Las usan el diagrama y la vista paso a paso.
+ */
+export function useMemoryCells() {
   const memory = useAtomValue(memoryShownAtom);
   const ip = useAtomValue(registerAtoms.IP);
   const programAddresses = useAtomValue(programAddressesAtom);
@@ -71,16 +76,42 @@ export function Memory() {
     [programAddresses, dataAddresses, showInterruptVector, spValue],
   );
 
-  if (memory.length === 0) return null;
-
-  const rows = Array.from({ length: memory.length / COLUMNS }, (_, row) =>
-    memory.slice(row * COLUMNS, (row + 1) * COLUMNS),
-  );
-
   // Etiqueta del código en una dirección (para saber a qué rutina apunta el vector)
   const codeLabelAt = (address: number) => layout[address]?.program?.codeLabel ?? null;
 
   const ipAddress = Number(ip.valueOf());
+
+  const cells = memory.map((cell): MemoryCellProps => {
+    const address = Number(cell.address.valueOf());
+    return {
+      address: cell.address,
+      value: cell.value,
+      layout: layout[address],
+      owner: layout[layout[address].start],
+      isIP: address === ipAddress,
+      isVectorLookup: vectorLookup?.entry === address,
+      stackSource: stackOrigins[address] ?? null,
+      stackRole: spValue === null ? null : stackRoleAt(address, spValue),
+      vector:
+        showInterruptVector && isVectorAddress(address)
+          ? vectorEntry(address, Number(cell.value.unsigned), codeLabelAt)
+          : null,
+      isWritten: writtenAddresses.has(address),
+    };
+  });
+
+  return { cells, layout, ipAddress };
+}
+
+export function Memory() {
+  const translate = useTranslate();
+  const { cells, layout, ipAddress } = useMemoryCells();
+
+  if (cells.length === 0) return null;
+
+  const rows = Array.from({ length: cells.length / COLUMNS }, (_, row) =>
+    cells.slice(row * COLUMNS, (row + 1) * COLUMNS),
+  );
 
   return (
     <div
@@ -117,37 +148,19 @@ export function Memory() {
                     ipIndex={Math.floor(ipAddress / COLUMNS)}
                   />
                 </th>
-                {row.map((cell, column) => {
-                  const address = Number(cell.address.valueOf());
-                  return (
-                    <td
-                      key={column}
-                      className={clsx(
-                        "p-0",
-                        // Un pequeño espacio cada 4 columnas y filas para ubicarse más rápido
-                        hasGap(column) && "pl-1.5",
-                        hasGap(rowIndex) && "pt-1.5",
-                      )}
-                    >
-                      <MemoryCell
-                        address={cell.address}
-                        value={cell.value}
-                        layout={layout[address]}
-                        owner={layout[layout[address].start]}
-                        isIP={address === ipAddress}
-                        isVectorLookup={vectorLookup?.entry === address}
-                        stackSource={stackOrigins[address] ?? null}
-                        stackRole={spValue === null ? null : stackRoleAt(address, spValue)}
-                        vector={
-                          showInterruptVector && isVectorAddress(address)
-                            ? vectorEntry(address, Number(cell.value.unsigned), codeLabelAt)
-                            : null
-                        }
-                        isWritten={writtenAddresses.has(address)}
-                      />
-                    </td>
-                  );
-                })}
+                {row.map((cell, column) => (
+                  <td
+                    key={column}
+                    className={clsx(
+                      "p-0",
+                      // Un pequeño espacio cada 4 columnas y filas para ubicarse más rápido
+                      hasGap(column) && "pl-1.5",
+                      hasGap(rowIndex) && "pt-1.5",
+                    )}
+                  >
+                    <MemoryCell {...cell} />
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -224,18 +237,7 @@ function HoveredCellReadout({ layout }: { layout: CellLayout[] }) {
   );
 }
 
-function MemoryCell({
-  address,
-  value,
-  layout,
-  owner,
-  isIP,
-  stackRole,
-  stackSource,
-  isVectorLookup,
-  vector,
-  isWritten,
-}: {
+type MemoryCellProps = {
   address: MemoryAddress;
   value: Byte<8>;
   layout: CellLayout;
@@ -247,6 +249,25 @@ function MemoryCell({
   isVectorLookup: boolean;
   vector: VectorEntry | null;
   isWritten: boolean;
+};
+
+export function MemoryCell({
+  address,
+  value,
+  layout,
+  owner,
+  isIP,
+  stackRole,
+  stackSource,
+  isVectorLookup,
+  vector,
+  isWritten,
+  sizeClassName = DIAGRAM_CELL,
+  columns = COLUMNS,
+}: MemoryCellProps & {
+  sizeClassName?: string;
+  /** Celdas por fila (define dónde se corta un bloque de varios bytes). */
+  columns?: number;
 }) {
   const { kind, program, dataLabel, dataOffset, joinedBefore, joinedAfter } = layout;
   const label = program?.name || dataLabel;
@@ -292,7 +313,8 @@ function MemoryCell({
           onPointerEnter={() => setHovered(address.value)}
           onPointerLeave={() => setHovered(null)}
           className={clsx(
-            "relative flex h-[42px] w-[41px] cursor-pointer select-none items-center justify-center border font-mono transition-all duration-200",
+            "relative flex cursor-pointer select-none items-center justify-center border font-mono transition-all duration-200",
+            sizeClassName,
             // Los bytes de una misma instrucción o variable forman un solo bloque
             joinedBefore ? "border-l-0" : "rounded-l-lg",
             joinedAfter ? "border-r-0" : "rounded-r-lg",
@@ -325,13 +347,15 @@ function MemoryCell({
             data-value-anchor={memoryAddressAnchor(address.value)}
             className="pointer-events-none absolute left-1/2 top-0 size-px"
           />
-          {hasBridge(address.value, layout) && colors && (
+          {hasBridge(address.value, layout, columns) && colors && (
             // Une la celda con la siguiente
             <span
               aria-hidden="true"
               className={clsx(
                 "pointer-events-none absolute -inset-y-px left-full border-y",
-                hasGap((address.value % COLUMNS) + 1) ? "w-[9px]" : "w-[3px]",
+                columns === COLUMNS && hasGap((address.value % COLUMNS) + 1)
+                  ? "w-[9px]"
+                  : "w-[3px]",
                 colors.cell,
               )}
             />

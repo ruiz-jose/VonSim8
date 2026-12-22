@@ -8,25 +8,28 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import clsx from "clsx";
-import { useAtomValue } from "jotai";
-import { useCallback, useEffect, useState } from "react";
-import { useKey } from "react-use";
+import { useEffect, useState } from "react";
 
-import { stepBackPositionAtom, useSimulation } from "@/computer/simulation";
-import { programModifiedAtom } from "@/editor/state";
 import { useTranslate } from "@/lib/i18n";
 
 import { RunButton } from "./RunButton";
-
-// Definir el tipo localmente
-type RunUntil = "cycle-change" | "end-of-phase" | "end-of-instruction" | "infinity";
+import { useRunControls } from "./useRunControls";
 
 export function Controls({ className }: { className?: string }) {
   const translate = useTranslate();
-  const { status, dispatch } = useSimulation();
-
-  // Nuevo estado para recordar el modo de ejecución activo
-  const [activeRunMode, setActiveRunMode] = useState<null | RunUntil>(null);
+  const {
+    status,
+    activeRunMode,
+    canStepBack,
+    canReset,
+    stepBack,
+    runCycle,
+    runPhase,
+    runInstruction,
+    runInfinity,
+    handlePause,
+    handleReset,
+  } = useRunControls();
 
   // Detectar diferentes tamaños de pantalla para mejor responsividad
   const [screenSize, setScreenSize] = useState<"mobile" | "compact" | "tablet" | "desktop">(
@@ -51,137 +54,6 @@ export function Controls({ className }: { className?: string }) {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
-
-  // Cuando la simulación se detiene, limpiar el modo activo
-  useEffect(() => {
-    if (status.type !== "running") {
-      setActiveRunMode(null);
-    }
-  }, [status.type]);
-
-  const runCycle = useCallback(() => {
-    if (status.type === "running") return;
-    setActiveRunMode("cycle-change");
-    dispatch("cpu.run", "cycle-change");
-  }, [status.type, dispatch]);
-  useKey(
-    ev => ev.key === "F7" && !ev.shiftKey,
-    ev => {
-      ev.preventDefault();
-      runCycle();
-    },
-    undefined,
-    [runCycle],
-  );
-
-  const runPhase = useCallback(() => {
-    if (status.type === "running") return;
-    setActiveRunMode("end-of-phase");
-    dispatch("cpu.run", "end-of-phase");
-  }, [status.type, dispatch]);
-  useKey(
-    "F6",
-    ev => {
-      ev.preventDefault();
-      runPhase();
-    },
-    undefined,
-    [runPhase],
-  );
-
-  const runInstruction = useCallback(() => {
-    if (status.type === "running") return;
-    setActiveRunMode("end-of-instruction");
-    dispatch("cpu.run", "end-of-instruction");
-  }, [status.type, dispatch]);
-  useKey(
-    "F8",
-    ev => {
-      ev.preventDefault();
-      runInstruction();
-    },
-    undefined,
-    [runInstruction],
-  );
-
-  const runInfinity = useCallback(() => {
-    if (status.type === "running") return;
-    setActiveRunMode("infinity");
-    dispatch("cpu.run", "infinity");
-  }, [status.type, dispatch]);
-  useKey(
-    "F4",
-    ev => {
-      ev.preventDefault();
-      runInfinity();
-    },
-    undefined,
-    [runInfinity],
-  );
-
-  // Retroceder un paso: volver a donde se detuvo la simulación la vez anterior
-  const stepBackPosition = useAtomValue(stepBackPositionAtom);
-  const programModified = useAtomValue(programModifiedAtom);
-  const canStepBack = status.type !== "running" && stepBackPosition > 0 && !programModified;
-  const stepBack = useCallback(() => {
-    if (!canStepBack) return;
-    dispatch("cpu.stepBack");
-  }, [canStepBack, dispatch]);
-  useKey(
-    ev => ev.key === "F7" && ev.shiftKey,
-    ev => {
-      ev.preventDefault();
-      stepBack();
-    },
-    undefined,
-    [stepBack],
-  );
-
-  const handlePause = useCallback(() => {
-    if (status.type === "running") {
-      dispatch("cpu.stop", false); // pausar
-    }
-  }, [status.type, dispatch]);
-
-  const handleReset = useCallback(() => {
-    if (status.type !== "running") {
-      dispatch("cpu.stop", true); // reset
-    }
-  }, [status.type, dispatch]);
-
-  // Agregar tecla F9 para reset
-  useKey(
-    "F9",
-    ev => {
-      ev.preventDefault();
-      handleReset();
-    },
-    undefined,
-    [handleReset],
-  );
-
-  // Tecla Space solo para pausar cuando está corriendo y no estamos en un input/textarea
-  useKey(
-    " ",
-    ev => {
-      // Solo prevenir si no estamos en un elemento de entrada de texto
-      const target = ev.target as HTMLElement;
-      if (
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.contentEditable === "true"
-      ) {
-        return; // No interferir con la escritura
-      }
-
-      ev.preventDefault();
-      if (status.type === "running") {
-        handlePause();
-      }
-    },
-    { event: "keydown" },
-    [status.type, handlePause],
-  );
 
   // Determinar si mostrar texto y atajos según el tamaño de pantalla
   const showText = screenSize === "desktop" || screenSize === "tablet";
@@ -241,7 +113,7 @@ export function Controls({ className }: { className?: string }) {
         icon={faPlay}
         label={translate("control.action.run.cycle-change")}
         shortcut="F7"
-        isActive={status.type === "running" && activeRunMode === "cycle-change"}
+        isActive={activeRunMode === "cycle-change"}
         {...common}
         onRun={runCycle}
       />
@@ -251,7 +123,7 @@ export function Controls({ className }: { className?: string }) {
         label={translate("control.action.run.end-of-phase")}
         title={translate("control.action.run.end-of-phase-hint")}
         shortcut="F6"
-        isActive={status.type === "running" && activeRunMode === "end-of-phase"}
+        isActive={activeRunMode === "end-of-phase"}
         {...common}
         onRun={runPhase}
       />
@@ -260,7 +132,7 @@ export function Controls({ className }: { className?: string }) {
         icon={faStepForward}
         label={translate("control.action.run.end-of-instruction")}
         shortcut="F8"
-        isActive={status.type === "running" && activeRunMode === "end-of-instruction"}
+        isActive={activeRunMode === "end-of-instruction"}
         {...common}
         onRun={runInstruction}
       />
@@ -269,7 +141,7 @@ export function Controls({ className }: { className?: string }) {
         icon={faInfinity}
         label={translate("control.action.run.infinity")}
         shortcut="F4"
-        isActive={status.type === "running" && activeRunMode === "infinity"}
+        isActive={activeRunMode === "infinity"}
         {...common}
         onRun={runInfinity}
       />
@@ -277,7 +149,7 @@ export function Controls({ className }: { className?: string }) {
       <button
         data-testid="assemble-button"
         onClick={handleReset}
-        disabled={status.type === "stopped" || status.type === "running"}
+        disabled={!canReset}
         title={translate("control.action.reset")}
         className={clsx(
           "group relative flex flex-col items-center rounded-lg transition hover:bg-red-600/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-300 disabled:opacity-50",

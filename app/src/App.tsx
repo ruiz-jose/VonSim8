@@ -1,4 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
+import clsx from "clsx";
 import { useAtom, useAtomValue } from "jotai";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
@@ -9,12 +10,14 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InlineNotificationProvider } from "@/components/InlineNotification";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
+import { RunBar } from "@/components/RunBar";
 import { Settings, settingsOpenAtom } from "@/components/Settings";
 import { UpdateBanner } from "@/components/UpdateBanner";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { ComputerContainer } from "@/computer";
 import { cycleAtom } from "@/computer/cpu/state";
 import { KeyboardPopup } from "@/computer/keyboard/KeyboardPopup";
+import { StepView } from "@/computer/steps/StepView";
 import { Editor } from "@/editor";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
@@ -37,7 +40,7 @@ const App = memo(() => {
   return (
     <div
       data-testid="app-container"
-      className="flex h-screen w-screen flex-col bg-black text-white"
+      className="flex h-dvh w-screen flex-col bg-black text-white"
       lang={lang}
       style={containerStyle}
     >
@@ -46,7 +49,7 @@ const App = memo(() => {
 
       {isMobile ? <MobileLayout /> : <DesktopLayout />}
 
-      <Footer data-testid="footer" />
+      {!isMobile && <Footer data-testid="footer" />}
 
       <WelcomeTour />
       <FirstStepsTour />
@@ -128,11 +131,15 @@ const DesktopLayout = memo(() => {
 
 DesktopLayout.displayName = "DesktopLayout";
 
+/** En el celular la computadora se ve paso a paso (en grande) o como diagrama completo. */
+const MOBILE_VIEWS = ["steps", "diagram"] as const;
+
 // Layout móvil optimizado
 const MobileLayout = memo(() => {
   const translate = useTranslate();
   const [selectedTab, setSelectedTab] = useState<"editor" | "computer">("editor");
   const [settingsOpen, setSettingsOpen] = useAtom(settingsOpenAtom);
+  const [view, setView] = useState<(typeof MOBILE_VIEWS)[number]>("steps");
   const cycle = useAtomValue(cycleAtom);
 
   // Memoizar la instrucción actual para evitar recálculos
@@ -170,19 +177,6 @@ const MobileLayout = memo(() => {
   return (
     <Tabs value={tab} onValueChange={setTab} asChild>
       <>
-        {/* Instrucción actual (solo en la pestaña Computadora: la pestaña activa ya se ve abajo) */}
-        {tab === "computer" && (
-          <div
-            className="sticky top-0 z-30 flex w-full items-center justify-center gap-2 border-b border-stone-700 bg-stone-900 px-4 py-1.5"
-            aria-live="polite"
-          >
-            <span className="text-xs text-stone-300">Instrucción actual:</span>
-            <span className="font-mono text-sm font-bold text-mantis-300">
-              {currentInstruction || <span className="font-normal italic text-stone-300">—</span>}
-            </span>
-          </div>
-        )}
-
         <TabsContent value="editor" asChild>
           <section
             className="mx-2 grow overflow-hidden rounded-lg border border-stone-600 bg-black data-[state=inactive]:hidden"
@@ -193,10 +187,55 @@ const MobileLayout = memo(() => {
         </TabsContent>
         <TabsContent value="computer" asChild>
           <section
-            className="computer-background mx-2 grow overflow-hidden rounded-lg border border-stone-600 bg-stone-800 data-[state=inactive]:hidden"
+            className="flex min-h-0 grow flex-col data-[state=inactive]:hidden"
             data-testid="panel-computer"
           >
-            <ComputerContainer />
+            <div
+              className="mx-2 mb-1.5 grid shrink-0 grid-cols-2 rounded-xl bg-stone-900 p-0.5"
+              role="group"
+            >
+              {MOBILE_VIEWS.map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={view === option}
+                  onClick={() => setView(option)}
+                  className={clsx(
+                    "min-h-10 rounded-lg text-sm font-semibold transition-colors",
+                    view === option ? "bg-stone-700 text-white" : "text-stone-300",
+                  )}
+                >
+                  {translate(`control.tabs.${option}`)}
+                </button>
+              ))}
+            </div>
+            {view === "diagram" && (
+              <div
+                className="flex w-full shrink-0 items-center justify-center gap-2 px-4 pb-1.5"
+                aria-live="polite"
+              >
+                <span className="text-xs text-stone-300">Instrucción actual:</span>
+                <span className="font-mono text-sm font-bold text-mantis-300">
+                  {currentInstruction || (
+                    <span className="font-normal italic text-stone-300">—</span>
+                  )}
+                </span>
+              </div>
+            )}
+            <div
+              className={clsx(
+                "min-h-0 flex-1",
+                view === "diagram" &&
+                  "computer-background mx-2 mb-2 overflow-hidden rounded-lg border border-stone-600 bg-stone-800",
+              )}
+            >
+              {view === "steps" ? (
+                <StepView onShowDiagram={() => setView("diagram")} />
+              ) : (
+                <ComputerContainer />
+              )}
+            </div>
+            <RunBar />
           </section>
         </TabsContent>
         <TabsContent value="settings" asChild>
@@ -209,31 +248,34 @@ const MobileLayout = memo(() => {
         </TabsContent>
 
         {/* Barra de navegación mejorada */}
-        <div className="border-t border-stone-700 bg-stone-900 p-2">
+        <div className="border-t border-stone-700 bg-stone-900 px-2 py-1">
           <TabsList className="grid grid-cols-3 gap-2">
             <TabsTrigger
               value="editor"
-              className="inline-flex min-h-12 flex-col items-center justify-center rounded-lg py-2 text-xs font-medium text-stone-300 transition-colors hover:bg-stone-800 hover:text-white data-[state=active]:bg-mantis-700 data-[state=active]:text-white"
+              className="inline-flex min-h-12 flex-col items-center justify-center rounded-lg py-1 text-xs font-medium text-stone-300 transition-colors hover:bg-stone-800 hover:text-white data-[state=active]:bg-mantis-700 data-[state=active]:text-white"
             >
-              <span className="icon-[lucide--file-terminal] mb-1 size-5" />
+              <span className="icon-[lucide--file-terminal] mb-0.5 size-5" />
               {translate("control.tabs.editor")}
             </TabsTrigger>
             <TabsTrigger
               value="computer"
-              className="inline-flex min-h-12 flex-col items-center justify-center rounded-lg py-2 text-xs font-medium text-stone-300 transition-colors hover:bg-stone-800 hover:text-white data-[state=active]:bg-mantis-700 data-[state=active]:text-white"
+              className="inline-flex min-h-12 flex-col items-center justify-center rounded-lg py-1 text-xs font-medium text-stone-300 transition-colors hover:bg-stone-800 hover:text-white data-[state=active]:bg-mantis-700 data-[state=active]:text-white"
             >
-              <span className="icon-[lucide--computer] mb-1 size-5" />
+              <span className="icon-[lucide--play] mb-0.5 size-5" />
               {translate("control.tabs.computer")}
             </TabsTrigger>
             <TabsTrigger
               value="settings"
-              className="inline-flex min-h-12 flex-col items-center justify-center rounded-lg py-2 text-xs font-medium text-stone-300 transition-colors hover:bg-stone-800 hover:text-white data-[state=active]:bg-mantis-700 data-[state=active]:text-white"
+              className="inline-flex min-h-12 flex-col items-center justify-center rounded-lg py-1 text-xs font-medium text-stone-300 transition-colors hover:bg-stone-800 hover:text-white data-[state=active]:bg-mantis-700 data-[state=active]:text-white"
             >
-              <span className="icon-[lucide--settings] mb-1 size-5" />
-              Configuración
+              <span className="icon-[lucide--settings] mb-0.5 size-5" />
+              {translate("control.tabs.settings")}
             </TabsTrigger>
           </TabsList>
         </div>
+
+        {/* Al ejecutar, el lugar del pie es para el simulador */}
+        {tab !== "computer" && <Footer data-testid="footer" />}
       </>
     </Tabs>
   );

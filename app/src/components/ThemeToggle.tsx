@@ -4,13 +4,13 @@ import { useTranslate } from "@/lib/i18n";
 import { isLightTheme, setTheme } from "@/lib/theme";
 
 /** Botón sol / luna para cambiar entre modo claro y oscuro. */
-export function ThemeToggle() {
+export function ThemeToggle({ showTooltip = true }: { showTooltip?: boolean }) {
   const translate = useTranslate();
   const light = isLightTheme();
   const label = translate(light ? "settings.theme.toDark" : "settings.theme.toLight");
 
   return (
-    <Tooltip content={label} position="bottom">
+    <Tooltip content={label} position="bottom" disabled={!showTooltip}>
       <IconButton
         icon={
           <span
