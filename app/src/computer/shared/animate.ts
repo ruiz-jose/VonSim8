@@ -179,20 +179,19 @@ export function stopAllAnimations() {
 
 // Definir colores específicos para cada tipo de registro usando solo colores disponibles
 const registerColors = {
-  // Registros de datos - usar variaciones de blue
-  AX: colors.blue[500],
-  BX: "#4F46E5", // índigo 600
-  CX: "#3B82F6", // blue 500
-  DX: "#1E40AF", // blue 700
+  // Registros de uso general y MBR: guardan datos (verde, como el bus de datos)
+  AL: colors.mantis[600],
+  BL: colors.mantis[600],
+  CL: colors.mantis[600],
+  DL: colors.mantis[600],
+  MBR: colors.mantis[600],
 
-  // Registros de dirección - usar variaciones de red/mantis
   IP: colors.red[500],
   SP: "#FACC15", // yellow-400 (amarillo)
-  MAR: colors.blue[500], // cambiar a azul para consistencia
+  MAR: colors.blue[500], // azul, como el bus de direcciones
+  IR: colors.indigo[500],
 
-  // Registros especiales - usar el mismo color que MAR (azul)
-  MBR: colors.blue[500], // mismo que MAR (azul)
-  IR: colors.blue[500], // mismo que MAR (azul)
+  // Registros especiales
   FLAGS: "#F59E0B", // amber 500
   result: "#10B981", // emerald 500
 

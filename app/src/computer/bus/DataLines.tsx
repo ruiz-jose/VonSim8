@@ -1,4 +1,5 @@
 import { ControlLine, ControlLinePulse } from "@/computer/bus/ControlLine";
+import { BusTrack } from "@/computer/cpu/BusTrack";
 import { dmaPaths } from "@/computer/dma/layout";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
@@ -12,7 +13,7 @@ export function DataLines() {
   const dma = dmaPaths(!!devices.pic);
 
   const addressPath = [
-    "M 645 349 H 800", // Comienza desde el borde derecho del registro MAR
+    "M 650 349 H 800", // Sigue al tramo que sale del MAR dentro de la CPU
     devices.pic && "M 725 349 V 770 H 450",
     devices.pio && "M 725 349 V 770 H 900",
     devices.timer && "M 725 349 V 770 H 618 V 875",
@@ -24,7 +25,7 @@ export function DataLines() {
     .join(" ");
 
   const dataPath = [
-    "M 645 250 H 645 V 249 H 800", // Path para escritura: desde parte inferior MBR -> baja más -> sale horizontalmente -> memoria
+    "M 650 249 H 800", // Sigue al tramo que sale del MBR dentro de la CPU
 
     devices.pic && "M 765 249 V 790 H 450",
     devices.pio && "M 765 249 V 790 H 900",
@@ -50,17 +51,8 @@ export function DataLines() {
     <>
       <svg className="pointer-events-none absolute inset-0 z-[25] size-full">
         {/* Data lines */}
-        <path
-          className="fill-none stroke-stone-700 stroke-bus"
-          strokeLinejoin="round"
-          d={dataPath}
-        />
         {/* Color del bus de datos (verde), con flechas: el dato va y viene */}
-        <path
-          className="fill-none stroke-mantis-500/45 stroke-[3px]"
-          strokeLinejoin="round"
-          d={dataPath}
-        />
+        <BusTrack d={dataPath} tone="data" />
         <BusArrow x={798} y={249} dir="right" className="fill-mantis-400" />
         <BusArrow x={652} y={249} dir="left" className="fill-mantis-400" />
 
@@ -90,17 +82,8 @@ export function DataLines() {
         />
 
         {/* Address lines */}
-        <path
-          className="fill-none stroke-stone-700 stroke-bus"
-          strokeLinejoin="round"
-          d={addressPath}
-        />
         {/* Color del bus de direcciones (azul), con flecha: la dirección sale de la CPU */}
-        <path
-          className="fill-none stroke-blue-500/50 stroke-[3px]"
-          strokeLinejoin="round"
-          d={addressPath}
-        />
+        <BusTrack d={addressPath} tone="address" />
         <BusArrow x={798} y={349} dir="right" className="fill-blue-400" />
         {/* Línea animada del bus de direcciones - usando path dinámico del spring */}
         <animated.path

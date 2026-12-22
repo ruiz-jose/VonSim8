@@ -11,13 +11,16 @@
  * del contenedor de la CPU).
  */
 
-/** Contorno de la ALU: el mismo path que dibuja ALU.tsx. */
-export const ALU_SHAPE = "M 220 60 v 50 l 20 12 l -20 12 v 50 l 60 -36 v -52 Z";
+/** Contorno de la ALU: el mismo path que dibuja ALU.tsx. Las entradas están en y 85 y 145. */
+export const ALU_SHAPE = "M 180 48 V 98 L 204 115 L 180 132 V 182 L 280 142 V 88 Z";
 
-const REGISTER_SIZE = 40;
+/** Tamaño de los registros (ver CpuRegister.tsx). */
+const REGISTER_WIDTH = 64;
+const REGISTER_HEIGHT = 32;
 
 type Box = { x: number; y: number };
 
+/** Posición de cada registro en el diagrama. */
 function registerBoxes({
   showid,
   showSP,
@@ -28,17 +31,17 @@ function registerBoxes({
   showri?: boolean;
 }): Box[] {
   return [
-    { x: 450, y: 30 }, // AL
-    { x: 450, y: 70 }, // BL
-    { x: 450, y: 110 }, // CL
-    { x: 450, y: 150 }, // DL
-    ...(showid ? [{ x: 450, y: 190 }] : []), // id
-    ...(showSP ? [{ x: 450, y: 292 }] : []), // SP
-    { x: 450, y: 332 }, // IP
-    ...(showri ? [{ x: 450, y: 372 }] : []), // ri
-    { x: 594, y: 332 }, // MAR
-    { x: 594, y: 233 }, // MBR
-    { x: 230, y: 270 }, // IR
+    { x: 438, y: 29 }, // AL
+    { x: 438, y: 69 }, // BL
+    { x: 438, y: 109 }, // CL
+    { x: 438, y: 149 }, // DL
+    ...(showid ? [{ x: 438, y: 189 }] : []), // id
+    ...(showSP ? [{ x: 438, y: 293 }] : []), // SP
+    { x: 438, y: 333 }, // IP
+    ...(showri ? [{ x: 438, y: 372 }] : []), // ri
+    { x: 582, y: 333 }, // MAR
+    { x: 582, y: 233 }, // MBR
+    { x: 218, y: 270 }, // IR
   ];
 }
 
@@ -60,16 +63,16 @@ export function CpuComponentsMask({
         {/* ALU */}
         <path d={ALU_SHAPE} fill="black" stroke="black" strokeWidth={2} strokeLinejoin="round" />
         {/* FLAGS: franja por donde pasa la línea que baja de la ALU al IR */}
-        <rect x={236} y={190} width={28} height={40} rx={8} fill="black" />
+        <rect x={236} y={194} width={28} height={32} rx={8} fill="black" />
         {/* Registros */}
         {registerBoxes({ showid, showSP, showri }).map(({ x, y }) => (
           <rect
             key={`${x}-${y}`}
             x={x}
             y={y}
-            width={REGISTER_SIZE}
-            height={REGISTER_SIZE}
-            rx={12}
+            width={REGISTER_WIDTH}
+            height={REGISTER_HEIGHT}
+            rx={10}
             fill="black"
           />
         ))}

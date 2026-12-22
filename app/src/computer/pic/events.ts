@@ -107,7 +107,7 @@ export async function handlePICEvent(event: SimulatorEvent<"pic:">): Promise<voi
  * la línea de datos del PIC en DataLines.tsx, y la entrada al MBR por abajo
  * como en las lecturas del PIO).
  */
-const PIC_TO_MBR_PATH = "M 450 790 L 765 790 L 765 249 L 645 249 L 645 285 L 615 285 L 615 274";
+const PIC_TO_MBR_PATH = "M 450 790 L 765 790 L 765 249 L 646 249";
 
 async function drawDataPathFromPIC(value: Byte<8>) {
   const settings = getSettings();

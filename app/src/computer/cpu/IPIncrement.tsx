@@ -75,10 +75,10 @@ export function ipIncrementDuration() {
 }
 
 // Geometría en coordenadas del diagrama de la CPU (650 × 500).
-// El registro IP está en left 450 / top 332 y mide 40 × 40.
+// El registro IP está en left 438 / top 333 y mide 64 × 32.
 const CARD = { left: 476, top: 290 };
-/** Centro del número del IP (el número tiene mt-4 dentro de la caja). */
-const IP_VALUE = { x: 470, y: 357 };
+/** Centro del número del IP. */
+const IP_VALUE = { x: 482, y: 349 };
 
 export function IPIncrementAnimation() {
   const [run, setRun] = useState<Run | null>(null);

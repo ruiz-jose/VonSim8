@@ -40,8 +40,8 @@ function drawBus(bus: "address" | "data" | "rd" | "wr", path: string) {
 }
 
 // El tramo dentro de la CPU es el mismo que usan la memoria y el PIO
-const FROM_MBR = "M 615 274 L 615 285 L 645 285 L 645 249 L 765 249";
-const TO_MBR = "L 765 249 L 645 249 L 645 285 L 615 285 L 615 274";
+const FROM_MBR = "M 646 249 L 765 249";
+const TO_MBR = "L 765 249 L 646 249";
 
 /** OUT: MAR y MBR salen por los buses hacia el dispositivo, junto con wr. */
 export async function animateOutputWrite(device: OutputDevice) {

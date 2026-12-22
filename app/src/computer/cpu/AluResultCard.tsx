@@ -25,7 +25,7 @@ const UNARY = new Set(["NOT", "NEG"]);
 const FLAG_BITS = { Z: 0, C: 1, O: 2, S: 3, I: 4 } as const;
 type FlagName = keyof typeof FLAG_BITS;
 
-const FLAG_HINTS: Record<FlagName, string> = {
+export const FLAG_HINTS: Record<FlagName, string> = {
   Z: "Z (cero): se prende si el resultado es 0",
   C: "C (acarreo): se prende si la cuenta sin signo no entra en 8 bits",
   O: "O (desborde): se prende si la cuenta con signo no entra en 8 bits",
