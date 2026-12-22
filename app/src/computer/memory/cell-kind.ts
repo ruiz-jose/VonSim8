@@ -93,6 +93,6 @@ export function layoutCells({
 }
 
 /** La unión con la celda siguiente se dibuja solo si están en la misma fila. */
-export function hasBridge(address: number, cell: CellLayout) {
-  return cell.joinedAfter && address % COLUMNS !== COLUMNS - 1;
+export function hasBridge(address: number, cell: CellLayout, columns = COLUMNS) {
+  return cell.joinedAfter && address % columns !== columns - 1;
 }

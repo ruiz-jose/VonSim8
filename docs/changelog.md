@@ -2,6 +2,7 @@
 
 ### 22 de diciembre de 2026
 
+- Nueva vista «Paso a paso» para el celular: el paso actual con su explicación, y los registros y la memoria cercana en grande. Los botones de ejecución están abajo, con su nombre. El diagrama completo sigue disponible en la misma pestaña.
 - El [teclado](./io/devices/keyboard) se abre solo cuando el programa espera una tecla (`INT 6`), con teclas grandes y también en el celular. Se puede usar el teclado de la computadora, y al elegir una tecla se ve su código ASCII y dónde se guarda. La [pantalla](./io/devices/screen) tiene un nuevo diseño, con letra más grande y un cursor. Cada uno se muestra solo si el programa lo usa: el teclado con `INT 6` y la pantalla con `INT 7`.
 - Nueva opción para elegir la [sintaxis del ensamblador](./computer/masm-nasm): MASM (la de siempre) o NASM, donde los datos de memoria van entre corchetes. Al cambiarla, el programa del editor, los ejemplos y las misiones se convierten automáticamente.
 

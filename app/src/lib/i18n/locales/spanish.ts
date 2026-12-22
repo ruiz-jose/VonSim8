@@ -77,11 +77,16 @@ export const spanish: Locale = {
       reset: "Reiniciar",
       pause: "Pausar",
       "step-back": "Retroceder",
+      "next-step": "Siguiente paso",
+      "previous-step": "Atrás",
       "step-back-hint": "Volver al paso anterior para verlo de nuevo",
     },
     tabs: {
       editor: "Editor",
-      computer: "Computadora",
+      computer: "Ejecutar",
+      settings: "Configuración",
+      steps: "Paso a paso",
+      diagram: "Diagrama",
     },
     zoom: {
       in: "Acercar",

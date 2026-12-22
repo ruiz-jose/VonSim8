@@ -1,0 +1,67 @@
+import { atom } from "jotai";
+
+import { Leds } from "@/computer/leds/Leds";
+import { ledsAtom } from "@/computer/leds/state";
+import { Screen } from "@/computer/screen/Screen";
+import { screenAtom } from "@/computer/screen/state";
+import { SevenSegment } from "@/computer/seven-segment/SevenSegment";
+import { sevenSegmentAtom } from "@/computer/seven-segment/state";
+import { useSimulation } from "@/computer/simulation";
+import { Switches } from "@/computer/switches/Switches";
+import { trafficLightAtom } from "@/computer/traffic-light/state";
+import { TrafficLight } from "@/computer/traffic-light/TrafficLight";
+
+/** Cambia cada vez que el programa modifica una salida que se ve en StepDevices. */
+export const deviceOutputAtom = atom(get =>
+  [
+    get(screenAtom),
+    get(ledsAtom).unsigned,
+    get(trafficLightAtom).unsigned,
+    get(sevenSegmentAtom).unsigned,
+  ].join("|"),
+);
+
+/**
+ * Dispositivos del programa. Los que se miran o se tocan se muestran acá; los
+ * que solo tienen sentido conectados a los buses se ven en el diagrama.
+ */
+export function StepDevices({ onShowDiagram }: { onShowDiagram: () => void }) {
+  const { devices } = useSimulation();
+
+  const inDiagram = [
+    devices.pic && "PIC",
+    devices.timer && "Timer",
+    devices.pio && "PIO",
+    devices.handshake && "Handshake",
+    devices.printer && "impresora",
+    devices.dma && "DMA",
+  ].filter(Boolean);
+
+  return (
+    <>
+      <div
+        data-testid="step-devices"
+        // En el diagrama cada dispositivo tiene su posición fija; acá van uno debajo del otro
+        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=screen-device]]:!w-full"
+      >
+        <Screen />
+        <TrafficLight />
+        <SevenSegment />
+        <Switches />
+        <Leds />
+      </div>
+      {inDiagram.length > 0 && (
+        <button
+          type="button"
+          onClick={onShowDiagram}
+          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-stone-700 bg-stone-900 px-3 py-2 text-left text-sm text-stone-200"
+        >
+          <span>
+            Este programa también usa <b>{inDiagram.join(", ")}</b>
+          </span>
+          <span className="shrink-0 font-semibold text-mantis-300">Ver diagrama</span>
+        </button>
+      )}
+    </>
+  );
+}

@@ -9,9 +9,12 @@ import type { PracticeQuestionState, PracticeResult } from "./usePracticeMode";
 export function PracticeQuestion({
   question,
   onChoose,
+  nextButton,
 }: {
   question: PracticeQuestionState;
   onChoose: (option: string) => void;
+  /** Nombre del botón para avanzar, donde no hay teclado (por defecto, la tecla F7). */
+  nextButton?: string;
 }) {
   return (
     <li
@@ -45,8 +48,13 @@ export function PracticeQuestion({
       </div>
       {question.chosen && (
         <p className="mt-1.5 text-[11px] text-amber-200">
-          Ahora presioná <kbd className="rounded bg-stone-700 px-1 font-mono">F7</kbd> para ver si
-          acertaste.
+          Ahora {nextButton ? "tocá" : "presioná"}{" "}
+          {nextButton ? (
+            <b>{nextButton}</b>
+          ) : (
+            <kbd className="rounded bg-stone-700 px-1 font-mono">F7</kbd>
+          )}{" "}
+          para ver si acertaste.
         </p>
       )}
     </li>

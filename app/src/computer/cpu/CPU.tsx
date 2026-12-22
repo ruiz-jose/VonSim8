@@ -16,6 +16,7 @@ import { CpuRegister, type CpuRegisterName } from "./CpuRegister";
 import { DataBus } from "./DataBus";
 import { IPIncrementAnimation } from "./IPIncrement";
 import { showriAtom, showSPAtom } from "./state";
+import { useShowId } from "./useShowId";
 
 // Add SPAnimation component for +1/-1 text
 function SPAnimation() {
@@ -74,7 +75,7 @@ export function CPU() {
 
   const showSP = useAtomValue(showSPAtom); // Usar el átomo showSPAtom
   const showri = useAtomValue(showriAtom); // Usar el átomo showriAtom
-  const [showid, setShowid] = useState(false);
+  const showid = useShowId();
 
   // Foco en lo activo: lo que no participa del paso en curso se atenúa
   const active = useActiveParts();
@@ -113,19 +114,6 @@ export function CPU() {
       idOpacity.start(0);
     }
   }, [showid]);
-
-  useEffect(() => {
-    // El registro temporal id solo se ve si la instrucción tiene un dato inmediato
-    const eventListener = (event: Event) => {
-      setShowid(!!(event as CustomEvent<{ modeid?: boolean }>).detail.modeid);
-    };
-
-    window.addEventListener("instructionChange", eventListener as EventListener);
-
-    return () => {
-      window.removeEventListener("instructionChange", eventListener);
-    };
-  }, []);
 
   return (
     <div

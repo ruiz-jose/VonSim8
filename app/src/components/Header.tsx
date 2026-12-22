@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import clsx from "clsx";
 import { useAtom, useAtomValue } from "jotai";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { useMedia } from "react-use";
 
 import { Controls } from "@/components/Controls";
 import { firstStepsOpenAtom } from "@/components/FirstStepsTour";
@@ -44,7 +45,17 @@ const useTourControl = () => {
 
 // Componente de estado de simulación optimizado
 const SimulationStatus = memo(
-  ({ status, isMobile, isCompact }: { status: any; isMobile: boolean; isCompact?: boolean }) => {
+  ({
+    status,
+    isMobile,
+    isCompact,
+    showPhase = true,
+  }: {
+    status: any;
+    isMobile: boolean;
+    isCompact?: boolean;
+    showPhase?: boolean;
+  }) => {
     const cycle = useAtomValue(cycleAtom);
     const [settings] = useSettings();
     const [previousPhase, setPreviousPhase] = useState<string | null>(null);
@@ -180,22 +191,24 @@ const SimulationStatus = memo(
         </div>
 
         {/* Fase actual - con estilo distintivo y moderno */}
-        {(status.type === "running" || (cycle && cycle.phase === "halting")) && getPhaseText && (
-          <div
-            className={clsx(
-              "truncate rounded-lg border-l-4 text-xs font-bold lowercase tracking-wide shadow-sm backdrop-blur-sm transition-all duration-300 ease-in-out",
-              getPhaseColor,
-              getPhaseAnimation, // Aplicar animación solo cuando cambia la fase
-              isMobile
-                ? "flex min-h-[24px] items-center justify-center whitespace-nowrap px-3 py-1 text-[9px]" // Compacto pero adaptable en móvil
-                : isCompact
-                  ? "flex min-h-[22px] items-center justify-center whitespace-nowrap px-2.5 py-1 text-[9px]" // Muy compacto
-                  : "px-3 py-1.5", // Tamaño normal en desktop
-            )}
-          >
-            {getPhaseText} {/* Mostrar texto completo en móvil y desktop */}
-          </div>
-        )}
+        {showPhase &&
+          (status.type === "running" || (cycle && cycle.phase === "halting")) &&
+          getPhaseText && (
+            <div
+              className={clsx(
+                "truncate rounded-lg border-l-4 text-xs font-bold lowercase tracking-wide shadow-sm backdrop-blur-sm transition-all duration-300 ease-in-out",
+                getPhaseColor,
+                getPhaseAnimation, // Aplicar animación solo cuando cambia la fase
+                isMobile
+                  ? "flex min-h-[24px] items-center justify-center whitespace-nowrap px-3 py-1 text-[9px]" // Compacto pero adaptable en móvil
+                  : isCompact
+                    ? "flex min-h-[22px] items-center justify-center whitespace-nowrap px-2.5 py-1 text-[9px]" // Muy compacto
+                    : "px-3 py-1.5", // Tamaño normal en desktop
+              )}
+            >
+              {getPhaseText} {/* Mostrar texto completo en móvil y desktop */}
+            </div>
+          )}
       </div>
     );
   },
@@ -212,12 +225,14 @@ const LearningButton = memo(
     onToggle,
     open,
     compact = false,
+    showTooltip = !compact,
   }: {
     onToggle: () => void;
     open: boolean;
     compact?: boolean;
+    showTooltip?: boolean;
   }) => (
-    <Tooltip content="Centro de aprendizaje y ayuda" position="bottom" disabled={compact}>
+    <Tooltip content="Centro de aprendizaje y ayuda" position="bottom" disabled={!showTooltip}>
       <IconButton
         icon={<FontAwesomeIcon icon={faGraduationCap} className="size-4" />}
         onClick={onToggle}
@@ -280,6 +295,8 @@ export const Header = memo(() => {
   const [educationalOpen, setEducationalOpen] = useAtom(learningOpenAtom);
   const { status } = useSimulation();
   const { handleShowTour, handleShowFirstSteps } = useTourControl();
+  // En el celular los controles van abajo (RunBar, en App) y acá queda lugar para el estado
+  const isPhone = useMedia("(max-width: 640px)");
 
   // Detectar diferentes tamaños de pantalla para mejor responsividad
   const [screenSize, setScreenSize] = useState<"mobile" | "compact" | "tablet" | "desktop">(
@@ -354,8 +371,8 @@ export const Header = memo(() => {
           showStatusLeft: true,
           showStatusCenter: false,
           showActionButtons: false,
-          isCompact: true,
-          isMobile: true,
+          isCompact: false,
+          isMobile: false,
         };
       case "compact":
         return {
@@ -411,6 +428,7 @@ export const Header = memo(() => {
                 status={status}
                 isMobile={layout.isMobile}
                 isCompact={layout.isCompact}
+                showPhase={!isPhone}
               />
             )}
           </div>
@@ -429,14 +447,23 @@ export const Header = memo(() => {
           {/* Lado derecho: Controles y botones de acción */}
           <div className="flex shrink-0 items-center justify-end gap-3 lg:gap-6">
             {/* Controles */}
-            <div className="flex justify-end">
-              <Controls />
-            </div>
+            {!isPhone && (
+              <div className="flex justify-end">
+                <Controls />
+              </div>
+            )}
+            {/* Sin globo de ayuda: contra el borde del celular ensancha la página */}
+            {isPhone && <ThemeToggle showTooltip={false} />}
 
             {/* Botones de acción */}
             {/* En pantallas chicas solo queda el birrete, para que la ayuda siempre esté a mano */}
             {!layout.showActionButtons && (
-              <LearningButton onToggle={handleToggleEducational} open={educationalOpen} compact />
+              <LearningButton
+                onToggle={handleToggleEducational}
+                open={educationalOpen}
+                compact={!isPhone}
+                showTooltip={false}
+              />
             )}
             {layout.showActionButtons && (
               <ActionButtons

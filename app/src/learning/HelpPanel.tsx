@@ -1,3 +1,5 @@
+import clsx from "clsx";
+
 /** Atajos de la simulación (los que realmente atiende Controls.tsx). */
 export const SIM_SHORTCUTS: { key: string; action: string }[] = [
   { key: "F7", action: "Avanzar un paso" },
@@ -44,7 +46,11 @@ export function HelpPanel({
             type="button"
             data-testid={`help-${guide.id}`}
             onClick={actions[guide.id]}
-            className="flex w-full items-start gap-2 rounded-lg p-2 text-left transition-colors hover:bg-stone-800/70"
+            className={clsx(
+              "flex w-full items-start gap-2 rounded-lg p-2 text-left transition-colors hover:bg-stone-800/70",
+              // El recorrido señala partes que en el celular están en pestañas distintas
+              guide.id === "interface-tour" && "max-sm:hidden",
+            )}
           >
             <span className={`${guide.icon} mt-0.5 size-5 shrink-0 text-mantis-400`} />
             <span className="min-w-0 flex-1">

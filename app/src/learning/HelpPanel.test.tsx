@@ -18,7 +18,7 @@ describe("pestaña Ayuda del Centro de aprendizaje", () => {
   });
 
   it("solo muestra atajos que la simulación atiende", () => {
-    const controls = readFileSync("src/components/Controls.tsx", "utf8");
+    const controls = readFileSync("src/components/useRunControls.ts", "utf8");
     for (const { key } of SIM_SHORTCUTS) {
       expect(controls).toContain(`"${key.replace("Shift+", "")}"`);
     }

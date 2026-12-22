@@ -34,7 +34,7 @@ const TEMPORAL: Tone = {
   header: "border-cyan-600/70 bg-cyan-900/50",
 };
 
-const TONES: Record<CpuRegisterName, Tone> = {
+export const REGISTER_TONES: Record<CpuRegisterName, Tone> = {
   AL: DATA,
   BL: DATA,
   CL: DATA,
@@ -83,7 +83,7 @@ export function CpuRegister({
 }) {
   const { low } = useAtomValue(registerAtoms[name] as AnyByteAtom);
   const changed = useChangeHighlight(Number(low));
-  const tone = TONES[name];
+  const tone = REGISTER_TONES[name];
   const value = low.toString("hex");
 
   return (
