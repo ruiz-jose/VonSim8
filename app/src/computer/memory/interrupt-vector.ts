@@ -17,10 +17,10 @@ export type VectorRoutineStyle = {
   name: string;
   /** Colores del rótulo con el ícono. */
   badge: string;
-  /** Fondo de la celda de la entrada. */
+  /** Fondo y borde de la celda de la entrada. */
   cell: string;
-  /** Borde izquierdo de la entrada y de las celdas de la rutina a la que apunta. */
-  border: string;
+  /** Texto del rótulo de la celda. */
+  label: string;
 };
 
 export const VECTOR_SIZE = 8;
@@ -36,36 +36,36 @@ export const vectorRoutineStyles: Record<VectorRoutineKind, VectorRoutineStyle> 
     icon: "icon-[lucide--keyboard]",
     name: "Leer una tecla",
     badge: kindColors.io.badge,
-    cell: "bg-fuchsia-950/60",
-    border: kindColors.io.border,
+    cell: kindColors.io.cell,
+    label: kindColors.io.label,
   },
   screen: {
     icon: "icon-[lucide--monitor]",
     name: "Mostrar en pantalla",
     badge: kindColors.io.badge,
-    cell: "bg-fuchsia-950/60",
-    border: kindColors.io.border,
+    cell: kindColors.io.cell,
+    label: kindColors.io.label,
   },
   user: {
     icon: "icon-[lucide--bell-ring]",
     name: "Rutina del programa",
     badge: "bg-violet-600 text-white",
-    cell: "bg-violet-950/70",
-    border: "border-l-4 border-violet-500",
+    cell: "border-violet-600/70 bg-violet-900/50",
+    label: "text-violet-200",
   },
   empty: {
     icon: "icon-[lucide--circle-dashed]",
     name: "Entrada libre",
     badge: "bg-stone-700 text-stone-400",
-    cell: "bg-stone-800",
-    border: "border-l-4 border-stone-500",
+    cell: "border-stone-700 bg-stone-800/60",
+    label: "text-stone-400",
   },
   unknown: {
     icon: "icon-[lucide--corner-down-right]",
     name: "Dirección de una rutina",
     badge: "bg-fuchsia-800 text-fuchsia-100",
-    cell: "bg-fuchsia-950/40",
-    border: kindColors.io.border,
+    cell: kindColors.io.cell,
+    label: kindColors.io.label,
   },
 };
 

@@ -55,6 +55,8 @@ export function systemRoutineAddresses(instructions: Statements): ProgramAddress
 
   return Object.values(systemRoutines).flatMap(code => {
     const result = assemble(code);
-    return result.success ? programAddressesFrom(result.instructions, code) : [];
+    return result.success
+      ? programAddressesFrom(result.instructions, code).map(entry => ({ ...entry, system: true }))
+      : [];
   });
 }

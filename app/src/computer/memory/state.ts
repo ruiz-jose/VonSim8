@@ -16,6 +16,8 @@ export type ProgramAddress = {
   /** Solo en el primer byte: mnemónico (ej. "MOV") y etiqueta de código (ej. "loop"). */
   mnemonic?: string;
   codeLabel?: string | null;
+  /** Byte de una rutina del sistema (INT 6 o 7), no del programa del alumno. */
+  system?: boolean;
 };
 
 export const programAddressesAtom = atom<ProgramAddress[]>([]);
@@ -100,3 +102,6 @@ export function resetMemoryState(computer: ComputerState, resetMemoryState = fal
   resetStackOrigins();
   resetVectorLookup();
 }
+
+/** Celda bajo el puntero: resalta su fila y su columna, y muestra su dirección arriba. */
+export const hoveredCellAtom = atom(null as number | null) as PrimitiveAtom<number | null>;
