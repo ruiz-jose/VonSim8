@@ -21,6 +21,9 @@ export type CellLayout = {
   /** Se dibuja unida a la celda anterior / siguiente (misma instrucción o variable). */
   joinedBefore: boolean;
   joinedAfter: boolean;
+  /** Primer byte de la instrucción o variable, y cuántos bytes ocupa. */
+  start: number;
+  size: number;
 };
 
 /**
@@ -77,7 +80,14 @@ export function layoutCells({
       dataOffset: continuesData ? previous.dataOffset + 1 : 0,
       joinedBefore,
       joinedAfter: false,
+      start: joinedBefore ? previous.start : address,
+      size: 1,
     });
+  }
+  // El tamaño del bloque se conoce recién al llegar a su último byte
+  for (let address = 255; address >= 0; address--) {
+    const cell = cells[address];
+    cell.size = cell.joinedAfter ? cells[address + 1].size : address - cell.start + 1;
   }
   return cells;
 }
