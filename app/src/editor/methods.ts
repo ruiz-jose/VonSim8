@@ -1,6 +1,9 @@
 import { Compartment, EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView } from "@codemirror/view";
 
+import type { InstructionMark } from "./instruction-mark";
+import { RoutineNoticeWidget } from "./routine-notice";
+
 export const readOnly = new Compartment();
 
 export function setReadOnly(value: boolean) {
@@ -11,7 +14,7 @@ export function setReadOnly(value: boolean) {
 }
 
 const addLineHighlight = StateEffect.define<number | null>();
-const addCurrentInstructionHighlight = StateEffect.define<number | null>();
+const addCurrentInstructionHighlight = StateEffect.define<InstructionMark | null>();
 
 export const lineHighlightField = StateField.define({
   create() {
@@ -29,7 +32,18 @@ export const lineHighlightField = StateField.define({
       if (e.is(addCurrentInstructionHighlight)) {
         lines = Decoration.none;
         if (e.value !== null) {
-          lines = lines.update({ add: [currentInstructionMark.range(e.value)] });
+          const line = tr.state.doc.lineAt(e.value.position);
+          const add = [currentInstructionMark.range(line.from)];
+          if (e.value.routine) {
+            add.push(
+              Decoration.widget({
+                widget: new RoutineNoticeWidget(e.value.routine),
+                block: true,
+                side: 1,
+              }).range(line.to),
+            );
+          }
+          lines = lines.update({ add, sort: true });
         }
       }
     }
@@ -73,28 +87,15 @@ export function highlightLine(pos: number | null) {
   }
 }
 
-export function highlightCurrentInstruction(pos: number | null) {
+/**
+ * Marca la línea de la instrucción en curso. Si es de una rutina del sistema,
+ * agrega debajo un aviso con el nombre de la rutina (ver `instructionMark`).
+ */
+export function highlightCurrentInstruction(mark: InstructionMark | null) {
   if (!window.codemirror) return;
+  const { doc } = window.codemirror.state;
 
-  if (pos === null) {
-    window.codemirror.dispatch({ effects: addCurrentInstructionHighlight.of(null) });
-  } else {
-    // Validar que la posición está dentro del documento
-    const docLength = window.codemirror.state.doc.length;
-    if (pos >= docLength) {
-      // La instrucción está fuera del documento (probablemente una rutina del sistema inyectada)
-      // No resaltar nada
-      window.codemirror.dispatch({ effects: addCurrentInstructionHighlight.of(null) });
-      return;
-    }
-
-    try {
-      const docPosition = window.codemirror.state.doc.lineAt(pos).from;
-      window.codemirror.dispatch({ effects: addCurrentInstructionHighlight.of(docPosition) });
-    } catch (error) {
-      // Si hay algún error al obtener la línea, no resaltar
-      console.warn(`No se puede resaltar la posición ${pos} en el documento`, error);
-      window.codemirror.dispatch({ effects: addCurrentInstructionHighlight.of(null) });
-    }
-  }
+  window.codemirror.dispatch({
+    effects: addCurrentInstructionHighlight.of(mark && mark.position < doc.length ? mark : null),
+  });
 }

@@ -46,6 +46,8 @@ export const english = {
       "save-as": "Save file as",
       "save-error": "Error saving file",
     },
+    routineNotice: ({ kind, address }: { kind: "keyboard" | "screen"; address: string }) =>
+      `Running the ${kind} routine (${address})`,
     example: dedent`
       ; Welcome to VonSim 8!
       ; This example adds two variables: z = x + y

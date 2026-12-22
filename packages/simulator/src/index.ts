@@ -162,11 +162,13 @@ export { systemRoutines } from "./system-routines";
 export type {
   ByteRegister,
   Flag,
+  InstructionMetadata,
   MARRegister,
   PartialFlags,
   PhysicalRegister,
   Register,
   RegistersMap,
+  SystemRoutineMetadata,
   WordRegister,
 } from "./cpu";
 export { parseRegister } from "./cpu";

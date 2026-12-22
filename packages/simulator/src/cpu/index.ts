@@ -4,7 +4,7 @@ import { AnyByte, Byte } from "@vonsim/common/byte";
 
 import { Component, ComponentInit } from "../component";
 import { SimulatorError } from "../error";
-import type { EventGenerator } from "../events";
+import type { EventGenerator, SimulatorEvent } from "../events";
 import { systemRoutines } from "../system-routines";
 import type { InstructionType } from "./instructions";
 import { statementToInstruction } from "./instructions";
@@ -17,6 +17,7 @@ import type {
   PhysicalRegister,
   Register,
   RegistersMap,
+  SystemRoutineMetadata,
   WordRegister,
 } from "./types";
 import { parseRegister } from "./utils";
@@ -39,6 +40,8 @@ import { parseRegister } from "./utils";
  */
 export class CPU extends Component {
   #instructions: Map<number, InstructionType>;
+  /** Addresses of the instructions that belong to a system routine (INT 6 and 7). */
+  readonly #systemRoutines = new Map<number, SystemRoutineMetadata>();
   #registers: RegistersMap;
   #MAR: Byte<16>;
   #MBR: Byte<8>;
@@ -166,29 +169,21 @@ export class CPU extends Component {
     );
 
     if (hasINTInstruction) {
-      // Ensamblar la rutina INT 6 (lectura de teclado)
-      const int6Code = systemRoutines[6];
+      // INT 6 (lectura de teclado) e INT 7 (escritura en pantalla)
+      for (const [int, code] of Object.entries(systemRoutines)) {
+        const result = assemble(code);
+        if (!result.success) continue;
 
-      const int6Result = assemble(int6Code);
-      if (int6Result.success) {
-        // Agregar las instrucciones de INT 6 al mapa de instrucciones
-        for (const statement of int6Result.instructions) {
+        const routineStart = Math.min(...result.instructions.map(i => i.start.value));
+        for (const statement of result.instructions) {
           const instruction = statementToInstruction(statement);
-          this.#instructions.set(instruction.start.value, instruction);
-        }
-      }
-
-      // Ensamblar la rutina INT 7 (escritura en pantalla)
-      // Esta rutina escribe una cadena de caracteres en la pantalla
-      // usando memoria de video (0xE5) y opcionalmente el puerto PIO (33h)
-      const int7Code = systemRoutines[7];
-
-      const int7Result = assemble(int7Code);
-      if (int7Result.success) {
-        // Agregar las instrucciones de INT 7 al mapa de instrucciones
-        for (const statement of int7Result.instructions) {
-          const instruction = statementToInstruction(statement);
-          this.#instructions.set(instruction.start.value, instruction);
+          const address = instruction.start.value;
+          this.#instructions.set(address, instruction);
+          this.#systemRoutines.set(address, {
+            int: Number(int),
+            start: routineStart,
+            isFirst: address === routineStart,
+          });
         }
       }
     }
@@ -197,6 +192,7 @@ export class CPU extends Component {
     for (const statement of options.program.instructions) {
       const instruction = statementToInstruction(statement);
       this.#instructions.set(instruction.start.value, instruction);
+      this.#systemRoutines.delete(instruction.start.value);
     }
   }
 
@@ -224,7 +220,17 @@ export class CPU extends Component {
       // rutinas de interrupción en ensamblador)
       if (instruction) {
         // Execute the instruction, and checks if the instruction returned `false` (halt)
-        const continueExecuting = yield* instruction.execute(this.computer);
+        const execution = instruction.execute(this.computer);
+        const systemRoutine = this.#systemRoutines.get(IP.unsigned);
+        if (systemRoutine) {
+          // Every instruction starts by yielding "cpu:cycle.start". Mark it as part of
+          // a system routine, since its position isn't from the user's program
+          const { value: start } = execution.next() as IteratorYieldResult<
+            Extract<SimulatorEvent, { type: "cpu:cycle.start" }>
+          >;
+          yield { ...start, instruction: { ...start.instruction, systemRoutine } };
+        }
+        const continueExecuting = yield* execution;
         if (!continueExecuting) return;
       } else if (syscallNumber !== null) {
         // Si no hay instrucción pero es una dirección de syscall,
@@ -783,11 +789,13 @@ export class CPU extends Component {
 export type {
   ByteRegister,
   Flag,
+  InstructionMetadata,
   MARRegister,
   PartialFlags,
   PhysicalRegister,
   Register,
   RegistersMap,
+  SystemRoutineMetadata,
   WordRegister,
 } from "./types";
 export { parseRegister } from "./utils";

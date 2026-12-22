@@ -59,4 +59,18 @@ export type InstructionMetadata = {
   position: Position;
   operands: string[];
   willUse: Partial<{ ri: boolean; id: boolean }>;
+  /**
+   * Only present if the instruction belongs to a system routine (INT 6 or INT 7).
+   * In that case, `position` refers to the source of the routine, not to the user's program.
+   */
+  systemRoutine?: SystemRoutineMetadata;
+};
+
+export type SystemRoutineMetadata = {
+  /** Interrupt number of the routine. */
+  int: number;
+  /** Address of the first instruction of the routine. */
+  start: number;
+  /** Whether this is the first instruction of the routine. */
+  isFirst: boolean;
 };
