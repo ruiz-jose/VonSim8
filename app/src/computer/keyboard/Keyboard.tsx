@@ -1,207 +1,69 @@
-import "./keyboard.css";
-
-import type { Language } from "@vonsim/common/i18n";
 import clsx from "clsx";
-import { useCallback, useMemo, useState } from "react";
-import SimpleKeyboard from "react-simple-keyboard/build/index.modern";
+import { useAtomValue, useSetAtom } from "jotai";
 
 import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
-import { useLanguage } from "@/lib/settings";
 
-const layouts = {
-  en: [
-    "` 1 2 3 4 5 6 7 8 9 0 - = {bksp}",
-    "{tab} q w e r t y u i o p [ ] \\",
-    "{lock} a s d f g h j k l ; ' {enter}",
-    "{shiftleft} z x c v b n m , . / {shiftright}",
-    "{space}",
-  ],
-  "en-shift": [
-    "~ ! @ # $ % ^ & * ( ) _ + {bksp}",
-    "{tab} Q W E R T Y U I O P { } |",
-    '{lock} A S D F G H J K L : " {enter}',
-    "{shiftleft} Z X C V B N M < > ? {shiftright}",
-    "{space}",
-  ],
-  es: [
-    "\u007c 1 2 3 4 5 6 7 8 9 0 ' \u00bf {bksp}",
-    "{tab} q w e r t y u i o p \u0301 +",
-    "{lock} a s d f g h j k l \u00f1 \u007b \u007d {enter}",
-    "{shiftleft} < z x c v b n m , . - {shiftright}",
-    "{space}",
-  ],
-  "es-shift": [
-    '\u00b0 ! " # $ % & / ( ) = ? \u00a1 {bksp}',
-    "{tab} Q W E R T Y U I O P \u0308 *",
-    "{lock} A S D F G H J K L \u00d1 \u005b \u005d {enter}",
-    "{shiftleft} > Z X C V B N M ; : _ {shiftright}",
-    "{space}",
-  ],
-  "es-accent": [
-    "\u007c 1 2 3 4 5 6 7 8 9 0 ' \u00bf {bksp}",
-    "{tab} q w é r t y ú í ó p \u0301 +",
-    "{lock} á s d f g h j k l \u00f1 \u007b \u007d {enter}",
-    "{shiftleft} < z x c v b n m , . - {shiftright}",
-    "{space}",
-  ],
-  "es-accent-shift": [
-    '\u00b0 ! " # $ % & / ( ) = ? \u00a1 {bksp}',
-    "{tab} Q W É R T Y Ú Í Ó P \u0308 *",
-    "{lock} Á S D F G H J K L \u00d1 \u005b \u005d {enter}",
-    "{shiftleft} > Z X C V B N M ; : _ {shiftright}",
-    "{space}",
-  ],
-  "es-diaeresis-default": [
-    "\u007c 1 2 3 4 5 6 7 8 9 0 ' \u00bf {bksp}",
-    "{tab} q w e r t y ü i o p \u0301 +",
-    "{lock} a s d f g h j k l \u00f1 \u007b \u007d {enter}",
-    "{shiftleft} < z x c v b n m , . - {shiftright}",
-    "{space}",
-  ],
-  "es-diaeresis-shift": [
-    '\u00b0 ! " # $ % & / ( ) = ? \u00a1 {bksp}',
-    "{tab} Q W E R T Y Ü I O P \u0308 *",
-    "{lock} A S D F G H J K L \u00d1 \u005b \u005d {enter}",
-    "{shiftleft} > Z X C V B N M ; : _ {shiftright}",
-    "{space}",
-  ],
-};
+import { keyCode, keyName, lastKeyAtom, popupMinimizedAtom } from "./state";
+import { useSendKey } from "./useSendKey";
+import { VirtualKeyboard } from "./VirtualKeyboard";
 
-const displays = {
-  en: {
-    "{bksp}": "Backspace ⌫",
-    "{enter}": "Enter ↵",
-    "{shiftleft}": "Shift ⇧",
-    "{shiftright}": "Shift ⇧",
-    "{tab}": "Tab ⇥",
-    "{lock}": "Caps Lock ⇪",
-    "{space}": "Space",
-  },
-  es: {
-    "{bksp}": "⌫",
-    "{enter}": "Intro ↵",
-    "{shiftleft}": "Shift ⇧",
-    "{shiftright}": "Shift ⇧",
-    "{tab}": "Tab ⇥",
-    "{lock}": "Bloq Mayús ⇪",
-    "{space}": "Espacio",
-  },
-} satisfies Record<Language, Record<string, string>>;
-
-const accentDeadKeys = "Á É Í Ó Ú á é í ó ú \u0301";
-const diaeresisDeadKeys = "Ü ü \u0308";
-
+/**
+ * El teclado en el diagrama. Las teclas para INT 6 se ingresan en el popup (ver
+ * KeyboardPopup), así que acá alcanza con el estado y la última tecla. Con el
+ * PIC conectado se muestra completo: cualquier tecla pide una interrupción
+ * (IRQ1) en cualquier momento, sin que el programa la espere.
+ */
 export function Keyboard() {
-  const language = useLanguage();
   const translate = useTranslate();
-  const { status, dispatch, devices } = useSimulation();
-
-  const [shift, setShift] = useState<"none" | "once" | "lock">("none");
-  const [accent, setAccent] = useState(false);
-  const [diaeresis, setDiaeresis] = useState(false);
-
-  const layout = useMemo(
-    () =>
-      [
-        language,
-        language === "es" && ((accent && "accent") || (diaeresis && "diaeresis")),
-        shift !== "none" && "shift",
-      ]
-        .filter(Boolean)
-        .join("-"),
-    [language, shift, accent, diaeresis],
-  );
-
-  const handleChar = useCallback(
-    (char: string) => {
-      if (devices.keyboard && status.type === "running" && status.waitingForInput) {
-        dispatch("keyboard.sendChar", char);
-      }
-    },
-    [status, dispatch, devices.keyboard],
-  );
+  const { status, devices } = useSimulation();
+  const lastKey = useAtomValue(lastKeyAtom);
+  const setMinimized = useSetAtom(popupMinimizedAtom);
+  const sendKey = useSendKey();
 
   if (!devices.keyboard) return null;
 
+  const waiting = status.type === "running" && status.waitingForInput;
+
   return (
-    <div className="absolute left-[1600px] top-[300px] z-10 h-min w-[500px] rounded-lg border border-stone-600 bg-stone-900 [&_*]:z-20">
-      <span className="block w-min rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-mantis-700 px-2 py-1 text-xl text-white">
-        {translate("computer.keyboard")}
-      </span>
-
-      <SimpleKeyboard
-        // eslint-disable-next-line tailwindcss/no-custom-classname
-        theme={clsx(
-          "hg-theme-vonsim",
-          `hg-shift-${shift}`,
-          accent && "hg-accentDeadKey",
-          diaeresis && "hg-diaeresisDeadKey",
+    <div
+      className={clsx(
+        "absolute left-[1600px] top-[300px] z-10 h-min w-[500px] rounded-xl border bg-stone-900 transition-colors [&_*]:z-20",
+        waiting ? "border-mantis-400 ring-4 ring-mantis-400/30" : "border-stone-600",
+      )}
+      data-testid="keyboard-device"
+      data-waiting={waiting}
+    >
+      <div className="flex items-center justify-between pr-3">
+        <span className="flex w-min items-center gap-2 rounded-br-lg rounded-tl-xl border-b border-r border-stone-600 bg-mantis-700 px-3 py-1 text-xl text-white">
+          <span className="icon-[lucide--keyboard] size-5" aria-hidden="true" />
+          {translate("computer.keyboard")}
+        </span>
+        {lastKey !== "" && (
+          <span className="flex items-center gap-2 text-base text-stone-300">
+            {translate("computer.keyboard-popup.last-key")}
+            <kbd className="min-w-8 rounded-md border border-b-4 border-stone-600 bg-stone-800 px-2 text-center font-mono text-lg font-bold text-white">
+              {keyName(lastKey)}
+            </kbd>
+            <span className="font-mono text-lg font-bold text-fuchsia-300">{keyCode(lastKey)}</span>
+          </span>
         )}
-        layoutName={layout}
-        layout={layouts}
-        display={displays[language]}
-        buttonTheme={[
-          { class: "hg-accentDeadKeyButton", buttons: accentDeadKeys },
-          { class: "hg-diaeresisDeadKeyButton", buttons: diaeresisDeadKeys },
-        ]}
-        disableButtonHold
-        onKeyPress={button => {
-          // Toggle shift
-          if (button === "{shiftleft}" || button === "{shiftright}") {
-            setShift(shift => (shift === "none" ? "once" : "none"));
-            return;
-          }
+      </div>
 
-          // Toggle caps lock
-          if (button === "{lock}") {
-            setShift(shift => (shift === "none" ? "lock" : "none"));
-            return;
-          }
-
-          if (language === "es") {
-            // Handle accent dead keys
-            if (accent) {
-              if (accentDeadKeys.includes(button)) {
-                setAccent(false);
-                if (shift === "once") setShift("none");
-                handleChar(button);
-                if (status.type === "running" && devices.pic) dispatch("f10.press");
-              }
-              return;
-            } else if (button === "\u0301") {
-              setAccent(true);
-              return;
-            }
-
-            // Handle diaeresis dead keys
-            if (diaeresis) {
-              if (diaeresisDeadKeys.includes(button)) {
-                setDiaeresis(false);
-                if (shift === "once") setShift("none");
-                handleChar(button);
-                if (status.type === "running" && devices.pic) dispatch("f10.press");
-              }
-              return;
-            } else if (button === "\u0308") {
-              setDiaeresis(true);
-              return;
-            }
-          }
-
-          // Rest of the keys
-
-          if (shift === "once") setShift("none");
-
-          if (button === "{bksp}") handleChar("\b");
-          else if (button === "{enter}") handleChar("\n");
-          else if (button === "{tab}") handleChar("\t");
-          else if (button === "{space}") handleChar(" ");
-          else handleChar(button);
-
-          if (status.type === "running" && devices.pic) dispatch("f10.press");
-        }}
-      />
+      {devices.pic ? (
+        <VirtualKeyboard onChar={sendKey} />
+      ) : waiting ? (
+        <button
+          type="button"
+          className="m-3 flex w-[474px] items-center justify-center gap-3 rounded-lg bg-mantis-700 px-4 py-3 text-xl font-medium text-white hover:bg-mantis-600"
+          onClick={() => setMinimized(false)}
+        >
+          <span className="size-3 animate-pulse rounded-full bg-white" aria-hidden="true" />
+          {translate("computer.keyboard-popup.waiting")}
+        </button>
+      ) : (
+        <p className="p-4 text-base text-stone-300">{translate("computer.keyboard-popup.idle")}</p>
+      )}
     </div>
   );
 }

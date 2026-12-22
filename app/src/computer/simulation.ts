@@ -51,6 +51,7 @@ import {
 import { resetDMAState } from "./dma/state";
 import { eventIsRunning, handleEvent } from "./handle-event";
 import { resetHandshakeState } from "./handshake/state";
+import { lastKeyAtom } from "./keyboard/state";
 import { resetLedsState } from "./leds/state";
 import { resetMemoryState } from "./memory/state";
 import { resetPICState } from "./pic/state";
@@ -438,6 +439,7 @@ async function replayUpToNextCpuEvent() {
 export function replayKeyboardInput() {
   const input = replayState?.keys.shift();
   if (!input || input.kind !== "key") return;
+  store.set(lastKeyAtom, input.char);
   const result = simulator.devices.keyboard.readChar(Byte.fromChar(input.char));
   if (result && typeof result === "object" && Symbol.iterator in result) {
     // Como la primera vez, el teclado responde mientras la CPU todavía procesa
@@ -783,6 +785,7 @@ function resetState(state: ComputerState, clearRegisters = false) {
   resetLedsState(state);
   resetPrinterState(state);
   resetScreenState(state);
+  store.set(lastKeyAtom, "");
   resetSwitchesState(state);
   resetTrafficLightState(state);
   resetSevenSegmentState(state);
@@ -4809,6 +4812,7 @@ async function dispatch(...args: Action) {
         startThread(result as EventGenerator, false, false, record);
       }
 
+      store.set(lastKeyAtom, args[1]);
       store.set(simulationAtom, { ...status, waitingForInput: false });
       return;
     }

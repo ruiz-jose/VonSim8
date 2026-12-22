@@ -1,5 +1,5 @@
 import { Byte } from "@vonsim/common/byte";
-import type { ComputerState, SimulatorError } from "@vonsim/simulator";
+import type { ComputerState, SimulatorError, SystemRoutineMetadata } from "@vonsim/simulator";
 import type { PhysicalRegister as SimulatorPhysicalRegister } from "@vonsim/simulator/cpu";
 import { atom, PrimitiveAtom, SetStateAction, WritableAtom } from "jotai";
 
@@ -14,6 +14,8 @@ type InstructionMetadata = {
   position: { start: number; end: number };
   operands: string[];
   willUse?: { ri?: boolean; id?: boolean };
+  /** Si la instrucción es de una rutina del sistema (INT 6 o INT 7) */
+  systemRoutine?: SystemRoutineMetadata;
 };
 
 // Internal register atoms - not exported directly

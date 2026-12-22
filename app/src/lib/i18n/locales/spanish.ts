@@ -29,9 +29,8 @@ export const spanish: Locale = {
   messages: {
     "assemble-error": "Error de ensamblado. Solucione los errores y vuelva a intentar.",
     "invalid-action": "Acción inválida.",
-    "keyboard-input-required": "Ingrese un carácter por teclado",
-    "keyboard-input-description":
-      "El programa está esperando que ingrese un carácter usando el teclado virtual.",
+    "keyboard-input-required": "El programa espera una tecla",
+    "keyboard-input-description": "Elegí una tecla.",
   },
 
   editor: {
@@ -162,9 +161,22 @@ export const spanish: Locale = {
 
     f10: "Tecla F10",
     keyboard: "Teclado",
+    "keyboard-popup": {
+      idle: "Se abre solo cuando el programa pide una tecla (INT 6).",
+      waiting: "Esperando una tecla…",
+      "last-key": "Última tecla:",
+      destination: ({ address, label }: { address: string; label: string | null }) =>
+        `Se guarda en ${label ? `${label} (${address})` : `la dirección ${address}`}, donde apunta BL.`,
+      "own-keyboard": "También podés usar tu propio teclado.",
+      ascii: "código ASCII",
+      show: "Mostrar",
+      hide: "Ocultar",
+    },
     leds: "Leds",
     printer: { name: "Impresora", buffer: "Buffer" },
     screen: "Pantalla",
+    "screen-characters": (n: number) => (n === 1 ? "1 carácter" : `${n} caracteres`),
+    "screen-empty": "Acá se ve lo que el programa escribe con INT 7.",
     switches: "Llaves",
 
     handshake: { name: "Handshake", data: "Dato", state: "Estado" },
