@@ -60,7 +60,7 @@ export class IOInterface extends Component {
   constructor(options: ComponentInit) {
     super(options);
 
-    if (options.devices.keyboardAndScreen) {
+    if (options.devices.screen) {
       this.screen = new Screen(options);
     }
 
@@ -71,10 +71,10 @@ export class IOInterface extends Component {
       this.pic = new PIC(options);
     }
 
-    // Si hay keyboard y screen, usar PIOKeyboard — excepto cuando también se
+    // Si hay teclado, usar PIOKeyboard — excepto cuando también se
     // necesitan llaves (switches-and-leds), en cuyo caso la pantalla funciona
     // con el PIOSwitchesAndLeds (INT 7 escribe directamente a memoria de video).
-    if (options.devices.keyboardAndScreen && options.devices.pio !== "switches-and-leds") {
+    if (options.devices.keyboard && options.devices.pio !== "switches-and-leds") {
       this.pio = new PIOKeyboard(options);
     } else {
       this.pio =

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { Simulator } from "../src";
 
-const devices = { keyboardAndScreen: false, pic: false, pio: null, handshake: null };
+const devices = { keyboard: false, screen: false, pic: false, pio: null, handshake: null };
 
 function load(simulator: Simulator, source: string, data: "clean" | "randomize" | "unchanged") {
   const program = assemble(source);

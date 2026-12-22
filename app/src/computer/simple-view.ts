@@ -16,7 +16,8 @@ export type ProgramNeeds = {
   pic: boolean;
   /** Timer y reloj (van conectados al PIC). */
   timer: boolean;
-  keyboardAndScreen: boolean;
+  keyboard: boolean;
+  screen: boolean;
   switchesAndLeds: boolean;
   printer: boolean;
   trafficLight: boolean;
@@ -100,17 +101,16 @@ export function detectProgramNeeds(
 ): ProgramNeeds {
   const usesTimer = usesIORange(instructions, 0x10, 0x11);
   const usesPIC = usesIORange(instructions, 0x20, 0x2b) || mayUsePIC;
-  const usesINT6or7 = instructions.some(i => {
-    const n = intNumber(i);
-    return n === 6 || n === 7;
-  });
+  const usesINT = (int: number) => instructions.some(i => intNumber(i) === int);
   const dma = usesIORange(instructions, DMA_FIRST_PORT, DMA_LAST_PORT);
   return {
     pic: usesPIC || usesTimer,
     timer: needsTimer(usesTimer, usesPIC || usesTimer, dma),
-    // INT 6/7 leen el teclado y escriben en la pantalla. Configurar IRQ1 en
-    // el PIC (puerto 25h) significa que el programa espera que se aprieten teclas.
-    keyboardAndScreen: usesINT6or7 || usesIOPort(instructions, PIC_IRQ1_PORT),
+    // INT 6 lee el teclado. Configurar IRQ1 en el PIC (puerto 25h) también
+    // significa que el programa espera que se aprieten teclas.
+    keyboard: usesINT(6) || usesIOPort(instructions, PIC_IRQ1_PORT),
+    // INT 7 escribe en la pantalla
+    screen: usesINT(7),
     switchesAndLeds: usesIORange(instructions, 0x30, 0x33),
     printer: usesIORange(instructions, 0x40, 0x41),
     trafficLight: usesIOPort(instructions, TRAFFIC_LIGHT_PORT),
@@ -122,7 +122,8 @@ export function detectProgramNeeds(
 /** Configuración de dispositivos (settings.devices) que corresponde a lo que necesita un programa. */
 export function devicesForNeeds(needs: ProgramNeeds) {
   return {
-    keyboardAndScreen: needs.keyboardAndScreen,
+    keyboard: needs.keyboard,
+    screen: needs.screen,
     // La impresora va con el Handshake: si además se conectara al PIO, el
     // simulador rechaza la configuración ("io-printer-conflict").
     pio: needs.switchesAndLeds ? ("switches-and-leds" as const) : null,
@@ -142,7 +143,8 @@ export function describeExtras(needs: ProgramNeeds): string[] {
   // Con el PIC se conectan también el Timer y el reloj, salvo que no hagan falta
   if (needs.pic) extras.push("PIC");
   if (needs.pic && needs.timer) extras.push("Timer y reloj");
-  if (needs.keyboardAndScreen) extras.push("teclado y pantalla");
+  if (needs.keyboard) extras.push("teclado");
+  if (needs.screen) extras.push("pantalla");
   if (needs.switchesAndLeds) extras.push("llaves y luces (PIO)");
   if (needs.printer) extras.push("impresora (Handshake)");
   if (needs.trafficLight) extras.push("semáforo");

@@ -255,7 +255,8 @@ export const english = {
       label: "Devices",
       description: "Which devices should be enabled.",
 
-      "keyboard-and-screen": "Keyboard and screen",
+      keyboard: "Keyboard",
+      screen: "Screen",
       pic: {
         label: "PIC",
         description: "Also adds a timer and the F10 key.",

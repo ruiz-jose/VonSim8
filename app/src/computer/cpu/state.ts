@@ -60,8 +60,6 @@ export const instructionCompleteAtom = atom(false);
 export const liveStepAtom = atom<string | null>(null as string | null) as PrimitiveAtom<
   string | null
 >;
-// Crear un átomo para almacenar el valor de connectScreenAndKeyboard
-export const connectScreenAndKeyboardAtom = atom(false);
 export const showInstructionCycleAtom = atom(true); // Por defecto, visible
 export const showCPUStatsAtom = atom(true); // Por defecto, visible
 export const hasINTInstructionAtom = atom(false); // Nueva bandera que indica si el programa tiene instrucciones INT

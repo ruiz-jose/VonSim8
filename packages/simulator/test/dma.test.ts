@@ -9,7 +9,7 @@ function run(source: string, devices: { pic?: boolean; dma?: boolean }) {
   const simulator = new Simulator();
   simulator.loadProgram({
     program,
-    devices: { keyboardAndScreen: false, pic: false, pio: null, handshake: null, ...devices },
+    devices: { keyboard: false, screen: false, pic: false, pio: null, handshake: null, ...devices },
     data: "clean",
   });
   const events: SimulatorEvent[] = [];

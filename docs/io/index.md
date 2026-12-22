@@ -4,7 +4,8 @@ Por defecto, los únicos componentes conectados al bus la [CPU](../computer/cpu)
 
 Estos se encuentran agrupados, y cada uno de estos grupos puede conectarse solo si lo desea el usuario:
 
-- **Teclado y pantalla**: un [teclado](./devices/keyboard) y una [pantalla](./devices/screen).
+- **Teclado**: un [teclado](./devices/keyboard), si el programa usa `INT 6` o la línea `IRQ1` del PIC.
+- **Pantalla**: una [pantalla](./devices/screen), si el programa usa `INT 7`.
 - **PIC**: un [PIC](./modules/pic), además de
   - la [tecla F10](./devices/f10) para interrumpir,
   - y un [timer](./modules/timer) con su [reloj](./devices/clock).

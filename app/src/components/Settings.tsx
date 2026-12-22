@@ -274,16 +274,35 @@ export function Settings({ className }: { className?: string }) {
 
       <Setting>
         <SettingInfo>
-          <SettingTitle>{translate("settings.devices.keyboard-and-screen")}</SettingTitle>
+          <SettingTitle>{translate("settings.devices.keyboard")}</SettingTitle>
         </SettingInfo>
 
         <Switch
           className="ml-8"
-          checked={settings.devices.keyboardAndScreen}
+          checked={settings.devices.keyboard}
           onCheckedChange={value =>
             setSettings(prev => ({
               ...prev,
-              devices: { ...prev.devices, keyboardAndScreen: value },
+              devices: { ...prev.devices, keyboard: value },
+            }))
+          }
+          // Comentando la línea disabled
+          // disabled={status.type !== "stopped"}
+        />
+      </Setting>
+
+      <Setting>
+        <SettingInfo>
+          <SettingTitle>{translate("settings.devices.screen")}</SettingTitle>
+        </SettingInfo>
+
+        <Switch
+          className="ml-8"
+          checked={settings.devices.screen}
+          onCheckedChange={value =>
+            setSettings(prev => ({
+              ...prev,
+              devices: { ...prev.devices, screen: value },
             }))
           }
           // Comentando la línea disabled

@@ -257,7 +257,8 @@ export const spanish: Locale = {
       label: "Dispositivos",
       description: "Qué dispositivos deben estar habilitados.",
 
-      "keyboard-and-screen": "Teclado y pantalla",
+      keyboard: "Teclado",
+      screen: "Pantalla",
       pic: {
         label: "PIC",
         description: "También agrega un timer y la tecla F10.",

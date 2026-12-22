@@ -15,7 +15,8 @@ export type ComputerOptions = {
 } & ({ data: "clean" | "randomize" } | { data: "unchanged"; previous: Computer });
 
 export type DevicesConfiguration = {
-  keyboardAndScreen: boolean;
+  keyboard: boolean;
+  screen: boolean;
   pic: boolean; // includes clock, f10 and timer
   pio: null | "switches-and-leds" | "printer";
   handshake: null | "printer";
@@ -34,7 +35,8 @@ export type DevicesConfiguration = {
  * It can be initialized with a program and one of multiple devices configurations,
  * represented as a IOInterface. Those cannot be changed after initialization. Those are:
  * - `no-devices`: {@link NoDevices}
- * - `keyboard-screen`: {@link KeyboardAndScreen}
+ * - `keyboard`: {@link PIOKeyboard}
+ * - `screen`: {@link Screen}
  * - `pio-switches-and-leds`: {@link PIOSwitchesAndLeds}
  * - `pio-printer`: {@link PIOPrinter}
  * - `handshake`: {@link Handshake}

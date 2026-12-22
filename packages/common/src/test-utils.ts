@@ -36,7 +36,8 @@ export const testPrograms = {
  * Configuración estándar de dispositivos para testing
  */
 export const testDevicesConfig = {
-  keyboardAndScreen: false,
+  keyboard: false,
+  screen: false,
   pic: false,
   pio: null,
   handshake: null,
