@@ -44,3 +44,21 @@ export const systemRoutines = {
     iret
   `,
 } as const;
+
+export type SystemRoutineNumber = keyof typeof systemRoutines;
+
+/**
+ * Rutinas del sistema que llama un programa ya ensamblado. Solo esas se cargan
+ * en memoria y en el vector de interrupciones: un programa que lee el teclado
+ * con INT 6 no lleva la rutina de pantalla, y viceversa.
+ */
+export function usedSystemRoutines(
+  instructions: readonly { instruction: string }[],
+): SystemRoutineNumber[] {
+  const calls = new Set(
+    instructions
+      .filter(statement => statement.instruction === "INT")
+      .map(statement => Number((statement as { value?: unknown }).value)),
+  );
+  return ([6, 7] as const).filter(int => calls.has(int));
+}

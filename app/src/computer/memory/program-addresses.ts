@@ -1,5 +1,5 @@
 import { assemble, type AssembleResultSuccess } from "@vonsim/assembler";
-import { systemRoutines } from "@vonsim/simulator";
+import { systemRoutines, usedSystemRoutines } from "@vonsim/simulator";
 
 import { instructionText, originalCodeLabel } from "./instruction-text";
 import type { ProgramAddress } from "./state";
@@ -44,16 +44,12 @@ export function programAddressesFrom(instructions: Statements, code: string): Pr
 
 /**
  * Rótulos de las rutinas del sistema (INT 6 y 7). El simulador las carga en
- * memoria cuando el programa tiene alguna instrucción INT, así que también se
- * rotulan para que se vea, por ejemplo, la rutina de pantalla desde D0h.
+ * memoria solo si el programa las llama, así que se rotulan las mismas: por
+ * ejemplo, con INT 7 se ve la rutina de pantalla desde D0h.
  */
 export function systemRoutineAddresses(instructions: Statements): ProgramAddress[] {
-  const hasINT = instructions.some(
-    instruction => instruction.type === "instruction" && instruction.instruction === "INT",
-  );
-  if (!hasINT) return [];
-
-  return Object.values(systemRoutines).flatMap(code => {
+  return usedSystemRoutines(instructions).flatMap(int => {
+    const code = systemRoutines[int];
     const result = assemble(code);
     return result.success
       ? programAddressesFrom(result.instructions, code).map(entry => ({ ...entry, system: true }))

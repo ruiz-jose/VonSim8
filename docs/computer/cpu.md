@@ -121,6 +121,6 @@ El simulador permite realizar llamadas al sistema o _syscalls_. En el simulador,
 
 Las direcciones del vector de interrupciones asociadas a estos números están protegidas por el sistema, impidiendo que el usuario las modifique.
 
-El contenido de estas rutinas se encuentran almacenadas en el [monitor del sistema](./memory) en las direcciones `C0h` y `D0h` respectivamente.
+El contenido de estas rutinas se encuentran almacenadas en el [monitor del sistema](./memory) en las direcciones `C0h` y `D0h` respectivamente. Cada rutina, y su dirección en el vector de interrupciones, se carga solo si el programa la usa: un programa con `INT 6` y sin `INT 7` no tiene en memoria la rutina de pantalla.
 
 Para terminar un programa se usa la instrucción [`HLT`](./instructions/hlt).

@@ -21,12 +21,13 @@ describe("systemRoutineAddresses", () => {
     expect(systemRoutineAddresses(instructionsOf("HLT"))).toEqual([]);
   });
 
-  it("rotula la rutina de pantalla desde D0h cuando hay INT", () => {
+  it("rotula la rutina de pantalla desde D0h cuando se usa INT 7", () => {
     const entries = systemRoutineAddresses(instructionsOf("MOV AL, 1\nINT 7\nHLT"));
     const at = (address: number) => entries.find(entry => entry.address === address);
     expect(at(0xd0)).toMatchObject({ mnemonic: "PUSH", name: "push DL" });
     expect(at(0xd4)).toMatchObject({ mnemonic: "CMP", codeLabel: "int7_loop" });
-    expect(at(0xc0)).toMatchObject({ mnemonic: "PUSH" });
+    // La de teclado no se carga: el programa no usa INT 6
+    expect(at(0xc0)).toBeUndefined();
     expect(at(0xb0)).toBeUndefined();
   });
 });

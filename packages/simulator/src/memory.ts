@@ -6,6 +6,7 @@ import type { JsonValue } from "type-fest";
 import { Component, ComponentInit } from "./component";
 import { SimulatorError } from "./error";
 import type { EventGenerator } from "./events";
+import { usedSystemRoutines } from "./system-routines";
 
 export type MemoryOperation =
   | { type: "memory:read"; address: MemoryAddressLike }
@@ -54,23 +55,15 @@ export class Memory extends Component {
     // FFh es el fondo de la pila (SP empieza ahí y nunca se escribe): queda en 0
     // como el resto de la memoria para no mostrar un dato que nadie guardó.
 
-    // Verificar si el programa contiene alguna instrucción INT
-    const hasINTInstruction = options.program.instructions.some(
-      instruction => instruction.instruction === "INT",
-    );
+    // Del sistema (INT 6 e INT 7) se carga solo lo que el programa llama: la
+    // entrada en el vector de interrupciones y, más abajo, la rutina.
+    const routines = usedSystemRoutines(options.program.instructions);
 
-    // Load syscalls addresses into memory only if hasINTInstruction is true
     this.#reservedMemory = new Set();
-    if (hasINTInstruction) {
-      for (const [number, address] of syscalls) {
-        const start = number; // Interrupt vector position
-        this.#buffer[start] = address.unsigned;
-        this.#reservedMemory.add(start);
-
-        // Las instrucciones de las rutinas de interrupción (como INT 6)
-        // se inyectan automáticamente en la CPU, no es necesario
-        // inyectarlas aquí como bytecodes
-      }
+    for (const [number, address] of syscalls) {
+      if (!routines.includes(number)) continue;
+      this.#buffer[number] = address.unsigned; // Interrupt vector position
+      this.#reservedMemory.add(number);
     }
 
     // Load data directives into memory
@@ -85,8 +78,7 @@ export class Memory extends Component {
     // Load instructions into memory
     this.#codeMemory = new Set();
 
-    // Si el programa contiene instrucciones INT, cargar las rutinas del sistema
-    if (hasINTInstruction) {
+    if (routines.includes(6)) {
       // Cargar la rutina INT 6 en memoria (lectura de teclado)
       const int6Bytecodes = [
         0xd0, // C0h: push AL
@@ -108,7 +100,9 @@ export class Memory extends Component {
         this.#buffer[int6Address + i] = int6Bytecodes[i];
         this.#codeMemory.add(int6Address + i);
       }
+    }
 
+    if (routines.includes(7)) {
       // Cargar la rutina INT 7 en memoria (escritura en pantalla)
       // NOTA: Los bytecodes se generan automáticamente desde cpu/index.ts
       // La rutina se ejecuta desde las instrucciones ensambladas, no desde estos bytecodes

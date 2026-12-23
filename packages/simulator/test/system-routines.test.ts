@@ -1,0 +1,50 @@
+import { assemble } from "@vonsim/assembler";
+import { describe, expect, it } from "vitest";
+
+import { Simulator } from "../src";
+
+function memoryOf(source: string): number[] {
+  const program = assemble(source);
+  if (!program.success) throw new Error("No se pudo ensamblar");
+  const simulator = new Simulator();
+  simulator.loadProgram({
+    program,
+    devices: { keyboard: true, screen: true, pic: false, pio: null, handshake: null },
+    data: "clean",
+  });
+  return simulator.getComputerState().memory as number[];
+}
+
+const isEmpty = (memory: number[], from: number, to: number) =>
+  memory.slice(from, to + 1).every(byte => byte === 0);
+
+// Direcciones: vector 06h/07h, rutina de teclado C0h–CBh, rutina de pantalla D0h–E4h
+describe("rutinas del sistema en memoria", () => {
+  it("con INT 6 carga solo la de teclado", () => {
+    const memory = memoryOf("MOV BL, 50h\nINT 6\nHLT");
+    expect(memory[6]).toBe(0xc0);
+    expect(memory[7]).toBe(0);
+    expect(memory[0xc0]).toBe(0xd0);
+    expect(isEmpty(memory, 0xd0, 0xe4)).toBe(true);
+  });
+
+  it("con INT 7 carga solo la de pantalla", () => {
+    const memory = memoryOf("MOV BL, 50h\nMOV AL, 1\nINT 7\nHLT");
+    expect(memory[6]).toBe(0);
+    expect(memory[7]).toBe(0xd0);
+    expect(isEmpty(memory, 0xc0, 0xcb)).toBe(true);
+    expect(memory[0xd0]).toBe(0xd3);
+  });
+
+  it("con las dos carga las dos, también si el número es una constante", () => {
+    const memory = memoryOf("TECLA EQU 6\nMOV BL, 50h\nINT TECLA\nINT 7\nHLT");
+    expect(memory[6]).toBe(0xc0);
+    expect(memory[7]).toBe(0xd0);
+  });
+
+  it("con otra interrupción no carga ninguna", () => {
+    const memory = memoryOf("INT 3\nHLT");
+    expect(isEmpty(memory, 6, 7)).toBe(true);
+    expect(isEmpty(memory, 0xc0, 0xe4)).toBe(true);
+  });
+});
