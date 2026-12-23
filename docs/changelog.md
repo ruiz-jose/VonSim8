@@ -2,6 +2,7 @@
 
 ### 23 de diciembre de 2026
 
+- El simulador y la documentación se pueden publicar en más de una dirección. El código QR y los enlaces de [Compartir](./simulator/share) usan siempre la dirección donde está abierto.
 - Nuevo diseño del [editor](./simulator/#escribir-un-programa): los comentarios se leen completos, sin correr de costado; cada palabra tiene el color de su tipo, el mismo que en la memoria; y los botones están arriba, con su nombre.
 - Funcionan los atajos `Ctrl+S` (guardar), `Ctrl+Shift+S` (guardar como) y `Ctrl+O` (abrir un archivo de la computadora). La lista de atajos (`F1`) ya no incluye los que no hacían nada.
 - El [teclado](./io/devices/keyboard) ahora es un módulo de E/S con su propio puerto, `53h`. La rutina de `INT 6` toma la tecla de ahí con `IN`, y en el diagrama se ve viajar su código hasta la CPU. Antes usaba las direcciones `30h` y `32h`, que son del [PIO](./io/modules/pio): por eso no se podía usar junto con las llaves y las luces, y ahora sí. Los programas con `INT 6` se escriben igual. También se puede leer una tecla sin `INT 6`, como en el ejemplo nuevo «Leer una tecla con IN», o desde la rutina que atiende la interrupción del teclado.

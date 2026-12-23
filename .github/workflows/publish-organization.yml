@@ -1,0 +1,107 @@
+name: Publicar en una organización
+
+# Publica una copia del simulador en la raíz del sitio de una organización, por
+# ejemplo https://vonsim8.github.io/. No corre en este repositorio: lo llama un
+# workflow del repositorio <organización>.github.io, así no hacen falta claves:
+#
+#   name: Publicar VonSim8
+#   on:
+#     workflow_dispatch:
+#     schedule:
+#       - cron: "17 * * * *"
+#   permissions:
+#     actions: write
+#     contents: read
+#     pages: write
+#     id-token: write
+#   jobs:
+#     publicar:
+#       uses: ruiz-jose/VonSim8/.github/workflows/publish-organization.yml@main
+#
+# En ese repositorio, Settings → Pages → Source tiene que ser "GitHub Actions".
+
+on:
+  workflow_call:
+
+concurrency:
+  group: publicar-vonsim8
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+
+    steps:
+      # GitHub apaga los workflows programados tras 60 días sin actividad en el
+      # repositorio; volver a activarlo reinicia esa cuenta.
+      - name: Mantener activa la publicación automática
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          file="${WORKFLOW_REF%@*}"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/${file##*/}/enable"
+
+      - name: Traer el simulador
+        uses: actions/checkout@v7
+        with:
+          repository: ruiz-jose/VonSim8
+          ref: main
+          persist-credentials: false
+
+      - name: Ver si hay una versión nueva
+        id: check
+        run: |
+          site="https://${GITHUB_REPOSITORY#*/}/"
+          echo "VITE_SITE_URL=$site" >> "$GITHUB_ENV"
+          commit="$(git rev-parse HEAD)"
+          published="$(curl -fsSL "${site}version.txt?$commit" || true)"
+          if [ "$published" = "$commit" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Compilar la app y la documentación
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          npm install -g pnpm@10.5.2
+          pnpm install --frozen-lockfile
+          pnpm --dir app run build
+          pnpm --dir docs run build
+          mkdir -p app/dist/docs
+          cp -r docs/.vitepress/dist/* app/dist/docs/
+          git rev-parse HEAD > app/dist/version.txt
+
+      - name: Preparar el sitio
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

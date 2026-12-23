@@ -15,7 +15,7 @@ declare const __COMMIT_HASH__: string;
 const USEFUL_LINKS = [
   {
     name: "Documentación",
-    url: "https://ruiz-jose.github.io/VonSim8/docs/",
+    url: `${import.meta.env.VITE_SITE_URL}docs/`,
     icon: "icon-[lucide--book-open]",
   },
   { name: "GitHub", url: "https://github.com/ruiz-jose/VonSim8", icon: faGithub },

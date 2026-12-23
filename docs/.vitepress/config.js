@@ -2,6 +2,7 @@
 
 import { createMarkdownRenderer, defineConfig } from "vitepress";
 
+import { basePath, siteUrl } from "../../app/site-url.js";
 import { generateOpenGraphs } from "./opengraph.js";
 import { es } from "./locales/es.js";
 import { localSearch, sidebarInstructions } from "./shared.js";
@@ -9,7 +10,7 @@ import vonsimLang from "./vonsim.tmLanguage.json";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  base: "/VonSim8/docs/",
+  base: `${basePath}docs/`,
   title: "VonSim8",
   titleTemplate: ":title | VonSim8",
   description:
@@ -118,6 +119,12 @@ export default defineConfig({
   markdown: {
     // @ts-ignore
     languages: [vonsimLang],
+    // En las páginas, %SITE_URL% es la dirección donde está publicado el simulador
+    config: md => {
+      md.core.ruler.before("normalize", "site-url", state => {
+        state.src = state.src.replaceAll("%SITE_URL%", siteUrl);
+      });
+    },
   },
   head: [
     ["link", { rel: "icon", href: "/logo.svg" }],
@@ -147,7 +154,7 @@ export default defineConfig({
     }
 
     const fullTitle = titleTemplate.replace(":title", pageData.title);
-    const canonicalUrl = `https://ruiz-jose.github.io/VonSim8/docs/${pageData.relativePath}`
+    const canonicalUrl = `${siteUrl}docs/${pageData.relativePath}`
       .replace(/index\.md$/, "")
       .replace(/\.md$/, ".html");
     const ogPath = pageData.filePath.replace(/\.md$/, ".png");
@@ -157,7 +164,7 @@ export default defineConfig({
       ["meta", { property: "og:type", content: "website" }],
       ["meta", { property: "og:url", content: canonicalUrl }],
       ["meta", { property: "og:title", content: fullTitle }],
-      ["meta", { property: "og:image", content: `https://ruiz-jose.github.io/VonSim8/docs/${ogPath}` }],
+      ["meta", { property: "og:image", content: `${siteUrl}docs/${ogPath}` }],
     ];
   },
 

@@ -4,10 +4,15 @@ import react from "@vitejs/plugin-react-swc";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { basePath, siteUrl } from "./site-url.js";
+
+// Vite la expone como import.meta.env.VITE_SITE_URL y como %VITE_SITE_URL% en index.html
+process.env.VITE_SITE_URL = siteUrl;
+
 // https://vitejs.dev/config/
 export default defineConfig({
   appType: "mpa",
-  base: "/VonSim8/",
+  base: basePath,
   plugins: [
     react(),
     VitePWA({
@@ -21,8 +26,8 @@ export default defineConfig({
         theme_color: "#1c1917",
         display: "standalone",
         background_color: "#1c1917",
-        start_url: "/VonSim8/",
-        scope: "/VonSim8/",
+        start_url: basePath,
+        scope: basePath,
         orientation: "any",
         categories: ["education", "productivity", "utilities"],
         lang: "es",
