@@ -154,6 +154,7 @@ export const english = {
       handshake: "handshake",
       trafficLight: "traffic light",
       sevenSegment: "display",
+      pixelDisplay: "pixels",
       dma: "dma",
       target: {
         mem: "Memory",
@@ -163,6 +164,7 @@ export const english = {
         handshake: "Handshake",
         trafficLight: "Traffic light",
         sevenSegment: "Display",
+        pixelDisplay: "Pixels",
         dma: "DMA",
       },
     },
@@ -198,6 +200,7 @@ export const english = {
     timer: "Timer",
     "traffic-light": { name: "Traffic light", red: "Red", yellow: "Yellow", green: "Green" },
     "seven-segment": { name: "7-segment display" },
+    "pixel-display": { name: "Pixel display" },
     dma: { name: "DMA", subtitle: "Direct memory access" },
   },
 

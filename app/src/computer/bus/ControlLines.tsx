@@ -355,6 +355,11 @@ export function ControlLinesLegends() {
           {translate("computer.chip-select.sevenSegment")}
         </VerticalLegend>
       )}
+      {devices.pixelDisplay && (
+        <VerticalLegend x={outputLayout("pixelDisplay", devices).csX}>
+          {translate("computer.chip-select.pixelDisplay")}
+        </VerticalLegend>
+      )}
 
       {devices.pic && (
         <>

@@ -24,6 +24,7 @@ import { memoryAccessAtom, memoryAddressAnchor } from "./memory/state";
 import { InterruptJourney } from "./pic/InterruptJourney";
 import { PIC } from "./pic/PIC";
 import { PIO } from "./pio/PIO";
+import { PixelDisplay } from "./pixel-display/PixelDisplay";
 import { Printer } from "./printer/Printer";
 import { Screen } from "./screen/Screen";
 import { SevenSegment } from "./seven-segment/SevenSegment";
@@ -320,6 +321,7 @@ export function ComputerContainer() {
               <Screen />
               <TrafficLight />
               <SevenSegment />
+              <PixelDisplay />
             </div>
 
             {/* Valor que viaja por los buses externos. Va encima de todo

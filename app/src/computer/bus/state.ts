@@ -17,6 +17,7 @@ export type ChipSelectTarget =
   | "handshake"
   | "trafficLight"
   | "sevenSegment"
+  | "pixelDisplay"
   | "dma";
 export const chipSelectTargetAtom = atom(null as ChipSelectTarget | null);
 

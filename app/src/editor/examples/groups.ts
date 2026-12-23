@@ -114,7 +114,7 @@ const definicion: (InfoGrupo & {
   },
   {
     titulo: "Entrada/salida por puertos",
-    temas: "IN y OUT con luces, llaves e impresora",
+    temas: "IN y OUT con luces, píxeles, llaves e impresora",
     icono: "icon-[lucide--cable]",
     colores: {
       icono: "bg-orange-500/20 text-orange-300",
@@ -125,6 +125,9 @@ const definicion: (InfoGrupo & {
       ["semaforo.asm", "Cambia las luces de un semáforo"],
       ["control_leds.asm", "Prende una luz sí y una no"],
       ["display_7_segmentos.asm", "Cuenta de 0 a 9 en el display"],
+      ["pixel_movil.asm", "Prende un píxel y lo corre hacia la izquierda"],
+      ["pixel_carita.asm", "Copia un dibujo de la memoria a los píxeles"],
+      ["pixel_corazon.asm", "Una animación: solo cambian dos filas"],
       ["leer_contrasena.asm", "Las luces se prenden si acertás las llaves"],
       ["impresora_sondeo.asm", "Pregunta si la impresora está libre e imprime"],
     ],

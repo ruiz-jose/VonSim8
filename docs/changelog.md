@@ -2,6 +2,8 @@
 
 ### 23 de diciembre de 2026
 
+- Nueva [pantalla de píxeles](./io/devices/pixel-display) de 8×8 en las direcciones `70h` a `78h`, para dibujar: cada fila es un puerto y cada bit, un píxel, con 7 colores. Tres ejemplos nuevos: «Un píxel que se mueve», «Dibujar una carita» y «Un corazón que late».
+- Los programas que usan `OUT DL, AL` también muestran solos los dispositivos que necesitan.
 - La rutina de teclado (`INT 6`) y la de pantalla (`INT 7`), con su dirección en el vector de interrupciones, se cargan en memoria solo si el programa las usa.
 - Con el celular acostado, el diagrama completo ocupa casi toda la pantalla, con los botones de ejecución a la derecha. Se puede acercar a la CPU, la memoria o la E/S con un toque, y usar la pantalla completa donde el navegador lo permite.
 - Nuevo botón «Compartir» en la barra del editor: muestra un código QR para proyectar en clase, y al escanearlo se abre en el celular el mismo programa, ejemplo o misión. También se puede copiar el enlace. No hace falta cuenta ni servidor, porque el programa viaja dentro del enlace.

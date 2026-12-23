@@ -20,6 +20,11 @@ const irqLine = (line: number, device: string): RegisterInfo => ({
   role: `Cuando ${device} interrumpe, el PIC le manda este número a la CPU: es la posición del vector que tiene la dirección de la rutina.`,
 });
 
+const pixelRowInfo = (row: number): RegisterInfo => ({
+  fullName: `Fila ${row} de la pantalla de píxeles`,
+  role: "Cada bit es un píxel: 1 prendido, 0 apagado. El bit 7 es el de la izquierda.",
+});
+
 /** Solo los registros que se ven en pantalla (RegisterKey incluye otros internos). */
 export const registerInfo: Partial<Record<RegisterKey, RegisterInfo>> = {
   "cpu.AL": general("AL"),
@@ -139,5 +144,17 @@ export const registerInfo: Partial<Record<RegisterKey, RegisterInfo>> = {
   "sevenSegment.PORT": {
     fullName: "Puerto del display",
     role: "Cada bit prende un segmento: del bit 0 (a) al bit 6 (g). El bit 7 es el punto.",
+  },
+  "pixelDisplay.ROW0": pixelRowInfo(0),
+  "pixelDisplay.ROW1": pixelRowInfo(1),
+  "pixelDisplay.ROW2": pixelRowInfo(2),
+  "pixelDisplay.ROW3": pixelRowInfo(3),
+  "pixelDisplay.ROW4": pixelRowInfo(4),
+  "pixelDisplay.ROW5": pixelRowInfo(5),
+  "pixelDisplay.ROW6": pixelRowInfo(6),
+  "pixelDisplay.ROW7": pixelRowInfo(7),
+  "pixelDisplay.COLOR": {
+    fullName: "Color de la pantalla de píxeles",
+    role: "Color de las filas que se escriban después: bit 0 rojo, bit 1 verde y bit 2 azul. Se pueden combinar.",
   },
 };

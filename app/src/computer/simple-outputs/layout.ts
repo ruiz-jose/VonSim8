@@ -1,12 +1,12 @@
 /**
- * Ubicación del semáforo y del display de 7 segmentos en la computadora, y
- * recorrido de sus líneas (bus de direcciones, de datos, rd, wr y chip select).
+ * Ubicación del semáforo, del display de 7 segmentos y de la pantalla de
+ * píxeles en la computadora, y recorrido de sus líneas (bus de direcciones, de datos, rd, wr y chip select).
  *
  * Van en la columna del PIO y el Handshake, debajo del último que esté
- * conectado. Las líneas del display pasan por debajo del semáforo para no
- * cruzarlo.
+ * conectado, uno al lado del otro. Las líneas de cada uno pasan por debajo de
+ * los que tiene a la izquierda para no cruzarlos.
  */
-export type OutputDevice = "trafficLight" | "sevenSegment";
+export type OutputDevice = "trafficLight" | "sevenSegment" | "pixelDisplay";
 
 export type OutputLayout = {
   left: number;
@@ -44,20 +44,40 @@ const sevenSegment: Omit<OutputLayout, "left"> = {
   csX: 660,
 };
 
+const pixelDisplay: Omit<OutputLayout, "left"> = {
+  top: TOP,
+  cs: 1430,
+  address: 1445,
+  data: 1460,
+  rd: 1475,
+  wr: 1485,
+  csX: 680,
+};
+
+const BASES = { trafficLight, sevenSegment, pixelDisplay };
+
+/** Ancho del semáforo y del display, con la separación. */
+const COLUMN = 260;
+
 /** Lo conectado que cambia la ubicación (mismos nombres que `useSimulation().devices`). */
 export type OutputNeighbours = {
   trafficLight: boolean;
+  sevenSegment: boolean;
   pio: unknown;
   handshake: unknown;
 };
 
-/** Si también está el semáforo, el display va a su derecha. */
+/** De izquierda a derecha: semáforo, display y pantalla de píxeles. */
 export function outputLayout(device: OutputDevice, devices: OutputNeighbours): OutputLayout {
   // Primer lugar libre en la columna: debajo del Handshake, del PIO o arriba de todo
   const top = devices.handshake ? TOP : devices.pio ? 925 : 700;
-  const base = device === "trafficLight" ? trafficLight : sevenSegment;
+  const base = BASES[device];
   const dy = top - TOP;
-  const left = device === "sevenSegment" && devices.trafficLight ? 1160 : LEFT;
+  const before = [
+    device !== "trafficLight" && devices.trafficLight,
+    device === "pixelDisplay" && devices.sevenSegment,
+  ].filter(Boolean).length;
+  const left = LEFT + COLUMN * before;
   return {
     left,
     top: base.top + dy,

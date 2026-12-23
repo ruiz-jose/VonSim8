@@ -24,7 +24,7 @@ export async function handleTrafficLightEvent(
     }
 
     case "trafficLight:write": {
-      await animateOutputWrite("trafficLight");
+      await animateOutputWrite("trafficLight", "trafficLight.PORT");
       return;
     }
 

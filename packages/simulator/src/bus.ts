@@ -3,6 +3,7 @@ import type { DMARegister } from "./io/modules/dma";
 import type { HandshakeRegister } from "./io/modules/handshake";
 import type { PICRegister } from "./io/modules/pic";
 import type { PIORegister } from "./io/modules/pio";
+import type { PixelDisplayRegister } from "./io/modules/pixel-display";
 import type { SimpleOutputRegister } from "./io/modules/simple-outputs";
 import type { TimerRegister } from "./io/modules/timer";
 
@@ -13,6 +14,7 @@ export type IORegister =
   | { chip: "handshake"; register: HandshakeRegister }
   | { chip: "trafficLight"; register: SimpleOutputRegister }
   | { chip: "sevenSegment"; register: SimpleOutputRegister }
+  | { chip: "pixelDisplay"; register: PixelDisplayRegister }
   | { chip: "dma"; register: DMARegister };
 
 /**

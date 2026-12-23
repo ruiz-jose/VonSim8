@@ -30,13 +30,27 @@ export function portName(address: number | null): string {
       return "el semáforo";
     case 0x51:
       return "el display de 7 segmentos";
+    case 0x78:
+      return "el color de la pantalla de píxeles";
   }
   if (address >= 0x24 && address <= 0x2b)
     return `INT${address - 0x24} del PIC: número de interrupción de esa línea`;
+  if (address >= 0x70 && address <= 0x77)
+    return `la fila ${address - 0x70} de la pantalla de píxeles`;
   return "un puerto sin dispositivo";
 }
 
 const LIGHTS = ["rojo", "amarillo", "verde"];
+const PIXEL_COLORS = [
+  "apagado",
+  "rojo",
+  "verde",
+  "amarillo",
+  "azul",
+  "violeta",
+  "celeste",
+  "blanco",
+];
 const SEGMENTS = ["a", "b", "c", "d", "e", "f", "g"];
 
 /** Qué se ve en el dispositivo después de escribir `value` (solo salidas visibles). */
@@ -52,6 +66,13 @@ export function outputEffect(address: number | null, value: number): string | nu
     return lit.length || dot
       ? `Segmentos encendidos: ${lit.join(", ") || "ninguno"}${dot}.`
       : "El display queda apagado.";
+  }
+  if (address !== null && address >= 0x70 && address <= 0x77) {
+    const pixels = [7, 6, 5, 4, 3, 2, 1, 0].map(bit => (value & (1 << bit) ? "■" : "□")).join("");
+    return `La fila ${address - 0x70} queda así: ${pixels}`;
+  }
+  if (address === 0x78) {
+    return `Las filas que se escriban después se pintan de este color: ${PIXEL_COLORS[value & 7]}.`;
   }
   if (address === 0x31) {
     const lit = [0, 1, 2, 3, 4, 5, 6, 7].filter(bit => value & (1 << bit));

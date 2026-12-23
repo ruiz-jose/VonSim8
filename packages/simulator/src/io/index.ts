@@ -20,6 +20,7 @@ import { DMA } from "./modules/dma";
 import { Handshake } from "./modules/handshake";
 import { PIC } from "./modules/pic";
 import { PIO } from "./modules/pio";
+import { PixelDisplay } from "./modules/pixel-display";
 import { SevenSegment, TrafficLight } from "./modules/simple-outputs";
 import { Timer } from "./modules/timer";
 
@@ -55,6 +56,7 @@ export class IOInterface extends Component {
   readonly timer: Timer | null = null;
   readonly trafficLight: TrafficLight | null = null;
   readonly sevenSegment: SevenSegment | null = null;
+  readonly pixelDisplay: PixelDisplay | null = null;
   readonly dma: DMA | null = null;
 
   constructor(options: ComponentInit) {
@@ -94,6 +96,7 @@ export class IOInterface extends Component {
 
     if (options.devices.trafficLight) this.trafficLight = new TrafficLight(options);
     if (options.devices.sevenSegment) this.sevenSegment = new SevenSegment(options);
+    if (options.devices.pixelDisplay) this.pixelDisplay = new PixelDisplay(options);
     if (options.devices.dma) this.dma = new DMA(options);
   }
 
@@ -140,6 +143,12 @@ export class IOInterface extends Component {
     if (sevenSegment) {
       yield { type: "bus:io.selected", chip: "sevenSegment" };
       return { chip: "sevenSegment", register: sevenSegment };
+    }
+
+    const pixelDisplay = this.pixelDisplay?.chipSelect(address);
+    if (pixelDisplay) {
+      yield { type: "bus:io.selected", chip: "pixelDisplay" };
+      return { chip: "pixelDisplay", register: pixelDisplay };
     }
 
     const dma = this.dma?.chipSelect(address);
@@ -210,6 +219,7 @@ export class IOInterface extends Component {
       timer: this.timer?.toJSON() ?? null,
       trafficLight: this.trafficLight?.toJSON() ?? null,
       sevenSegment: this.sevenSegment?.toJSON() ?? null,
+      pixelDisplay: this.pixelDisplay?.toJSON() ?? null,
       dma: this.dma?.toJSON() ?? null,
     } satisfies JsonObject;
   }

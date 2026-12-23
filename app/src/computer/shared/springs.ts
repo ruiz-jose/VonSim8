@@ -76,6 +76,7 @@ const springs = {
     timer: SimplePath(),
     trafficLight: SimplePath(),
     sevenSegment: SimplePath(),
+    pixelDisplay: SimplePath(),
     dma: SimplePath(),
 
     intr: SimplePath(),
@@ -220,6 +221,17 @@ const springs = {
   },
   trafficLight: { PORT: Register() },
   sevenSegment: { PORT: Register() },
+  pixelDisplay: {
+    ROW0: Register(),
+    ROW1: Register(),
+    ROW2: Register(),
+    ROW3: Register(),
+    ROW4: Register(),
+    ROW5: Register(),
+    ROW6: Register(),
+    ROW7: Register(),
+    COLOR: Register(),
+  },
   dma: {
     ORIG: Register(),
     DEST: Register(),

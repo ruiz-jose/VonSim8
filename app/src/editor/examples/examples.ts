@@ -268,6 +268,108 @@ mostrar: MOV AL, [BL]             ; segmentos del dígito actual
          HLT`,
   },
   {
+    nombre: "Un píxel que se mueve",
+    filename: "pixel_movil.asm",
+    contenido: `; Ejemplo guiado: mover un píxel de derecha a izquierda
+;
+; La pantalla de píxeles tiene 8 filas de 8 píxeles. Cada fila es un
+; puerto, de 70h (arriba) a 77h (abajo), y cada bit es un píxel:
+; 1 = prendido, 0 = apagado. El puerto 78h elige el color.
+;
+; Un número multiplicado por 2 es el mismo número con los bits corridos
+; un lugar a la izquierda: 0000 0001b, 0000 0010b, 0000 0100b...
+;
+; Ejecutalo con F8 (de a una instrucción) y mirá el píxel y AL.
+; Probá cambiar: 1 por 3 en AL (dos píxeles juntos) o 73h por otra fila.
+
+        MOV AL, 2        ; color: 1 rojo, 2 verde, 4 azul (se pueden sumar)
+        OUT 78h, AL
+        MOV AL, 1        ; 0000 0001b: el píxel de la derecha
+mover:  OUT 73h, AL      ; dibuja la fila 3
+        ADD AL, AL       ; AL x 2: el 1 pasa al bit de la izquierda
+        JNC mover        ; C = 1 cuando el 1 se salió del byte
+        HLT`,
+  },
+  {
+    nombre: "Dibujar una carita",
+    filename: "pixel_carita.asm",
+    contenido: `; Ejemplo guiado: dibujar una carita en la pantalla de píxeles
+;
+; El dibujo se guarda en memoria: 8 bytes, uno por fila. Mirá los unos
+; de la tabla "cara": ya se ve la carita.
+;
+; El puerto cambia en cada vuelta, por eso va en DL: OUT DL, AL escribe
+; en el puerto que dice DL.
+;
+; Ejecutalo con F4 y mirá cómo aparece fila por fila.
+; Probá cambiar los unos y ceros de la tabla para hacer tu dibujo.
+
+cara    DB 00111100b
+        DB 01000010b
+        DB 10100101b     ; los ojos
+        DB 10000001b
+        DB 10100101b     ; la boca
+        DB 10011001b
+        DB 01000010b
+        DB 00111100b
+
+        MOV AL, 3        ; 1 rojo + 2 verde = amarillo
+        OUT 78h, AL      ; color de las filas que vienen
+        MOV BL, OFFSET cara ; BL apunta a la primera fila del dibujo
+        MOV DL, 70h      ; DL tiene el puerto de la primera fila
+fila:   MOV AL, [BL]     ; lee una fila del dibujo
+        OUT DL, AL       ; ¡aparece en la pantalla!
+        ADD BL, 1        ; siguiente fila en la memoria
+        ADD DL, 1        ; siguiente puerto
+        CMP DL, 78h      ; ¿ya se dibujaron las 8 filas?
+        JNZ fila
+        HLT`,
+  },
+  {
+    nombre: "Un corazón que late",
+    filename: "pixel_corazon.asm",
+    contenido: `; Ejemplo guiado: una animación en la pantalla de píxeles
+;
+; Primero dibuja un corazón con un bucle. Después, para que lata, no
+; hace falta dibujar todo de nuevo: alcanza con cambiar las dos filas de
+; arriba. El corazón crece, se achica, y vuelve a empezar.
+;
+; Ejecutalo con F4. Para verlo latir más rápido, subí la velocidad o
+; desactivá las animaciones en Configuración.
+; Probá cambiar la cantidad de latidos o el color.
+
+latidos DB 5
+
+corazon DB 01100110b     ; fila 2 (puerto 72h)
+        DB 11111111b
+        DB 01111110b
+        DB 00111100b
+        DB 00011000b     ; fila 6 (puerto 76h)
+
+        MOV AL, 1        ; rojo
+        OUT 78h, AL
+        MOV BL, OFFSET corazon
+        MOV DL, 72h      ; el dibujo empieza en la fila 2
+fila:   MOV AL, [BL]     ; lee una fila del dibujo
+        OUT DL, AL       ; la muestra
+        ADD BL, 1        ; siguiente fila en la memoria
+        ADD DL, 1        ; siguiente puerto
+        CMP DL, 77h      ; ¿ya se dibujaron las 5 filas?
+        JNZ fila
+
+latir:  MOV AL, 01100110b
+        OUT 71h, AL      ; crece: aparece una fila más arriba...
+        MOV AL, 11111111b
+        OUT 72h, AL      ; ...y la que estaba primera se completa
+        MOV AL, 01100110b
+        OUT 72h, AL      ; se achica: vuelve a como estaba
+        MOV AL, 0
+        OUT 71h, AL
+        SUB latidos, 1   ; ¿quedan latidos?
+        JNZ latir
+        HLT`,
+  },
+  {
     nombre: "Contraseña con llaves",
     filename: "leer_contrasena.asm",
     contenido: `; Leer el valor de las llaves como contraseña hasta que el usuario la adivine
