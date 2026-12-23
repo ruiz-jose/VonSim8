@@ -1,5 +1,5 @@
-import { Compartment, EditorState, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, EditorView } from "@codemirror/view";
+import { Compartment, EditorState, RangeSet, StateEffect, StateField } from "@codemirror/state";
+import { Decoration, EditorView, gutterLineClass, GutterMarker } from "@codemirror/view";
 
 import type { InstructionMark } from "./instruction-mark";
 import { RoutineNoticeWidget } from "./routine-notice";
@@ -49,7 +49,19 @@ export const lineHighlightField = StateField.define({
     }
     return lines;
   },
-  provide: f => EditorView.decorations.from(f),
+  provide: f => [
+    EditorView.decorations.from(f),
+    // La misma línea se marca en el margen, con una flecha
+    gutterLineClass.compute([f], state => {
+      const iter = state.field(f).iter();
+      for (; iter.value; iter.next()) {
+        if (iter.value === currentInstructionMark) {
+          return RangeSet.of([currentInstructionGutter.range(iter.from)]);
+        }
+      }
+      return RangeSet.empty;
+    }),
+  ],
 });
 
 const lineHighlightMark = Decoration.line({
@@ -60,6 +72,10 @@ const lineHighlightMark = Decoration.line({
 const currentInstructionMark = Decoration.line({
   class: "cm-current-instruction",
 });
+
+const currentInstructionGutter = new (class extends GutterMarker {
+  elementClass = "cm-current-instruction-gutter";
+})();
 
 export function highlightLine(pos: number | null) {
   if (!window.codemirror) return;

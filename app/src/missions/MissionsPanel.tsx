@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
 
+import { barButton } from "@/editor/bar-button";
 import { learningOpenAtom, learningTabAtom } from "@/learning/state";
 import { useSyntax } from "@/lib/settings";
 
@@ -35,17 +36,12 @@ export function MissionsButton() {
         setTab("misiones");
         setOpen(true);
       }}
-      className={clsx(
-        "flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-mantis-500",
-        active
-          ? "border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25"
-          : "border-stone-600 text-stone-200 hover:bg-stone-800",
-      )}
+      className={clsx(barButton, active && "bg-sky-500/15 text-sky-200 hover:bg-sky-500/25")}
       title="Centro de aprendizaje: mapa de misiones con insignias y tutoriales"
     >
-      <span className="icon-[lucide--target] size-4" />
-      <span className="max-sm:sr-only">Misiones</span>
-      <span className="rounded-full bg-stone-700/80 px-1.5 font-mono text-[10px] text-stone-300">
+      <span className="icon-[lucide--target] size-4 shrink-0" aria-hidden />
+      <span className="editor-bar-label">Misiones</span>
+      <span className="editor-bar-count rounded-full bg-stone-700/80 px-1.5 font-mono text-[10px] text-stone-300">
         {done.length}/{missions.length}
       </span>
       {earned > 0 && (

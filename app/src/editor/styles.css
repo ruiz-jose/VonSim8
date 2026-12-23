@@ -1,389 +1,121 @@
 .cm-editor {
   height: 100%;
   width: 100%;
-  background: linear-gradient(
-    to bottom right,
-    rgb(var(--c-stone-900)),
-    rgb(var(--c-stone-800)),
-    rgb(var(--c-stone-900))
-  );
-  color: rgb(var(--c-white));
+  background: rgb(var(--c-stone-900));
+  color: rgb(var(--c-stone-100));
 
   .cm-scroller {
     overflow: auto;
+    line-height: inherit;
     font-family:
       ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
   }
 
-  .cm-activeLine {
-    background: linear-gradient(
-      to right,
-      rgb(var(--c-lime-500) / 0.08),
-      rgb(var(--c-lime-500) / 0.05),
-      transparent
-    );
-    border-left: 2px solid rgb(var(--c-lime-500) / 0.4);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    position: relative;
-  }
-
-  .cm-activeLine::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: linear-gradient(to bottom, transparent, rgb(var(--c-lime-500)), transparent);
-    opacity: 0.6;
-  }
-
-  /* Estilo profesional para la instrucción en curso - adaptado al simulador */
-  .cm-current-instruction {
-    background: linear-gradient(
-      to right,
-      rgba(59, 130, 246, 0.25) 0%,
-      rgba(34, 211, 238, 0.15) 50%,
-      rgba(59, 130, 246, 0.08) 75%,
-      transparent 100%
-    );
-    border-left: 4px solid rgba(59, 130, 246, 1);
-    border-right: 2px solid rgba(59, 130, 246, 0.3);
-    border-top: 1px solid rgba(59, 130, 246, 0.2);
-    border-bottom: 1px solid rgba(59, 130, 246, 0.2);
-    box-shadow:
-      0 0 0 2px rgba(59, 130, 246, 0.15),
-      0 2px 8px rgba(59, 130, 246, 0.3),
-      inset 0 1px 0 rgba(147, 197, 253, 0.15);
-    position: relative;
-    backdrop-filter: blur(2px);
-  }
-
-  /* Efecto de resplandor de fondo más visible */
-  .cm-current-instruction::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      ellipse at left,
-      rgba(59, 130, 246, 0.12) 0%,
-      rgba(34, 211, 238, 0.06) 40%,
-      transparent 70%
-    );
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  /* Borde izquierdo más prominente con gradiente azul-cyan */
-  .cm-current-instruction::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(
-      to bottom,
-      transparent 5%,
-      rgba(59, 130, 246, 1) 25%,
-      rgba(34, 211, 238, 1) 50%,
-      rgba(59, 130, 246, 1) 75%,
-      transparent 95%
-    );
-    box-shadow:
-      0 0 8px rgba(59, 130, 246, 0.8),
-      0 0 16px rgba(34, 211, 238, 0.4),
-      0 0 24px rgba(59, 130, 246, 0.2);
-    animation: captacionGlow 2s ease-in-out infinite alternate;
-  }
-
-  /* Indicador de flecha para instrucción activa - MÁS VISIBLE */
-  .cm-current-instruction .cm-line::before {
-    content: "🔵";
-    position: absolute;
-    left: -35px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 16px;
-    z-index: 15;
-    animation: instructionPulse 1.5s ease-in-out infinite;
-    filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.8));
-  }
-
-  /* Indicador de flecha adicional - TEXTO */
-  .cm-current-instruction .cm-line::after {
-    content: "▶ EJECUTANDO";
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: rgba(59, 130, 246, 0.9);
-    font-size: 12px;
-    font-weight: bold;
-    text-shadow:
-      0 0 4px rgba(59, 130, 246, 0.8),
-      0 0 8px rgba(34, 211, 238, 0.4);
-    z-index: 15;
-    animation: instructionText 2s ease-in-out infinite;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid rgba(59, 130, 246, 0.3);
-  }
-
-  /* Indicador adicional en el gutter para la instrucción en curso - MÁS VISIBLE */
-  .cm-current-instruction .cm-gutterElement {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(34, 211, 238, 0.2) 100%);
-    color: rgba(59, 130, 246, 1);
-    font-weight: 800;
-    text-shadow: 0 0 4px rgba(59, 130, 246, 0.8);
-    border-radius: 4px;
-    margin: 1px 2px;
-    box-shadow:
-      0 0 0 2px rgba(59, 130, 246, 0.4),
-      0 2px 4px rgba(59, 130, 246, 0.3),
-      inset 0 1px 0 rgba(147, 197, 253, 0.2);
-    position: relative;
-    font-size: 1.1em;
-  }
-
-  /* Efecto de resplandor más visible en el texto de la instrucción en curso */
-  .cm-current-instruction .cm-line {
-    text-shadow: 0 0 3px rgba(147, 197, 253, 0.4);
-    font-weight: 600;
-    color: rgb(var(--c-white) / 1);
-    background: rgba(59, 130, 246, 0.05);
-    padding: 1px 4px;
-    border-radius: 2px;
-  }
-
-  .cm-current-instruction .cm-line .cm-content {
-    position: relative;
-  }
-
-  .cm-current-instruction .cm-gutterElement::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    background: linear-gradient(45deg, transparent, rgba(59, 130, 246, 0.08), transparent);
-    border-radius: 4px;
-    z-index: -1;
-    animation: gutterSoftGlow 4s ease-in-out infinite;
-  }
-
-  /* Efecto de resplandor adicional para toda la línea */
-  .cm-current-instruction {
-    position: relative;
-  }
-
-  .cm-current-instruction::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-    }
-    50% {
-      opacity: 0.7;
-      transform: translateY(-50%) scale(1.1);
-    }
-  }
-
-  @keyframes instructionArrow {
-    0% {
-      opacity: 0.9;
-      transform: translateY(-50%) scale(1);
-      filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.5));
-    }
-    50% {
-      opacity: 1;
-      transform: translateY(-50%) scale(1.1);
-      filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.7));
-    }
-    100% {
-      opacity: 0.9;
-      transform: translateY(-50%) scale(1);
-      filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.5));
-    }
-  }
-
-  @keyframes captacionGlow {
-    0% {
-      box-shadow:
-        0 0 4px rgba(59, 130, 246, 0.4),
-        0 0 8px rgba(34, 211, 238, 0.2);
-      opacity: 0.8;
-    }
-    100% {
-      box-shadow:
-        0 0 6px rgba(59, 130, 246, 0.6),
-        0 0 12px rgba(34, 211, 238, 0.3);
-      opacity: 1;
-    }
-  }
-
-  @keyframes gutterSoftGlow {
-    0%,
-    100% {
-      opacity: 0.4;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.7;
-      transform: scale(1.02);
-    }
-  }
-
-  @keyframes instructionPulse {
-    0% {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-      filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.8));
-    }
-    50% {
-      opacity: 0.7;
-      transform: translateY(-50%) scale(1.2);
-      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 1));
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-      filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.8));
-    }
-  }
-
-  @keyframes instructionText {
-    0% {
-      opacity: 0.8;
-      background: rgba(0, 0, 0, 0.3);
-      border-color: rgba(59, 130, 246, 0.3);
-    }
-    50% {
-      opacity: 1;
-      background: rgba(59, 130, 246, 0.1);
-      border-color: rgba(59, 130, 246, 0.6);
-    }
-    100% {
-      opacity: 0.8;
-      background: rgba(0, 0, 0, 0.3);
-      border-color: rgba(59, 130, 246, 0.3);
-    }
-  }
-
-  &:not(.cm-focused) .cm-activeLine {
-    background: linear-gradient(
-      to right,
-      rgb(var(--c-stone-500) / 0.15),
-      rgb(var(--c-stone-500) / 0.08),
-      transparent
-    );
-    border-left: 2px solid rgb(var(--c-stone-500) / 0.4);
-  }
-
-  &:not(.cm-focused) .cm-activeLine::before {
-    background: linear-gradient(to bottom, transparent, rgb(var(--c-stone-500)), transparent);
-    opacity: 0.4;
-  }
-
   .cm-content {
+    padding: 0.5rem 0;
     caret-color: rgb(var(--c-lime-500));
   }
 
-  &.cm-focused {
-    outline: none !important;
-    box-shadow: 0 0 0 1px rgb(var(--c-lime-500) / 0.2);
+  /*
+   * Si el renglón no entra, sigue abajo alineado con el comentario (columna
+   * --hang). Si ahí quedarían menos de 16 letras de ancho, sigue casi desde el
+   * borde: es lo que pasa en el celular.
+   */
+  .cm-line {
+    --indent: clamp(
+      2ch,
+      calc((var(--editor-width, 600px) - 4rem - (var(--hang, 0) + 16) * 1ch) * 999),
+      calc(var(--hang, 0) * 1ch)
+    );
+    padding: 0 0.75rem 0 calc(0.75rem + var(--indent));
+    text-indent: calc(-1 * var(--indent));
   }
 
-  &.cm-focused .cm-cursor {
+  .cm-placeholder {
+    color: rgb(var(--c-stone-400));
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Línea del cursor */
+  .cm-activeLine {
+    background: transparent;
+  }
+
+  &.cm-focused .cm-activeLine {
+    background: rgb(var(--c-stone-500) / 0.15);
+  }
+
+  &.cm-focused {
+    outline: none;
+  }
+
+  .cm-cursor {
     border-left: 2px solid rgb(var(--c-lime-500));
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  .cm-selectionBackground {
+    background-color: rgb(var(--c-stone-500) / 0.3);
   }
 
   &.cm-focused .cm-selectionBackground,
   ::selection {
-    background-color: rgb(var(--c-lime-500) / 0.2) !important;
+    background-color: rgb(var(--c-lime-500) / 0.25) !important;
   }
 
-  &:not(.cm-focused) .cm-selectionBackground {
-    background-color: rgb(var(--c-stone-500) / 0.3);
-  }
-
+  /* Números de línea */
   .cm-gutters {
-    border-right: 1px solid rgb(var(--c-stone-500) / 0.5);
-    background: linear-gradient(to bottom, rgb(var(--c-stone-800)), rgb(var(--c-stone-900)));
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    border: none;
+    background: transparent;
+    color: rgb(var(--c-stone-400));
   }
 
-  .cm-gutterElement {
-    color: rgb(var(--c-stone-400));
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-    font-family:
-      ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
+  .cm-lineNumbers .cm-gutterElement {
+    min-width: 2rem;
+    padding: 0 0 0 0.5rem;
+    font-size: 0.85em;
+    /* La misma altura de renglón que el código */
+    line-height: calc(1em * var(--line-height) / 0.85);
   }
 
   .cm-activeLineGutter {
-    background: linear-gradient(
-      to right,
-      rgb(var(--c-lime-500) / 0.15),
-      rgb(var(--c-lime-500) / 0.08),
-      transparent
-    );
-    color: rgb(var(--c-lime-200));
+    background: transparent;
+  }
+
+  &.cm-focused .cm-activeLineGutter {
+    color: rgb(var(--c-white));
     font-weight: 600;
-    position: relative;
   }
 
-  .cm-activeLineGutter::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: linear-gradient(to bottom, transparent, rgb(var(--c-lime-500)), transparent);
-    opacity: 0.5;
+  /* Instrucción en curso: fondo celeste en toda la línea y flecha en el margen */
+  .cm-current-instruction,
+  &.cm-focused .cm-current-instruction {
+    background: rgb(var(--c-blue-500) / 0.25);
+    box-shadow: inset 3px 0 0 rgb(var(--c-blue-500));
   }
 
-  &:not(.cm-focused) .cm-activeLineGutter {
-    background: linear-gradient(
-      to right,
-      rgb(var(--c-stone-500) / 0.2),
-      rgb(var(--c-stone-500) / 0.1),
-      transparent
-    );
-    color: rgb(var(--c-stone-200));
+  .cm-lineNumbers .cm-current-instruction-gutter {
+    color: rgb(var(--c-blue-300));
+    font-weight: 700;
   }
 
-  &:not(.cm-focused) .cm-activeLineGutter::before {
-    background: linear-gradient(to bottom, transparent, rgb(var(--c-stone-500)), transparent);
-    opacity: 0.3;
+  .cm-gutter-lint .cm-current-instruction-gutter::before {
+    content: "▶";
+    display: block;
+    color: rgb(var(--c-blue-400));
+    font-size: 0.75em;
+    line-height: calc(1em * var(--line-height) / 0.75);
   }
 
   .cm-tooltip {
-    border: 1px solid rgb(var(--c-stone-500));
-    background: linear-gradient(to bottom right, rgb(var(--c-stone-900)), rgb(var(--c-stone-800)));
+    border: 1px solid rgb(var(--c-stone-600));
+    background: rgb(var(--c-stone-900));
     max-width: 24rem;
     line-height: 1.25;
     color: rgb(var(--c-white));
     border-radius: 0.5rem;
     font-family: ui-sans-serif, system-ui, sans-serif;
-    font-weight: 300;
     overflow-y: auto;
-    box-shadow:
-      0 20px 25px -5px rgba(0, 0, 0, 0.1),
-      0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    backdrop-filter: blur(4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 
   .cm-diagnostic-error {
@@ -403,115 +135,113 @@
     border: none;
   }
 
-  /* Indicador de línea actual */
-  .cm-lineNumbers .cm-gutterElement {
-    transition: all 300ms ease-out;
-  }
-
-  .cm-lineNumbers .cm-gutterElement.cm-activeLineGutter {
-    background: linear-gradient(
-      to right,
-      rgb(var(--c-lime-500) / 0.2),
-      rgb(var(--c-lime-500) / 0.1),
-      transparent
-    );
-    color: rgb(var(--c-lime-200));
-    font-weight: 600;
-  }
-
-  /* Transiciones suaves para el resaltado de línea */
-  .cm-line {
-    transition: all 200ms ease-out;
-  }
-
-  .cm-activeLine {
-    transition: all 200ms ease-out;
-  }
-
-  .cm-activeLine::before {
-    transition: opacity 200ms ease-out;
-  }
-
-  /* Transiciones profesionales para la instrucción en curso */
-  .cm-current-instruction {
-    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .cm-current-instruction::before {
-    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .cm-current-instruction::after {
-    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .cm-current-instruction .cm-gutterElement {
-    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Mejoras para el scrollbar */
   .cm-scroller::-webkit-scrollbar {
     width: 8px;
   }
 
   .cm-scroller::-webkit-scrollbar-track {
-    background-color: rgb(var(--c-stone-500) / 0.5);
+    background: transparent;
   }
 
   .cm-scroller::-webkit-scrollbar-thumb {
-    background-color: rgb(var(--c-stone-500));
+    background-color: rgb(var(--c-stone-600));
     border-radius: 9999px;
-    transition: background-color 0.2s;
   }
 
   .cm-scroller::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(var(--c-stone-400));
+    background-color: rgb(var(--c-stone-500));
   }
+}
 
-  .cm-scroller::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(var(--c-lime-500) / 0.5);
+/* #=========================================================================#
+   # Comentarios y nombres del programa (program-style.ts)                   #
+   #=========================================================================# */
+
+/* Los comentarios son para leer: letra común, sin cursiva y con buen contraste */
+.cm-editor .cm-comment {
+  color: rgb(var(--c-stone-300));
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.cm-editor .cm-comment-start {
+  color: rgb(var(--c-stone-500));
+}
+
+/* Los que están alineados con espacios necesitan letra de ancho fijo */
+.cm-editor .cm-comment-aligned {
+  font-family: inherit;
+}
+
+/* Los comentarios de línea completa forman una nota */
+.cm-editor .cm-note {
+  --indent: calc(1ch + var(--hang, 0) * 0.28em);
+  margin: 0 0.5rem;
+  padding-left: calc(0.5rem + var(--indent));
+  background: rgb(var(--c-stone-800));
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.cm-editor .cm-note-aligned {
+  --indent: calc(1ch + var(--hang, 0) * 1ch);
+  font-family:
+    ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.cm-editor .cm-note .cm-comment-start {
+  display: inline-block;
+  width: 1ch;
+  text-indent: 0;
+}
+
+.cm-editor .cm-note-first {
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.cm-editor .cm-note-last {
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.cm-editor .cm-note-first.cm-note-last {
+  border-radius: 0.5rem;
+}
+
+.cm-editor .cm-note-title .cm-comment {
+  color: rgb(var(--c-white));
+  font-weight: 700;
+}
+
+.cm-editor .cm-name-variable {
+  color: rgb(var(--c-emerald-300));
+}
+
+.cm-editor .cm-name-constant {
+  color: rgb(var(--c-cyan-200));
+}
+
+.cm-editor .cm-name-label {
+  color: rgb(var(--c-violet-300));
+  font-weight: 600;
+}
+
+/* Barra de acciones: si no entran los nombres, quedan los íconos */
+.editor-bar {
+  container-type: inline-size;
+}
+
+@container (max-width: 25.5rem) {
+  .editor-bar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
+}
 
-  /* Mejoras para el cursor y selección */
-  .cm-cursor {
-    border-left: 2px solid rgb(var(--c-lime-500));
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  }
-
-  .cm-selectionBackground {
-    background-color: rgb(var(--c-lime-500) / 0.2);
-  }
-
-  /* Mejoras para tooltips y autocompletado */
-  .cm-tooltip {
-    backdrop-filter: blur(4px);
-    border-color: rgb(var(--c-stone-500) / 0.5);
-  }
-
-  .cm-tooltip.cm-tooltip-autocomplete {
-    background: linear-gradient(
-      to bottom right,
-      rgb(var(--c-stone-900) / 0.95),
-      rgb(var(--c-stone-800) / 0.95)
-    );
-  }
-
-  .cm-tooltip.cm-tooltip-autocomplete > ul {
-    max-height: 15rem;
-  }
-
-  .cm-tooltip.cm-tooltip-autocomplete > ul > li {
-    padding: 8px 12px;
-    transition: background-color 0.2s;
-  }
-
-  .cm-tooltip.cm-tooltip-autocomplete > ul > li:hover {
-    background-color: rgb(var(--c-lime-500) / 0.2);
-  }
-
-  .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
-    background-color: rgb(var(--c-lime-500) / 0.3);
-    color: rgb(var(--c-lime-200));
+/* Celulares muy angostos: queda el ícono de Misiones, sin la cuenta */
+@container (max-width: 21.5rem) {
+  .editor-bar-count {
+    display: none;
   }
 }
 

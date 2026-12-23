@@ -8,8 +8,10 @@ Si es la primera vez, abrí el **Centro de aprendizaje** (el birrete de arriba a
 
 El programa se escribe en [lenguaje ensamblador](../computer/assembly) y se ensambla solo mientras escribís. Abajo a la derecha del editor se ve si hay errores: al hacer clic en ese indicador, el cursor va a la primera línea con error, que incluye una pista para corregirla.
 
+- **Colores**: cada instrucción tiene el color de su tipo, el mismo que usa la memoria. Azul para las de cálculo, copia y salto; amarillo para las de pila; fucsia para las de E/S. Las variables van en verde, las etiquetas en violeta y los registros en naranja.
+- **Comentarios**: los que ocupan toda la línea se ven como una nota, y si la primera línea del programa es un comentario, es el título. Lo que no entra en el ancho sigue en el renglón de abajo.
 - **Explicame esta línea**: al pasar el mouse por una instrucción aparece una ficha con lo que hace, lo que cambia y un ejemplo.
-- **Ejemplos**: el botón de la carpeta abre programas de ejemplo agrupados en 8 temas, con un buscador por nombre, tema o instrucción (por ejemplo, `CALL`). Desde ahí también se abre un archivo de la computadora.
+- **Ejemplos**: el botón verde abre programas de ejemplo agrupados en 8 temas, con un buscador por nombre, tema o instrucción (por ejemplo, `CALL`). Desde ahí también se abre un archivo de la computadora.
 - **Compartir**: muestra un código QR con el programa. Mirá [Compartir programas](./share).
 - **Misiones**: abre los [ejercicios con verificación automática](./missions).
 

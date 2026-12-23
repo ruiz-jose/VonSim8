@@ -12,15 +12,32 @@ import { useEffect, useRef } from "react";
 import { useSyntax } from "@/lib/settings";
 
 import { explainAtCursor } from "../explain";
+import { CATALOG } from "../explain/catalog";
+import { type NameKind, nameKinds } from "../program-style";
 import { applyKey, type Key, keysFor, positionAt } from "./keys";
 import { editorCursorAtom } from "./state";
 
-const KEY_COLORS: Record<Key["kind"], string> = {
-  instruction: "text-mantis-300",
-  register: "text-emerald-300",
-  name: "text-sky-300",
-  symbol: "text-stone-100",
-};
+/** Los mismos colores que en el programa (ver vonsim.ts y program-style.ts). */
+function keyColor(key: Key, names: Map<string, NameKind>): string {
+  const word = key.label.toUpperCase();
+  switch (key.kind) {
+    case "instruction": {
+      const kind = CATALOG[word]?.kind;
+      if (kind === "stack") return "text-yellow-300";
+      if (kind === "io") return "text-fuchsia-300";
+      return kind === "code" ? "text-blue-300" : "text-emerald-300";
+    }
+    case "register":
+      return "text-orange-300";
+    case "name": {
+      const kind = names.get(word.replace(/[[\]]/g, ""));
+      if (kind === "variable") return "text-emerald-300";
+      return kind === "label" ? "text-violet-300" : "text-cyan-200";
+    }
+    case "symbol":
+      return "text-stone-100";
+  }
+}
 
 function edit(run: (view: EditorView) => void) {
   const view = window.codemirror as unknown as EditorView | undefined;
@@ -84,6 +101,7 @@ export function KeyBar() {
 
   if (!editing) return null;
   const keys = keysFor(position, source, syntax);
+  const names = nameKinds(source);
 
   return (
     <div
@@ -106,7 +124,7 @@ export function KeyBar() {
             onClick={() => typeKey(key.insert)}
             className={clsx(
               "h-11 min-w-12 shrink-0 rounded-lg border border-stone-600 bg-stone-800 px-3 font-mono text-base font-bold active:bg-stone-600",
-              KEY_COLORS[key.kind],
+              keyColor(key, names),
             )}
           >
             {key.label}

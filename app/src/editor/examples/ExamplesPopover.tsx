@@ -2,10 +2,9 @@ import clsx from "clsx";
 import { useAtom } from "jotai";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
-import { useTranslate } from "@/lib/i18n";
 
+import { barButton } from "../bar-button";
 import { type Ejemplo, type GrupoEjemplos, gruposEjemplos, numeroEjemplo } from "./groups";
 import { buscarEjemplos } from "./search";
 import { openedExamplesAtom, validOpened, withOpened } from "./state";
@@ -16,23 +15,23 @@ type Props = {
   onOpenFile: () => void;
 };
 
-/** Botón de la carpeta: abre la lista de ejemplos y permite abrir un archivo de la PC. */
+/** Botón «Ejemplos»: abre la lista de ejemplos y permite abrir un archivo de la PC. */
 export function ExamplesPopover({ onOpenExample, onOpenFile }: Props) {
-  const translate = useTranslate();
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="hover-lift"
-          aria-label={translate("editor.files.open")}
+        <button
+          type="button"
+          data-testid="examples-button"
+          title="Abrir un ejemplo o un archivo"
+          className={clsx(barButton, "bg-mantis-700 text-white hover:bg-mantis-600")}
         >
-          <span className="icon-[lucide--folder-open] size-4" />
-        </Button>
+          <span className="icon-[lucide--folder-open] size-4 shrink-0" aria-hidden />
+          Ejemplos
+        </button>
       </PopoverTrigger>
       <PopoverContent
         ref={contentRef}
