@@ -29,4 +29,4 @@ Fin:      hlt
 
 ## Codificación
 
-`1100 0010`  _dir_
+`1100_0011`, _dir_

@@ -29,4 +29,4 @@ Fin:            hlt
 
 ## Codificación
 
-`00110000`, _dir-low_, _dir-high_
+`1100_0000`, _dir_

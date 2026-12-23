@@ -16,6 +16,8 @@ int 7
 hlt
 ```
 
+La pantalla aparece en la computadora solo si el programa usa `INT 7`. Un cursor marca dónde se va a escribir el próximo carácter.
+
 Hay tres caracteres especiales:
 
 - el carácter de retroceso (`BS`, 8 en decimal) borra el carácter previo;

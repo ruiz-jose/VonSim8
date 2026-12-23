@@ -67,7 +67,7 @@ fin:
     hlt                   ; Detiene la ejecución
 ```
 
-Más información sobre el Handshake y sus funcionalidades [aquí](/VonSim8/docs/io/modules/handshake).
+Más información sobre el Handshake y sus funcionalidades [aquí](../modules/handshake).
 
 ## Caracteres especiales
 

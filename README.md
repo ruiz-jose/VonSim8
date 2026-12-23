@@ -16,11 +16,13 @@ VonSim8 was made entirely in [TypeScript](https://www.typescriptlang.org/), a su
 
 ## 🆕 Nuevas Características
 
-### Componentes de la Unidad de Control
-- **🧠 Memoria de Control**: Visualiza microinstrucciones y microoperaciones para cada instrucción
-- **⚙️ Secuenciador**: Muestra las fases del ciclo de instrucción y señales de control
-- **🎯 Interactividad**: Botones en el decodificador para activar cada componente
-- **📚 Educativo**: Explicaciones detalladas y conceptos clave de arquitectura
+- **Uso en el celular**: vista paso a paso, teclas para escribir ensamblador y diagrama completo con el celular acostado
+- **Compartir** programas y misiones con un código QR
+- **Misiones** con verificación automática, tutoriales y guía de primeros pasos
+- **Dispositivos** que aparecen solos cuando el programa los usa: teclado, pantalla, semáforo, display de 7 segmentos, pantalla de píxeles, DMA y más
+- **Sintaxis** MASM o NASM
+
+La lista completa está en las [notas de versión](./docs/changelog.md).
 
 To get started, you'll need [Node.js v20](https://nodejs.org/) and [pnpm v8](https://pnpm.io). Once you have them installed, you can run the following inside the repo:
 
@@ -44,7 +46,7 @@ Also, there some support packages that are used by the packages above:
 - [`@vonsim/scripts`](./packages/scripts/): Scripts for development and building.
 - [`@vonsim/tsconfig`](./packages/tsconfig/): The TypeScript configuration for this project.
 
-Finally, the [documentation](https://vonsim.github.io/docs/) is inside [`@vonsim/docs`](./docs/).
+Finally, the [documentation](https://ruiz-jose.github.io/VonSim8/docs/) is inside [`@vonsim/docs`](./docs/).
 
 ### Notes for developers
 

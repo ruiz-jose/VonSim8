@@ -23,4 +23,4 @@ rutina:     add al, 1
 
 ## Codificación
 
-`1100_1101`, _dir_
+`1100_1010`, _dir_

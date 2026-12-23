@@ -43,15 +43,15 @@ La unidad de control es responsable de coordinar todas las operaciones de la CPU
 
 ### Memoria de Control
 
-Para una comprensión más profunda de cómo funciona la unidad de control, puedes visualizar la [memoria de control](./control-memory) que muestra las microinstrucciones y microoperaciones de cada instrucción.
+La [memoria de control](./cpu/control-memory) guarda las microinstrucciones de cada instrucción. En cada paso del ciclo se lee una.
 
 ### Secuenciador
 
-El [secuenciador](./sequencer) complementa la memoria de control mostrando cómo se controla la secuencia de microoperaciones y las señales de control generadas en cada fase del ciclo de instrucción.
+El [secuenciador](./cpu/control-memory#secuenciador) recibe esa microinstrucción y envía las señales de control a los componentes de la CPU.
 
 ## ALU
 
-La ALU (_Arithmetic Logic Unit_) permite realizar operaciones aritméticas y lógicas de 8 bits. Las operaciones disponibles son: [`ADD`](./instructions/add), [`ADC`](./instructions/adc), [`INC`](./instructions/inc), [`SUB`](./instructions/sub), [`SBB`](./instructions/sbb), [`DEC`](./instructions/dec), [`NEG`](./instructions/neg), [`NOT`](./instructions/not), [`AND`](./instructions/and) y [`OR`](./instructions/or). Todas estas operaciones modifican el registro `FLAGS`.
+La ALU (_Arithmetic Logic Unit_) permite realizar operaciones aritméticas y lógicas de 8 bits. Las operaciones disponibles son: [`ADD`](./instructions/add), [`INC`](./instructions/inc), [`SUB`](./instructions/sub), [`DEC`](./instructions/dec), [`NEG`](./instructions/neg), [`NOT`](./instructions/not), [`AND`](./instructions/and), [`OR`](./instructions/or), [`XOR`](./instructions/xor), [`CMP`](./instructions/cmp), [`MUL`](./instructions/mul) y [`DIV`](./instructions/div). Todas modifican el registro `FLAGS`, salvo `DIV`.
 
 ### Flags
 
@@ -66,6 +66,13 @@ El registro `FLAGS` es un registro de 8 bits que contiene las _flags_ mostradas 
 |   4   |     `I`     | _Flag_ de interrupción |
 
 El resto de bits están reservados / no se utilizan.
+
+## Cómo leer la CPU en pantalla
+
+- **Registros**: el color indica para qué se usan. Verde para los datos (`AL` a `DL` y `MBR`), azul para `MAR`, rojo para `IP` y amarillo para `SP`. `SP` y el flag `I` se ven solo si el programa los usa. Al hacer clic en un registro se abre una ventana con su función y su valor en binario, hexadecimal, decimal y ASCII.
+- **Buses**: cada bus tiene su color (direcciones, datos y control), que figura en la leyenda de arriba a la derecha, y flechas que marcan el sentido.
+- **ALU**: entran los dos datos, en el centro aparece la operación y sale el resultado. Debajo se ve la misma cuenta en decimal, o en bits si es una operación lógica. En `FLAGS` quedan marcados los que cambiaron.
+- **Unidad de control**: indica si la CPU está en la fase de búsqueda o en la de ejecución. El botón **memoria de control** muestra las [microinstrucciones](./cpu/control-memory).
 
 ## Pila
 

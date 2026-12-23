@@ -15,7 +15,7 @@ Las líneas están conectadas a los siguientes dispositivos:
 | Línea  | Módulo/Disp.                |
 | :----: | :-------------------------- |
 | `IRQ0` | [Timer](./timer)            |
-| `IRQ1` | [Tecla F10](../devices/f10) |
+| `IRQ1` | [Teclado](../devices/keyboard#interrumpir-con-el-teclado) |
 | `IRQ2` | [Handshake](./handshake)    |
 | `IRQ3` | [DMA](./dma)                |
 | `IRQ4` | --                          |
@@ -54,3 +54,7 @@ Este PIC no soporta interrupciones anidadas. Si una interrupción ocurre mientra
 ### Prioridades
 
 Cuando hay más de una interrupción pendiente, el PIC atiende primero la de mayor prioridad. La prioridad de cada línea está determinada por su número de interrupción. Las líneas con menor número de interrupción tienen mayor prioridad. Por ejemplo, la línea `IRQ0` tiene mayor prioridad que la línea `IRQ1`.
+
+## Verlo en el simulador
+
+Cuando el programa usa el PIC, el panel **Interrupción paso a paso** sigue cada interrupción por hardware en 9 pasos: el pedido en `IRR`, `INTR`, `INTA`, el envío del número, `FLAGS` e `IP` a la pila, la lectura del vector, la rutina, el `EOI` y el `IRET`. También avisa si la línea está enmascarada en `IMR` o si la CPU tiene las interrupciones inhabilitadas. Se puede ocultar desde la [configuración](../../simulator/#configuracion).

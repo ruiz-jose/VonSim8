@@ -34,9 +34,19 @@ export default defineConfig({
     socialLinks: [{ icon: "github", link: "https://github.com/ruiz-jose/VonSim8" }],
     sidebar: [
       {
+        text: "El simulador",
+        items: [
+          { text: "Usar el simulador", link: "/simulator/" },
+          { text: "En el celular", link: "/simulator/mobile" },
+          { text: "Compartir programas", link: "/simulator/share" },
+          { text: "Misiones y tutoriales", link: "/simulator/missions" },
+        ],
+      },
+      {
         text: "Computadora",
         items: [
           { text: "CPU", link: "/computer/cpu" },
+          { text: "Memoria de control", link: "/computer/cpu/control-memory" },
           { text: "Memoria principal", link: "/computer/memory" },
           { text: "Lenguaje ensamblador", link: "/computer/assembly" },
           { text: "Sintaxis MASM y NASM", link: "/computer/masm-nasm" },
@@ -84,7 +94,6 @@ export default defineConfig({
             collapsed: false,
             items: [
               { text: "Reloj", link: "/io/devices/clock" },
-              { text: "Tecla F10", link: "/io/devices/f10" },
               { text: "Teclado", link: "/io/devices/keyboard" },
               { text: "Impresora", link: "/io/devices/printer" },
               { text: "Pantalla", link: "/io/devices/screen" },
