@@ -196,6 +196,30 @@ INT 7                   ; muestra el texto en la pantalla
 HLT`,
   },
   {
+    nombre: "Letra por letra con OUT",
+    filename: "pantalla_out.asm",
+    contenido: `; Ejemplo guiado: escribir en la pantalla con OUT, sin INT 7
+;
+; La pantalla es un módulo de E/S. La CPU le manda un carácter por vez
+; al puerto 52h, y la pantalla lo guarda en su memoria y lo dibuja.
+; INT 7 hace lo mismo con un bucle que ya viene escrito.
+;
+; Ejecutalo con F8 (de a una instrucción) y seguí el camino de la letra:
+; memoria, AL, puerto 52h y pantalla.
+; Probá cambiar "Hola" por otra palabra de 4 letras.
+
+texto DB "Hola"             ; una letra por celda
+
+        MOV BL, OFFSET texto ; BL ← dirección de la primera letra
+        MOV CL, 4            ; CL ← letras que faltan mandar
+enviar: MOV AL, [BL]         ; AL ← una letra de la memoria
+        OUT 52h, AL          ; la manda a la pantalla: ¡aparece!
+        ADD BL, 1            ; pasa a la letra siguiente
+        SUB CL, 1            ; falta una menos
+        JNZ enviar           ; si quedan letras, repite
+        HLT`,
+  },
+  {
     nombre: "Leer una tecla",
     filename: "ingresar_caracter.asm",
     contenido: `; Ejemplo guiado: leer una tecla del teclado con INT 6

@@ -117,7 +117,7 @@ function run(program: AssembleResultSuccess): RunOutcome {
         },
         memory: state.memory as number[],
         trafficLight: Number(state.io.trafficLight ?? 0) & 0xff,
-        screen: typeof state.io.screen === "string" ? state.io.screen : "",
+        screen: (state.io.screen as { output: string } | null)?.output ?? "",
       };
     }
     const event = step.value as SimulatorEvent;

@@ -29,6 +29,8 @@ export type ProgramNeeds = {
 /** Puertos de las salidas simples (sin PIO ni configuración previa). */
 export const TRAFFIC_LIGHT_PORT = 0x50;
 export const SEVEN_SEGMENT_PORT = 0x51;
+/** Puerto de la pantalla de texto: recibe un carácter por vez. */
+export const SCREEN_PORT = 0x52;
 /** Puertos de la pantalla de píxeles: una fila en cada uno y, en el último, el color. */
 export const PIXEL_DISPLAY_FIRST_PORT = 0x70;
 export const PIXEL_DISPLAY_LAST_PORT = 0x78;
@@ -133,8 +135,8 @@ export function detectProgramNeeds(
     // INT 6 lee el teclado. Configurar IRQ1 en el PIC (puerto 25h) también
     // significa que el programa espera que se aprieten teclas.
     keyboard: usesINT(6) || usesIOPort(instructions, PIC_IRQ1_PORT),
-    // INT 7 escribe en la pantalla
-    screen: usesINT(7),
+    // INT 7 le envía los caracteres a la pantalla; el programa también puede hacerlo con OUT
+    screen: usesINT(7) || usesIOPort(instructions, SCREEN_PORT),
     switchesAndLeds: usesIORange(instructions, 0x30, 0x33),
     printer: usesIORange(instructions, 0x40, 0x41),
     trafficLight: usesIOPort(instructions, TRAFFIC_LIGHT_PORT),

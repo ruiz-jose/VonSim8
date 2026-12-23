@@ -29,8 +29,8 @@ export function Keyboard() {
     <div
       className={clsx(
         "absolute left-[1600px] z-10 h-min w-[500px] rounded-xl border bg-stone-900 transition-colors [&_*]:z-20",
-        // Sin pantalla sube a su lugar, salvo con PIC: la línea IRQ1 sale de acá abajo
-        devices.screen || devices.pic ? "top-[300px]" : "top-0",
+        // Con PIC va más abajo: la línea IRQ1 sale de su borde inferior
+        devices.pic ? "top-[300px]" : "top-0",
         waiting ? "border-mantis-400 ring-4 ring-mantis-400/30" : "border-stone-600",
       )}
       data-testid="keyboard-device"

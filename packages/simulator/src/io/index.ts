@@ -74,8 +74,7 @@ export class IOInterface extends Component {
     }
 
     // Si hay teclado, usar PIOKeyboard — excepto cuando también se
-    // necesitan llaves (switches-and-leds), en cuyo caso la pantalla funciona
-    // con el PIOSwitchesAndLeds (INT 7 escribe directamente a memoria de video).
+    // necesitan llaves (switches-and-leds).
     if (options.devices.keyboard && options.devices.pio !== "switches-and-leds") {
       this.pio = new PIOKeyboard(options);
     } else {
@@ -143,6 +142,12 @@ export class IOInterface extends Component {
     if (sevenSegment) {
       yield { type: "bus:io.selected", chip: "sevenSegment" };
       return { chip: "sevenSegment", register: sevenSegment };
+    }
+
+    const screen = this.screen?.chipSelect(address);
+    if (screen) {
+      yield { type: "bus:io.selected", chip: "screen" };
+      return { chip: "screen", register: screen };
     }
 
     const pixelDisplay = this.pixelDisplay?.chipSelect(address);

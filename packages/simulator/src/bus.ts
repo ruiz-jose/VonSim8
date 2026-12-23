@@ -14,6 +14,7 @@ export type IORegister =
   | { chip: "handshake"; register: HandshakeRegister }
   | { chip: "trafficLight"; register: SimpleOutputRegister }
   | { chip: "sevenSegment"; register: SimpleOutputRegister }
+  | { chip: "screen"; register: SimpleOutputRegister }
   | { chip: "pixelDisplay"; register: PixelDisplayRegister }
   | { chip: "dma"; register: DMARegister };
 

@@ -156,6 +156,7 @@ export const spanish: Locale = {
       handshake: "handshake",
       trafficLight: "semáforo",
       sevenSegment: "display",
+      screen: "pantalla",
       pixelDisplay: "píxeles",
       dma: "dma",
       target: {
@@ -166,6 +167,7 @@ export const spanish: Locale = {
         handshake: "Handshake",
         trafficLight: "Semáforo",
         sevenSegment: "Display",
+        screen: "Pantalla",
         pixelDisplay: "Píxeles",
         dma: "DMA",
       },
@@ -193,7 +195,8 @@ export const spanish: Locale = {
     printer: { name: "Impresora", buffer: "Buffer" },
     screen: "Pantalla",
     "screen-characters": (n: number) => (n === 1 ? "1 carácter" : `${n} caracteres`),
-    "screen-empty": "Acá se ve lo que el programa escribe con INT 7.",
+    "screen-empty": "Acá se ve lo que el programa escribe con INT 7 u OUT.",
+    "screen-video-memory": "Memoria de video",
     switches: "Llaves",
 
     handshake: { name: "Handshake", data: "Dato", state: "Estado" },

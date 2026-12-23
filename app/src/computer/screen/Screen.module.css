@@ -1,12 +1,12 @@
 /* La pantalla es un monitor: queda oscura también en modo claro (colores fijos) */
 .monitor {
-  @apply relative m-3 rounded-xl px-3 pt-3 pb-6;
+  @apply relative mx-3 mt-3 rounded-xl px-3 pt-3 pb-6;
   background: linear-gradient(#44403c, #292524);
   box-shadow: inset 0 1px 0 #78716c;
 }
 
 .glass {
-  @apply relative h-44 overflow-hidden rounded-lg;
+  @apply relative h-36 overflow-hidden rounded-lg;
   background: radial-gradient(ellipse at 50% 35%, #17301a, #0a140b 85%);
   box-shadow:
     inset 0 0 0 2px #0c0a09,

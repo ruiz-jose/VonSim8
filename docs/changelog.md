@@ -2,7 +2,9 @@
 
 ### 23 de diciembre de 2026
 
-- La rutina de pantalla (`INT 7`, en `D0h`) usa `ADD BL, 1` y `ADD DL, 1` en lugar de `INC`, y `SUB AL, 1` en lugar de `DEC`. Ocupa tres bytes más, de `D0h` a `E7h`, y la memoria de video pasó de `E5h` a `E8h`.
+- La [pantalla](./io/devices/screen) ahora es un módulo de E/S con su propio puerto, `52h`. La rutina de `INT 7` le envía los caracteres de a uno con `OUT`, y la pantalla los guarda en su memoria de video y los muestra. En el diagrama se ve viajar cada letra desde la CPU. Antes la rutina copiaba el texto en la memoria principal, a partir de `E8h`: esa zona quedó libre y los textos pueden tener más de 19 caracteres. Los programas con `INT 7` se escriben igual. También se puede escribir en la pantalla sin `INT 7`, como en el ejemplo nuevo «Letra por letra con OUT».
+- El ciclo de instrucción de `OUT` muestra siempre su último paso, el envío del dato al puerto. Antes aparecía solo con el PIO, y mientras tanto el panel decía «Escribiendo en la memoria».
+- La rutina de pantalla (`INT 7`, en `D0h`) usa `ADD BL, 1` en lugar de `INC`, y `SUB CL, 1` en lugar de `DEC`.
 - Se corrigió la [codificación binaria](./encoding/encoding) de los saltos condicionales y de `CALL` en la documentación, para que coincida con los bytes que genera el simulador.
 - `INT`, `HLT`, `RET`, `IRET`, `CLI`, `STI`, `IN`, `OUT`, `PUSH` y `POP` tienen códigos binarios nuevos, ordenados por grupo: 12 para saltos e `INT`, 13 para las que no llevan operandos y 14 para E/S y pila. La documentación y el simulador muestran los mismos, y ya no hay choques como el de `INT 6` con `MOV CL, 6`. `MUL` y `DIV` pasaron al grupo 13. Los programas funcionan igual: solo cambian los bytes que se ven en memoria.
 - La documentación tiene una sección nueva, [Usar el simulador](./simulator/), que incluye el uso [en el celular](./simulator/mobile), cómo [compartir programas](./simulator/share) y las [misiones](./simulator/missions).

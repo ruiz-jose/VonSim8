@@ -12,6 +12,7 @@ export function useOutputPaths() {
     if (devices.trafficLight) connected.push("trafficLight");
     if (devices.sevenSegment) connected.push("sevenSegment");
     if (devices.pixelDisplay) connected.push("pixelDisplay");
+    if (devices.screen) connected.push("screen");
     return connected.map(device => ({
       device,
       ...outputPaths(outputLayout(device, devices)),

@@ -20,28 +20,24 @@ export const systemRoutines = {
     pop AL
     iret
   `,
-  // INT 7: escritura en pantalla (D0h), usando la memoria de video, que
-  // empieza justo después de la rutina (E8h)
+  // INT 7: escritura en pantalla (D0h). Lee los caracteres de la memoria y se
+  // los envía de a uno al módulo de la pantalla (puerto 52h). Al volver, BL
+  // apunta al carácter que sigue al último y AL queda en 0.
   7: `
     org 0D0h
-    push DL
     push CL
-    mov DL, 0E8h
+    mov CL, AL
     int7_loop:
-    cmp AL, 0
+    cmp CL, 0
     jz int7_end
-    mov CL, [BL]
-    push BL
-    mov BL, DL
-    mov [BL], CL
-    pop BL
+    mov AL, [BL]
+    out 52h, AL
     add BL, 1
-    add DL, 1
-    sub AL, 1
+    sub CL, 1
     jmp int7_loop
     int7_end:
+    mov AL, CL
     pop CL
-    pop DL
     iret
   `,
 } as const;

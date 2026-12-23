@@ -5,7 +5,7 @@ Por defecto, los únicos componentes conectados al bus son la [CPU](../computer/
 Estos son los grupos:
 
 - **Teclado**: un [teclado](./devices/keyboard), si el programa usa `INT 6` o la línea `IRQ1` del PIC.
-- **Pantalla**: una [pantalla](./devices/screen), si el programa usa `INT 7`.
+- **Pantalla**: una [pantalla](./devices/screen) conectada directamente al bus, sin configuración, si el programa usa `INT 7` o la dirección `52h`.
 - **PIC**: un [PIC](./modules/pic), además de un [timer](./modules/timer) con su [reloj](./devices/clock).
 - **PIO**: un [PIO](./modules/pio) que puede conectarse a
   - [llaves y luces](./devices/switches-and-leds)

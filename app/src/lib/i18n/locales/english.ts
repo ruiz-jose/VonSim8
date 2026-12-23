@@ -154,6 +154,7 @@ export const english = {
       handshake: "handshake",
       trafficLight: "traffic light",
       sevenSegment: "display",
+      screen: "screen",
       pixelDisplay: "pixels",
       dma: "dma",
       target: {
@@ -164,6 +165,7 @@ export const english = {
         handshake: "Handshake",
         trafficLight: "Traffic light",
         sevenSegment: "Display",
+        screen: "Screen",
         pixelDisplay: "Pixels",
         dma: "DMA",
       },
@@ -191,7 +193,8 @@ export const english = {
     printer: { name: "Printer", buffer: "Buffer" },
     screen: "Screen",
     "screen-characters": (n: number) => (n === 1 ? "1 character" : `${n} characters`),
-    "screen-empty": "What the program writes with INT 7 shows up here.",
+    "screen-empty": "What the program writes with INT 7 or OUT shows up here.",
+    "screen-video-memory": "Video memory",
     switches: "Switches",
 
     handshake: { name: "Handshake", data: "Data", state: "State" },
