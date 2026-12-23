@@ -1,5 +1,9 @@
 # Notas de versión
 
+### 23 de diciembre de 2026
+
+- Al escribir en el celular aparece una fila de teclas arriba del teclado: sugiere las instrucciones, los registros y las variables del programa que pueden ir donde está el cursor, y tiene a mano la coma, los corchetes y los demás símbolos.
+
 ### 22 de diciembre de 2026
 
 - Nueva vista «Paso a paso» para el celular: el paso actual con su explicación, y los registros y la memoria cercana en grande. Los botones de ejecución están abajo, con su nombre. El diagrama completo sigue disponible en la misma pestaña.

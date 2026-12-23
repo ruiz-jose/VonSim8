@@ -14,12 +14,15 @@ import {
 import { vscodeKeymap } from "@replit/codemirror-vscode-keymap";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
+import { useMedia } from "react-use";
 
 import { useEditorFontSize } from "@/lib/settings";
 import { MissionCard } from "@/missions/MissionCard";
 
 import { explainLines } from "./explain";
 import { getSavedProgram, syncStatePlugin } from "./files";
+import { KeyBar } from "./key-bar/KeyBar";
+import { trackCursor } from "./key-bar/state";
 import { lineHighlightField, readOnly } from "./methods";
 import { StatusBar } from "./StatusBar";
 import { VonSim } from "./vonsim";
@@ -38,7 +41,10 @@ import { VonSim } from "./vonsim";
 
 export function Editor({ className }: { className?: string }) {
   const [element, setElement] = useState<HTMLElement>();
-  const fontSize = useEditorFontSize();
+  const isMobile = useMedia("(max-width: 640px)");
+  const chosenFontSize = useEditorFontSize();
+  // Con menos de 16 px, el iPhone agranda la página al tocar el editor
+  const fontSize = isMobile ? Math.max(chosenFontSize, 16) : chosenFontSize;
 
   const ref = useCallback((node: HTMLElement | null) => {
     if (!node) return;
@@ -80,11 +86,9 @@ export function Editor({ className }: { className?: string }) {
           }),
           EditorState.allowMultipleSelections.of(true),
           highlightActiveLine(),
-          EditorView.updateListener.of(update => {
-            if (update.selectionSet) {
-              // Bloque intencionalmente vacío
-            }
-          }),
+          EditorView.updateListener.of(trackCursor),
+          // En el celular los renglones largos se parten, para no tener que correr de costado
+          window.matchMedia?.("(max-width: 640px)")?.matches ? EditorView.lineWrapping : [],
           keymap.of([
             {
               key: "Escape",
@@ -134,6 +138,19 @@ export function Editor({ className }: { className?: string }) {
     return () => window.codemirror?.destroy();
   }, [element]);
 
+  // Al abrirse el teclado del celular el editor se achica: que el cursor siga a la vista
+  useEffect(() => {
+    if (!element || !isMobile) return;
+    const observer = new ResizeObserver(() => {
+      const view = window.codemirror as unknown as EditorView | undefined;
+      if (!view?.hasFocus) return;
+      const { head } = view.state.selection.main;
+      view.dispatch({ effects: EditorView.scrollIntoView(head, { yMargin: 30 }) });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, isMobile]);
+
   return (
     <div
       className={clsx(
@@ -144,13 +161,17 @@ export function Editor({ className }: { className?: string }) {
       <MissionCard />
       <div
         ref={ref}
-        className="grow overflow-auto rounded-t-lg font-mono"
+        className="min-h-0 grow overflow-auto rounded-t-lg font-mono"
         style={{
           fontSize: `${fontSize}px`,
           lineHeight: 1.25,
         }}
       />
-      <StatusBar />
+      {isMobile && <KeyBar />}
+      {/* Con el teclado del celular abierto, el lugar es para el programa */}
+      <div className="shrink-0 group-data-[typing=true]/app:hidden">
+        <StatusBar />
+      </div>
     </div>
   );
 }
