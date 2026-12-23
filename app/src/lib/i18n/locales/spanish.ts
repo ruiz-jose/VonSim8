@@ -227,7 +227,7 @@ export const spanish: Locale = {
     explainLines: {
       label: "Explicame esta línea",
       description:
-        "Al pasar el mouse o tocar una instrucción del editor, muestra qué hace, qué cambia y un ejemplo.",
+        "Al pasar el mouse sobre una instrucción del editor (en el celular, con la tecla ?), muestra qué hace, qué cambia y un ejemplo.",
     },
 
     statsCPU: {

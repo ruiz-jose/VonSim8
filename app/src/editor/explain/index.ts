@@ -10,7 +10,7 @@ import { renderExplanation } from "./render";
 
 /**
  * Modo "Explicame esta línea": al pasar el mouse sobre una instrucción (o
- * tocarla en el celular, o con Ctrl+I desde el teclado) aparece su ficha: qué
+ * con el botón «?» de la fila de teclas en el celular, o con Ctrl+I) aparece su ficha: qué
  * hace en lenguaje común, qué registros y flags cambia y un mini ejemplo de
  * antes y después con los operandos de esa línea.
  */
@@ -83,6 +83,12 @@ const touchHandlers = EditorView.domEventHandlers({
   },
   pointerup: (event, view) => {
     if (event.pointerType !== "touch" || !enabled()) return false;
+    // En el celular, tocar una línea abre el teclado y la ficha taparía las
+    // teclas: ahí se pide con el botón de la fila de teclas (explainAtCursor)
+    if (!view.state.readOnly && window.matchMedia("(max-width: 640px)").matches) {
+      if (view.state.field(pinnedTooltip) !== null) view.dispatch({ effects: pin.of(null) });
+      return false;
+    }
     const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
     const current = view.state.field(pinnedTooltip);
     const sameLine =
@@ -118,6 +124,12 @@ const explainKeymap = Prec.high(
     },
   ]),
 );
+
+/** Muestra la ficha de la línea del cursor. Cierra el teclado del celular para que entre. */
+export function explainAtCursor(view: EditorView) {
+  view.contentDOM.blur();
+  view.dispatch({ effects: pin.of(view.state.selection.main.head) });
+}
 
 export function explainLines() {
   return [hover, pinnedTooltip, touchHandlers, explainKeymap];

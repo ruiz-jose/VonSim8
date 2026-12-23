@@ -217,10 +217,10 @@ export function StatusBar() {
   return (
     <div
       data-testid="status-bar"
-      className="flex items-center justify-between border-t border-stone-700 bg-gradient-to-r from-stone-800 to-stone-900 px-4 py-0.5 font-sans text-xs text-stone-300 shadow-inner"
+      className="flex items-center justify-between border-t border-stone-700 bg-gradient-to-r from-stone-800 to-stone-900 px-4 py-0.5 font-sans text-xs text-stone-300 shadow-inner max-sm:px-1"
     >
       {/* Sección izquierda - Nombre del archivo e iconos */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 max-sm:gap-1">
         {/* Nombre del archivo */}
         {fileHandle && (
           <div className="flex items-center gap-2">
@@ -233,7 +233,7 @@ export function StatusBar() {
         {fileHandle && <div className="h-4 w-px bg-stone-600" />}
 
         {/* Iconos de archivo */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-sm:gap-0">
           {/* Abrir un ejemplo o un archivo de la PC */}
           <ExamplesPopover onOpenExample={openExample} onOpenFile={openFileFromPC} />
 
@@ -266,7 +266,7 @@ export function StatusBar() {
       </div>
 
       {/* Sección derecha - Tamaño de fuente y Errores */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-6 max-sm:gap-1.5">
         {/* Tamaño de fuente del editor - rediseñado */}
         <Popover>
           <PopoverTrigger asChild>
@@ -309,7 +309,7 @@ export function StatusBar() {
           }}
           title={lintErrors > 0 ? "Ir a la primera línea con error" : undefined}
           className={clsx(
-            "flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium transition-colors",
+            "flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 font-medium transition-colors max-sm:gap-1 max-sm:px-1.5 max-sm:text-[11px]",
             lintErrors > 0
               ? "cursor-pointer border border-red-500/30 bg-red-500/20 text-red-300 hover:bg-red-500/30"
               : "border border-green-500/30 bg-green-500/20 text-green-300",
@@ -319,9 +319,10 @@ export function StatusBar() {
             className={clsx("size-2 rounded-full", lintErrors > 0 ? "bg-red-400" : "bg-green-400")}
           />
           <span className="font-mono">
-            {lintErrors > 0
-              ? `${lintErrors} error${lintErrors > 1 ? "es" : ""}${firstErrorLine ? ` · línea ${firstErrorLine}` : ""}`
-              : "Sin errores"}
+            {lintErrors > 0 ? `${lintErrors} error${lintErrors > 1 ? "es" : ""}` : "Sin errores"}
+            {lintErrors > 0 && firstErrorLine > 0 && (
+              <span className="max-sm:hidden">{` · línea ${firstErrorLine}`}</span>
+            )}
           </span>
         </button>
       </div>

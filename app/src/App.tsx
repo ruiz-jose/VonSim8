@@ -19,6 +19,7 @@ import { cycleAtom } from "@/computer/cpu/state";
 import { KeyboardPopup } from "@/computer/keyboard/KeyboardPopup";
 import { StepView } from "@/computer/steps/StepView";
 import { Editor } from "@/editor";
+import { useOnScreenKeyboard } from "@/hooks/useOnScreenKeyboard";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
 import { useTranslate } from "@/lib/i18n";
@@ -34,18 +35,25 @@ const App = memo(() => {
   usePWAUpdate();
   useVersionCheck();
 
-  // Memoizar el estilo para evitar re-renders innecesarios
-  const containerStyle = useMemo(() => ({}), []);
+  // Mientras se escribe en el celular, usar solo la parte que deja libre el teclado
+  const visible = useOnScreenKeyboard(isMobile);
+  const containerStyle = useMemo<React.CSSProperties>(
+    () => (visible ? { position: "fixed", ...visible } : {}),
+    [visible],
+  );
 
   return (
     <div
       data-testid="app-container"
-      className="flex h-dvh w-screen flex-col bg-black text-white"
+      data-typing={visible !== null}
+      className="group/app flex h-dvh w-screen flex-col bg-black text-white"
       lang={lang}
       style={containerStyle}
     >
       <UpdateBanner />
-      <Header data-testid="header" />
+      <div className="shrink-0 group-data-[typing=true]/app:hidden">
+        <Header data-testid="header" />
+      </div>
 
       {isMobile ? <MobileLayout /> : <DesktopLayout />}
 
@@ -248,7 +256,7 @@ const MobileLayout = memo(() => {
         </TabsContent>
 
         {/* Barra de navegación mejorada */}
-        <div className="border-t border-stone-700 bg-stone-900 px-2 py-1">
+        <div className="border-t border-stone-700 bg-stone-900 px-2 py-1 group-data-[typing=true]/app:hidden">
           <TabsList className="grid grid-cols-3 gap-2">
             <TabsTrigger
               value="editor"
@@ -275,7 +283,11 @@ const MobileLayout = memo(() => {
         </div>
 
         {/* Al ejecutar, el lugar del pie es para el simulador */}
-        {tab !== "computer" && <Footer data-testid="footer" />}
+        {tab !== "computer" && (
+          <div className="shrink-0 group-data-[typing=true]/app:hidden">
+            <Footer data-testid="footer" />
+          </div>
+        )}
       </>
     </Tabs>
   );
