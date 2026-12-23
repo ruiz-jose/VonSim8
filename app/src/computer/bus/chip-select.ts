@@ -16,6 +16,7 @@ export function isChipSelectVisible(): boolean {
       devices.trafficLight ||
       devices.sevenSegment ||
       devices.screen ||
+      devices.keyboard ||
       devices.pixelDisplay ||
       devices.dma,
   );

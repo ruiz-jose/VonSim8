@@ -6,7 +6,6 @@ import type { IORegister } from "../bus";
 import { Component, ComponentInit } from "../component";
 import { SimulatorError } from "../error";
 import type { EventGenerator } from "../events";
-import { PIOKeyboard } from "./connections/pio-keyboard";
 import { PIOPrinter } from "./connections/pio-printer";
 import { PIOSwitchesAndLeds } from "./connections/pio-switches-and-leds";
 import { Clock } from "./devices/clock";
@@ -35,9 +34,7 @@ export class IOInterface extends Component {
   // Devices
   readonly clock: Clock | null = null;
   readonly f10: F10 | null = null;
-  get keyboard(): Keyboard | null {
-    return this.pio instanceof PIOKeyboard ? this.pio.keyboard : null;
-  }
+  readonly keyboard: Keyboard | null = null;
   get leds(): Leds | null {
     return this.pio?.leds ?? null;
   }
@@ -62,6 +59,10 @@ export class IOInterface extends Component {
   constructor(options: ComponentInit) {
     super(options);
 
+    if (options.devices.keyboard) {
+      this.keyboard = new Keyboard(options);
+    }
+
     if (options.devices.screen) {
       this.screen = new Screen(options);
     }
@@ -73,18 +74,12 @@ export class IOInterface extends Component {
       this.pic = new PIC(options);
     }
 
-    // Si hay teclado, usar PIOKeyboard — excepto cuando también se
-    // necesitan llaves (switches-and-leds).
-    if (options.devices.keyboard && options.devices.pio !== "switches-and-leds") {
-      this.pio = new PIOKeyboard(options);
-    } else {
-      this.pio =
-        options.devices.pio === "switches-and-leds"
-          ? new PIOSwitchesAndLeds(options)
-          : options.devices.pio === "printer"
-            ? new PIOPrinter(options)
-            : null;
-    }
+    this.pio =
+      options.devices.pio === "switches-and-leds"
+        ? new PIOSwitchesAndLeds(options)
+        : options.devices.pio === "printer"
+          ? new PIOPrinter(options)
+          : null;
 
     if (options.devices.handshake) {
       if (this.pio instanceof PIOPrinter) {
@@ -148,6 +143,12 @@ export class IOInterface extends Component {
     if (screen) {
       yield { type: "bus:io.selected", chip: "screen" };
       return { chip: "screen", register: screen };
+    }
+
+    const keyboard = this.keyboard?.chipSelect(address);
+    if (keyboard) {
+      yield { type: "bus:io.selected", chip: "keyboard" };
+      return { chip: "keyboard", register: keyboard };
     }
 
     const pixelDisplay = this.pixelDisplay?.chipSelect(address);

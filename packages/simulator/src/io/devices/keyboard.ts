@@ -1,61 +1,78 @@
+import type { IOAddressLike } from "@vonsim/common/address";
 import { Byte } from "@vonsim/common/byte";
+import type { JsonValue } from "type-fest";
 
-import { Component } from "../../component";
+import type { ComponentInit } from "../../component";
 import type { EventGenerator } from "../../events";
+import { IOModule } from "../module";
+import type { SimpleOutputRegister } from "../modules/simple-outputs";
 
 export type KeyboardEvent =
+  | { type: "keyboard:read" }
   | { type: "keyboard:listen-key" }
-  | { type: "keyboard:read"; char: Byte<8> };
+  | { type: "keyboard:read.ok"; value: Byte<8> }
+  | { type: "keyboard:write"; value: Byte<8> }
+  | { type: "keyboard:write.ok" };
 
 /**
- * This component reads characters from the keyboard and writes
- * to memory when the CPU calls an `INT 6` syscall.
+ * Teclado. Es un módulo de E/S conectado directamente al bus: guarda en su
+ * puerto el código ASCII de la tecla apretada y la CPU lo toma con IN. `INT 6`
+ * hace justamente eso y después guarda la tecla en la memoria.
  *
- * @see {@link https://vonsim.github.io/en/io/devices/keyboard}.
+ * Si todavía no hay una tecla nueva, la lectura espera a que se apriete una.
+ * Cada tecla se entrega una sola vez, aunque el puerto conserve su valor.
+ *
+ * Dirección reservada:
+ * - 53h: PORT, código ASCII de la tecla (solo lectura)
  *
  * ---
  * This class is: MUTABLE
  */
-export class Keyboard extends Component {
-  #lastCharRead: Byte<8> | null = null;
+export class Keyboard extends IOModule<SimpleOutputRegister> {
+  static readonly ADDRESS = 0x53;
+  /** Código ASCII de la última tecla */
+  #port: Byte<8>;
+  /** Hay una tecla que la CPU todavía no leyó */
+  #pending = false;
 
-  /**
-   * Reads a character from the keyboard (outside).
-   * @returns The character read as a Byte<8>.
-   * @see {@link https://vonsim.github.io/en/io/devices/keyboard}.
-   *
-   * ---
-   * Called by the CPU.
-   */
-  *readChar(): EventGenerator<Byte<8>> {
-    yield { type: "keyboard:listen-key" };
+  constructor(options: ComponentInit) {
+    super(options);
+    const previous = options.data === "unchanged" ? options.previous.io.keyboard : null;
+    this.#port = previous ? previous.#port : Byte.zero(8);
+  }
 
-    // Between the yield and the next line, the outside will call `setLastCharRead`
+  chipSelect(address: IOAddressLike): SimpleOutputRegister | null {
+    return Number(address) === Keyboard.ADDRESS ? "PORT" : null;
+  }
 
-    const char = this.#lastCharRead;
-    if (!char) {
-      throw new Error("INT 6 was not given a valid 8-bit character!");
-    }
+  *read(): EventGenerator<Byte<8>> {
+    yield { type: "keyboard:read" };
+    // Mientras se atiende este evento, el exterior llama a `press`
+    if (!this.#pending) yield { type: "keyboard:listen-key" };
+    this.#pending = false;
+    const value = this.#port;
+    yield { type: "keyboard:read.ok", value };
+    return value;
+  }
 
-    yield { type: "keyboard:read", char };
-
-    this.#lastCharRead = null;
-    return char;
+  /** El teclado es solo de entrada: lo que se escribe en su puerto se ignora. */
+  *write(_register: SimpleOutputRegister, value: Byte<8>): EventGenerator {
+    yield { type: "keyboard:write", value };
+    yield { type: "keyboard:write.ok" };
   }
 
   /**
-   * Saves a character from the keyboard (outside).
-   * @returns The character read as a Byte<8>.
-   * @see {@link https://vonsim.github.io/en/io/devices/keyboard}.
+   * Se apretó una tecla: queda en el puerto hasta que la CPU la lea.
    *
    * ---
    * Called by the outside.
    */
-  setLastCharRead(char: Byte<8>) {
-    this.#lastCharRead = char;
+  press(char: Byte<8>): void {
+    this.#port = char;
+    this.#pending = true;
   }
 
   toJSON() {
-    return null;
+    return this.#port.toJSON() satisfies JsonValue;
   }
 }

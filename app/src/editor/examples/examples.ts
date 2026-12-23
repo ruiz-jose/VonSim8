@@ -220,6 +220,24 @@ enviar: MOV AL, [BL]         ; AL ← una letra de la memoria
         HLT`,
   },
   {
+    nombre: "Leer una tecla con IN",
+    filename: "teclado_in.asm",
+    contenido: `; Ejemplo guiado: leer una tecla con IN
+;
+; El teclado es un módulo de entrada. Cuando se aprieta una tecla, guarda
+; su código ASCII en el puerto 53h. La CPU lo trae a AL con IN.
+;
+; Es lo mismo que hace INT 6 por dentro. Presioná F8 para ir de a una
+; instrucción: en IN la CPU espera hasta que aprietes una tecla.
+; Seguí el camino: teclado, puerto 53h, AL y memoria.
+
+tecla DB 0              ; acá se guarda la tecla
+
+IN AL, 53h              ; AL ← la tecla que está en el puerto
+MOV tecla, AL           ; la guarda en la memoria
+HLT`,
+  },
+  {
     nombre: "Leer una tecla",
     filename: "ingresar_caracter.asm",
     contenido: `; Ejemplo guiado: leer una tecla del teclado con INT 6

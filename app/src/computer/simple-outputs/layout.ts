@@ -1,13 +1,14 @@
 /**
  * Ubicación del semáforo, del display de 7 segmentos, de la pantalla de
- * píxeles y de la pantalla de texto en la computadora, y recorrido de sus líneas (bus de direcciones, de datos, rd, wr y chip select).
+ * píxeles, del teclado y de la pantalla de texto en la computadora, y recorrido
+ * de sus líneas (bus de direcciones, de datos, rd, wr y chip select).
  *
  * Van en la columna del PIO y el Handshake, debajo del último que esté
  * conectado, uno al lado del otro. Las líneas de cada uno pasan por debajo de
- * los que tiene a la izquierda para no cruzarlos. La pantalla de texto es más
- * ancha y va sola, en la fila de abajo.
+ * los que tiene a la izquierda para no cruzarlos. El teclado y la pantalla de
+ * texto son más anchos: cada uno va en su propia fila, debajo de los demás.
  */
-export type OutputDevice = "trafficLight" | "sevenSegment" | "pixelDisplay" | "screen";
+export type OutputDevice = "trafficLight" | "sevenSegment" | "pixelDisplay" | "keyboard" | "screen";
 
 export type OutputLayout = {
   left: number;
@@ -65,7 +66,31 @@ const screen: Omit<OutputLayout, "left"> = {
   csX: 590,
 };
 
-const BASES = { trafficLight, sevenSegment, pixelDisplay, screen };
+const keyboard: Omit<OutputLayout, "left"> = {
+  top: TOP,
+  cs: 1155,
+  address: 1170,
+  data: 1185,
+  rd: 1200,
+  wr: 1210,
+  csX: 542,
+};
+
+/** Alto del teclado: con el PIC se dibujan también las teclas. */
+export function keyboardHeight(hasPIC: boolean): number {
+  return hasPIC ? 360 : 140;
+}
+
+/**
+ * IRQ1: sale del costado del teclado, debajo de los buses, y entra al PIC desde
+ * abajo, justo debajo del ID de esa línea (x = 258, ver IRQ_PATHS en ControlLines).
+ */
+export function keyboardIRQPath(devices: OutputNeighbours): string {
+  const { left, top } = outputLayout("keyboard", devices);
+  return `M ${left} ${top + 125} H 880 V 1022 H 258 V 950`;
+}
+
+const BASES = { trafficLight, sevenSegment, pixelDisplay, keyboard, screen };
 
 /** Ancho del semáforo y del display, con la separación. */
 const COLUMN = 260;
@@ -75,25 +100,29 @@ export type OutputNeighbours = {
   trafficLight: boolean;
   sevenSegment: boolean;
   pixelDisplay: boolean;
+  keyboard: boolean;
+  pic: unknown;
   pio: unknown;
   handshake: unknown;
 };
 
-/** De izquierda a derecha: semáforo, display y pantalla de píxeles. */
+/** De izquierda a derecha: semáforo, display y pantalla de píxeles. Debajo, el teclado y la pantalla. */
 export function outputLayout(device: OutputDevice, devices: OutputNeighbours): OutputLayout {
   // Primer lugar libre en la columna: debajo del Handshake, del PIO o arriba de todo
   const top = devices.handshake ? TOP : devices.pio ? 925 : 700;
   const base = BASES[device];
-  const isScreen = device === "screen";
-  // Alto de la fila que la pantalla de texto tiene arriba, con la separación
+  const ownRow = device === "keyboard" || device === "screen";
+  // Alto de la fila de salidas simples, con la separación
   const rowAbove = devices.pixelDisplay
     ? 420
     : devices.trafficLight || devices.sevenSegment
       ? 315
       : 0;
-  const dy = top - TOP + (isScreen ? rowAbove : 0);
+  const keyboardRow =
+    device === "screen" && devices.keyboard ? keyboardHeight(!!devices.pic) + 30 : 0;
+  const dy = top - TOP + (ownRow ? rowAbove : 0) + keyboardRow;
   const before = [
-    device !== "trafficLight" && !isScreen && devices.trafficLight,
+    device !== "trafficLight" && !ownRow && devices.trafficLight,
     device === "pixelDisplay" && devices.sevenSegment,
   ].filter(Boolean).length;
   const left = LEFT + COLUMN * before;

@@ -7,15 +7,12 @@
  * con estas rutinas.
  */
 export const systemRoutines = {
-  // INT 6: lectura de teclado (C0h)
+  // INT 6: lectura de teclado (C0h). Toma la tecla del puerto del teclado (53h),
+  // que hace esperar a la CPU hasta que haya una, y la guarda donde apunta BL.
   6: `
     org 0C0h
     push AL
-    wait_for_key:
-    in AL, 32h
-    cmp AL, 1
-    jnz wait_for_key
-    in AL, 30h
+    in AL, 53h
     mov [BL], AL
     pop AL
     iret

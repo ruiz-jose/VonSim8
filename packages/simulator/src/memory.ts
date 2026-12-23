@@ -81,17 +81,11 @@ export class Memory extends Component {
       // Cargar la rutina INT 6 en memoria (lectura de teclado)
       const int6Bytecodes = [
         0xe4, // C0h: push AL
-        0xe3,
-        0x32, // C1h: in AL, 32h (wait_for_key) - leer estado (CA)
-        0xa2,
-        0x01, // C3h: cmp AL, 1 - comparar con 1 (sin tecla)
-        0xc2,
-        0xc1, // C5h: jnz wait_for_key
-        0xe3,
-        0x30, // C7h: in AL, 30h - leer carácter (PA)
-        0x24, // C9h: mov [BL], AL
-        0xe8, // CAh: pop AL
-        0xd2, // CBh: iret
+        0xe3, // C1h: in AL, 53h
+        0x53,
+        0x24, // C3h: mov [BL], AL
+        0xe8, // C4h: pop AL
+        0xd2, // C5h: iret
       ];
 
       const int6Address = 0xc0;

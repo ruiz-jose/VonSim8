@@ -32,6 +32,8 @@ export function portName(address: number | null): string {
       return "el display de 7 segmentos";
     case 0x52:
       return "la pantalla: recibe un carácter por vez";
+    case 0x53:
+      return "el teclado: espera una tecla y entrega su código ASCII";
     case 0x78:
       return "el color de la pantalla de píxeles";
   }

@@ -2,6 +2,7 @@
 
 ### 23 de diciembre de 2026
 
+- El [teclado](./io/devices/keyboard) ahora es un módulo de E/S con su propio puerto, `53h`. La rutina de `INT 6` toma la tecla de ahí con `IN`, y en el diagrama se ve viajar su código hasta la CPU. Antes usaba las direcciones `30h` y `32h`, que son del [PIO](./io/modules/pio): por eso no se podía usar junto con las llaves y las luces, y ahora sí. Los programas con `INT 6` se escriben igual. También se puede leer una tecla sin `INT 6`, como en el ejemplo nuevo «Leer una tecla con IN», o desde la rutina que atiende la interrupción del teclado.
 - La [pantalla](./io/devices/screen) ahora es un módulo de E/S con su propio puerto, `52h`. La rutina de `INT 7` le envía los caracteres de a uno con `OUT`, y la pantalla los guarda en su memoria de video y los muestra. En el diagrama se ve viajar cada letra desde la CPU. Antes la rutina copiaba el texto en la memoria principal, a partir de `E8h`: esa zona quedó libre y los textos pueden tener más de 19 caracteres. Los programas con `INT 7` se escriben igual. También se puede escribir en la pantalla sin `INT 7`, como en el ejemplo nuevo «Letra por letra con OUT».
 - El ciclo de instrucción de `OUT` muestra siempre su último paso, el envío del dato al puerto. Antes aparecía solo con el PIO, y mientras tanto el panel decía «Escribiendo en la memoria».
 - La rutina de pantalla (`INT 7`, en `D0h`) usa `ADD BL, 1` en lugar de `INC`, y `SUB CL, 1` en lugar de `DEC`.

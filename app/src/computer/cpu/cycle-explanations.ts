@@ -152,7 +152,7 @@ function explainPart(part: string, ctx: ExplainContext): string | null {
   if (/^MBR ← read\(Memoria\[MAR\]\)$/.test(p)) {
     return `Se lee la memoria en la dirección que indica MAR${variableSuffix(ctx)} y el valor llega a MBR.`;
   }
-  if (/^MBR ← read\(PIO\[MAR\]\)$/.test(p)) {
+  if (/^MBR ← read\((?:PIO|E\/S)\[MAR\]\)$/.test(p)) {
     return "Se lee el puerto de entrada/salida que indica MAR y el valor llega a MBR.";
   }
   if (/^write\(Memoria\[MAR\]\) ← MBR$/.test(p)) {

@@ -1,4 +1,9 @@
 import type { SimulatorEvent } from "@/computer/shared/types";
+import {
+  animateOutputRead,
+  animateOutputReadValue,
+  animateOutputWrite,
+} from "@/computer/simple-outputs/animate";
 import { replayKeyboardInput, simulationAtom } from "@/computer/simulation";
 import { store } from "@/lib/jotai";
 import { isReplaying } from "@/lib/replay-mode";
@@ -32,7 +37,23 @@ export async function handleKeyboardEvent(event: SimulatorEvent<"keyboard:">): P
       return;
     }
 
-    case "keyboard:read":
+    case "keyboard:read": {
+      await animateOutputRead("keyboard");
+      return;
+    }
+
+    case "keyboard:read.ok": {
+      await animateOutputReadValue("keyboard", event.value);
+      return;
+    }
+
+    // El teclado es solo de entrada: el dato llega, pero el puerto no cambia
+    case "keyboard:write": {
+      await animateOutputWrite("keyboard", null);
+      return;
+    }
+
+    case "keyboard:write.ok":
       return;
 
     default: {

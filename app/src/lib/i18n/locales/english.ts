@@ -155,6 +155,7 @@ export const english = {
       trafficLight: "traffic light",
       sevenSegment: "display",
       screen: "screen",
+      keyboard: "keyboard",
       pixelDisplay: "pixels",
       dma: "dma",
       target: {
@@ -166,6 +167,7 @@ export const english = {
         trafficLight: "Traffic light",
         sevenSegment: "Display",
         screen: "Screen",
+        keyboard: "Keyboard",
         pixelDisplay: "Pixels",
         dma: "DMA",
       },
@@ -179,7 +181,9 @@ export const english = {
     f10: "F10 key",
     keyboard: "Keyboard",
     "keyboard-popup": {
-      idle: "It opens by itself when the program asks for a key (INT 6).",
+      idle: "It opens by itself when the CPU reads the port (with INT 6 or IN).",
+      "port-idle": "The key stays in the port until the CPU reads it with IN.",
+      port: ({ address }: { address: string }) => `port ${address}`,
       waiting: "Waiting for a key…",
       "last-key": "Last key:",
       destination: ({ address, label }: { address: string; label: string | null }) =>

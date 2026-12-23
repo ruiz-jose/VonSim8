@@ -25,11 +25,14 @@ function duration() {
 }
 
 function layoutFor(device: OutputDevice) {
-  const { trafficLight, sevenSegment, pixelDisplay, pio, handshake } = getSettings().devices;
+  const { trafficLight, sevenSegment, pixelDisplay, keyboard, pic, pio, handshake } =
+    getSettings().devices;
   return outputLayout(device, {
     trafficLight: trafficLight ?? false,
     sevenSegment: sevenSegment ?? false,
     pixelDisplay: pixelDisplay ?? false,
+    keyboard,
+    pic,
     pio,
     handshake,
   });
@@ -51,7 +54,7 @@ const FROM_MBR = "M 646 249 L 765 249";
 const TO_MBR = "L 765 249 L 646 249";
 
 /** OUT: MAR y MBR salen por los buses hacia el registro del dispositivo, junto con wr. */
-export async function animateOutputWrite(device: OutputDevice, register: RegisterKey) {
+export async function animateOutputWrite(device: OutputDevice, register: RegisterKey | null) {
   const layout = layoutFor(device);
   const paths = outputPaths(layout);
 

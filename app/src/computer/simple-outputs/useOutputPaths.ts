@@ -4,7 +4,7 @@ import { useSimulation } from "@/computer/simulation";
 
 import { type OutputDevice, outputLayout, outputPaths } from "./layout";
 
-/** Líneas de los buses hacia las salidas simples, solo si están conectados. */
+/** Líneas de los buses hacia las salidas simples y el teclado, solo si están conectados. */
 export function useOutputPaths() {
   const { devices } = useSimulation();
   return useMemo(() => {
@@ -12,6 +12,7 @@ export function useOutputPaths() {
     if (devices.trafficLight) connected.push("trafficLight");
     if (devices.sevenSegment) connected.push("sevenSegment");
     if (devices.pixelDisplay) connected.push("pixelDisplay");
+    if (devices.keyboard) connected.push("keyboard");
     if (devices.screen) connected.push("screen");
     return connected.map(device => ({
       device,

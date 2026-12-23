@@ -8,9 +8,9 @@ import {
   showReadBusAnimationAtom,
   showWriteBusAnimationAtom,
 } from "@/computer/bus/state";
-import { dmaPaths, IRQ_PATHS_WITH_DMA } from "@/computer/dma/layout";
+import { dmaPaths, INT2_PATH_WITH_DMA } from "@/computer/dma/layout";
 import { animated, getSpring } from "@/computer/shared/springs";
-import { outputLayout } from "@/computer/simple-outputs/layout";
+import { keyboardIRQPath, outputLayout } from "@/computer/simple-outputs/layout";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
@@ -22,8 +22,12 @@ export function ControlLines() {
   const showReadAnim = useAtomValue(showReadBusAnimationAtom);
   const showWriteAnim = useAtomValue(showWriteBusAnimationAtom);
   const dma = dmaPaths(!!devices.pic);
-  // Con el DMA debajo del PIC, las líneas IRQ1 e IRQ2 pasan entre los dos
-  const irqPaths = devices.dma ? { ...IRQ_PATHS, ...IRQ_PATHS_WITH_DMA } : IRQ_PATHS;
+  const irqPaths = {
+    int0: IRQ_PATHS.int0,
+    int1: keyboardIRQPath(devices),
+    // Con el DMA debajo del PIC, la línea IRQ2 pasa entre los dos
+    int2: devices.dma ? INT2_PATH_WITH_DMA : IRQ_PATHS.int2,
+  };
 
   // Ref para el path SVG del bus RD
   const rdPathRef = useRef<SVGPathElement>(null);
@@ -265,11 +269,10 @@ export function ControlLines() {
 /**
  * Líneas de pedido de interrupción: de cada dispositivo al borde inferior del
  * PIC, cada una debajo del registro ID de su línea (24h, 25h, 26h en x = 184,
- * 258, 332). Si cambia el ancho de las columnas de PIC.tsx, hay que moverlas.
+ * 258, 332). La del teclado está en simple-outputs/layout.ts. Si cambia el ancho de las columnas de PIC.tsx, hay que moverlas.
  */
 const IRQ_PATHS = {
   int0: "M 475 975 H 184 V 950",
-  int1: "M 1850 500 V 1200 H 258 V 950",
   int2: "M 900 1075 H 332 V 950",
 };
 /** INTR sube del PIC a la CPU; INTA baja de la CPU al PIC. */
@@ -353,6 +356,11 @@ export function ControlLinesLegends() {
       {devices.sevenSegment && (
         <VerticalLegend x={outputLayout("sevenSegment", devices).csX}>
           {translate("computer.chip-select.sevenSegment")}
+        </VerticalLegend>
+      )}
+      {devices.keyboard && (
+        <VerticalLegend x={outputLayout("keyboard", devices).csX}>
+          {translate("computer.chip-select.keyboard")}
         </VerticalLegend>
       )}
       {devices.screen && (

@@ -1,8 +1,28 @@
 import { charToDecimal } from "@vonsim/common/ascii";
+import { Byte } from "@vonsim/common/byte";
+import type { ComputerState } from "@vonsim/simulator";
 import { atom } from "jotai";
+
+import { activateRegister, deactivateRegister } from "@/computer/shared/animate";
+import { store } from "@/lib/jotai";
 
 /** Última tecla que recibió el programa, o "" si todavía no recibió ninguna. */
 export const lastKeyAtom = atom("");
+
+/** Puerto 53h: código ASCII de la última tecla */
+export const keyboardPortAtom = atom(Byte.zero(8));
+
+/** Muestra la tecla recién apretada y su código en el puerto. */
+export function showKeyPressed(char: string) {
+  store.set(lastKeyAtom, char);
+  store.set(keyboardPortAtom, Byte.fromChar(char));
+  void activateRegister("keyboard.PORT").then(() => deactivateRegister("keyboard.PORT"));
+}
+
+export function resetKeyboardState(computer: ComputerState) {
+  store.set(lastKeyAtom, "");
+  store.set(keyboardPortAtom, Byte.fromUnsigned((computer.io.keyboard as number | null) ?? 0, 8));
+}
 
 /** El alumno ocultó el popup para ver la computadora mientras el programa espera. */
 export const popupMinimizedAtom = atom(false);

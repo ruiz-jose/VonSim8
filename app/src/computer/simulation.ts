@@ -51,7 +51,7 @@ import {
 import { resetDMAState } from "./dma/state";
 import { eventIsRunning, handleEvent } from "./handle-event";
 import { resetHandshakeState } from "./handshake/state";
-import { lastKeyAtom } from "./keyboard/state";
+import { resetKeyboardState, showKeyPressed } from "./keyboard/state";
 import { resetLedsState } from "./leds/state";
 import { resetMemoryState } from "./memory/state";
 import { resetPICState } from "./pic/state";
@@ -270,7 +270,8 @@ export const simulationAtom = atom<SimulationStatus>({ type: "stopped" });
 type ReplayInput = { at: number; steps: number[] } & (
   | { kind: "tick" | "f10" | "print" | "screen.clean" | "printer.clean" }
   | { kind: "switch"; index: number }
-  | { kind: "key"; char: string }
+  // "key": la tecla que el programa esperaba; "press": una apretada antes de que la pida
+  | { kind: "key" | "press"; char: string }
 );
 
 /**
@@ -403,6 +404,10 @@ async function applyReplayInputs(until: number) {
         recordInput({ ...input, steps: [] });
         await printOneChar();
         break;
+      case "press":
+        recordInput({ ...input, steps: [] });
+        pressKey(input.char);
+        break;
       case "key":
         break;
     }
@@ -433,6 +438,12 @@ async function replayUpToNextCpuEvent() {
   await waitForReplayThreads(cpuEventCount + 0.5);
 }
 
+/** La tecla llega al puerto del teclado, donde la CPU la lee con IN. */
+function pressKey(char: string) {
+  simulator.devices.keyboard.press(Byte.fromChar(char));
+  showKeyPressed(char);
+}
+
 /**
  * Durante la reproducción, la CPU pide una tecla: se usa la que el alumno había
  * ingresado en ese momento, sin esperar.
@@ -440,16 +451,8 @@ async function replayUpToNextCpuEvent() {
 export function replayKeyboardInput() {
   const input = replayState?.keys.shift();
   if (!input || input.kind !== "key") return;
-  store.set(lastKeyAtom, input.char);
-  const result = simulator.devices.keyboard.readChar(Byte.fromChar(input.char));
-  if (result && typeof result === "object" && Symbol.iterator in result) {
-    // Como la primera vez, el teclado responde mientras la CPU todavía procesa
-    // el evento que pidió la tecla
-    replayAllowed = Math.max(replayAllowed, cpuEventCount);
-    startReplayThread(result as EventGenerator, input);
-  } else {
-    recordInput({ ...input, steps: [] });
-  }
+  recordInput({ ...input, steps: [] });
+  pressKey(input.char);
 }
 
 function finishReplay() {
@@ -786,7 +789,7 @@ function resetState(state: ComputerState, clearRegisters = false) {
   resetLedsState(state);
   resetPrinterState(state);
   resetScreenState(state);
-  store.set(lastKeyAtom, "");
+  resetKeyboardState(state);
   resetSwitchesState(state);
   resetTrafficLightState(state);
   resetSevenSegmentState(state);
@@ -821,9 +824,12 @@ let fetchStageCounter = 0;
 let executeStageCounter = 0;
 let messageReadWrite = "";
 
+/** Cómo se nombra en el paso a paso el módulo que eligió el Chip select: el PIO o cualquier otro. */
+let selectedIOModule: "PIO" | "E/S" = "E/S";
+
 /** El módulo de E/S ya recibió el byte que mandó OUT (último paso de la instrucción). */
 function isIOWriteDone(type: string): boolean {
-  return /^(?:(?:pio|pic|timer|handshake|dma):write\.ok|(?:trafficLight|sevenSegment|pixelDisplay|screen):update)$/.test(
+  return /^(?:(?:pio|pic|timer|handshake|dma):write\.ok|(?:trafficLight|sevenSegment|pixelDisplay|screen):update|keyboard:write\.ok)$/.test(
     type,
   );
 }
@@ -2101,7 +2107,9 @@ async function executeThread(
         } else if (isMulDivInstruction()) {
           handleMulDivStep(event.value as any, status.until === "cycle-change");
         } else {
-          if (event.value.type === "cpu:rd.on" && executeStageCounter > 1) {
+          if (event.value.type === "bus:io.selected") {
+            selectedIOModule = event.value.chip === "pio" ? "PIO" : "E/S";
+          } else if (event.value.type === "cpu:rd.on" && executeStageCounter > 1) {
             messageReadWrite = "Ejecución: MBR ← read(Memoria[MAR])";
             lastMemoryOperationWasWrite = false; // Es una operación de lectura
           } else if (event.value.type === "cpu:wr.on") {
@@ -3664,7 +3672,7 @@ async function executeThread(
               messageReadWrite = "Ejecución: MBR ← read(Memoria[MAR])";
             }
             if (currentInstructionName === "IN") {
-              messageReadWrite = "Ejecución: MBR ← read(PIO[MAR])";
+              messageReadWrite = `Ejecución: MBR ← read(${selectedIOModule}[MAR])`;
             }
             // Para INT, establecer mensajes de lectura o escritura según el executeStageCounter
             // Solo establecer escritura en los pasos específicos donde realmente se escribe en memoria
@@ -3941,7 +3949,7 @@ async function executeThread(
               // no mostrar mensaje, no pausar, ni contabilizar ciclo porque cpu:register.update ya manejará todo
               (executeStageCounter === 3 &&
                 currentInstructionName === "IN" &&
-                messageReadWrite === "Ejecución: MBR ← read(PIO[MAR])")
+                messageReadWrite === `Ejecución: MBR ← read(${selectedIOModule}[MAR])`)
             ) {
               ContinuarSinGuardar = true;
               console.log("🔄 ContinuarSinGuardar establecido a true - condición cumplida");
@@ -4817,19 +4825,17 @@ async function dispatch(...args: Action) {
     }
 
     case "keyboard.sendChar": {
-      if (status.type !== "running" || !status.waitingForInput) return invalidAction();
-
-      // Save read character
-      const record = recordInput({ at: replayClock(), steps: [], kind: "key", char: args[1] });
-      const result = simulator.devices.keyboard.readChar(Byte.fromChar(args[1]));
-
-      // Si readChar devuelve un generador (PIOKeyboard), ejecutarlo
-      if (result && typeof result === "object" && Symbol.iterator in result) {
-        startThread(result as EventGenerator, false, false, record);
+      if (status.type !== "running" || !simulator.devices.keyboard.connected()) {
+        return invalidAction();
       }
 
-      store.set(lastKeyAtom, args[1]);
-      store.set(simulationAtom, { ...status, waitingForInput: false });
+      // Si el programa todavía no la pidió, la tecla queda en el puerto
+      const kind = status.waitingForInput ? "key" : "press";
+      recordInput({ at: replayClock(), steps: [], kind, char: args[1] });
+      pressKey(args[1]);
+      if (status.waitingForInput) {
+        store.set(simulationAtom, { ...status, waitingForInput: false });
+      }
       return;
     }
 
@@ -4968,13 +4974,14 @@ export function useSimulation() {
         settings.trafficLight ||
         settings.sevenSegment ||
         settings.screen ||
+        settings.keyboard ||
         settings.pixelDisplay ||
         settings.dma,
 
       // El Timer y el reloj van con el PIC, salvo que el programa no los use (ver simple-view.ts)
       clock: settings.pic && (settings.timer ?? true),
       f10: false,
-      keyboard: settings.keyboard && settings.pio !== "switches-and-leds",
+      keyboard: settings.keyboard,
       handshake: settings.handshake,
       leds: settings.pio === "switches-and-leds",
       pic: settings.pic,

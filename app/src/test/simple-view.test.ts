@@ -67,6 +67,18 @@ describe("vista simple", () => {
     expect(screen("INT 6\nHLT")).toBe(false);
   });
 
+  it("muestra el teclado con INT 6, si el programa lee su puerto o si usa IRQ1", () => {
+    const keyboard = (source: string) => {
+      const program = assemble(source);
+      if (!program.success) throw new Error("No se pudo ensamblar");
+      return detectProgramNeeds(program.instructions).keyboard;
+    };
+    expect(keyboard("INT 6\nHLT")).toBe(true);
+    expect(keyboard("IN AL, 53h\nHLT")).toBe(true);
+    expect(keyboard("OUT 25h, AL\nHLT")).toBe(true);
+    expect(keyboard("INT 7\nHLT")).toBe(false);
+  });
+
   it("une la lista en castellano", () => {
     expect(joinSpanish([])).toBe("");
     expect(joinSpanish(["PIC"])).toBe("PIC");
