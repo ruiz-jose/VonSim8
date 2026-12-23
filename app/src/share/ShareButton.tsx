@@ -3,6 +3,7 @@ import { useAtomValue } from "jotai";
 import { useCallback, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { barButton } from "@/editor/bar-button";
 import { useSyntax } from "@/lib/settings";
 import { toast } from "@/lib/toast";
 import { activeMissionIdAtom, currentCode, findMission } from "@/missions/state";
@@ -29,10 +30,10 @@ export function ShareButton() {
         data-testid="share-button"
         onClick={() => setProgram(currentCode())}
         title="Compartir con un código QR o un enlace"
-        className="flex items-center gap-1.5 rounded-lg border border-stone-600 px-2 py-1 text-xs font-medium text-stone-200 transition-colors hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-mantis-500"
+        className={barButton}
       >
-        <span className="icon-[lucide--qr-code] size-4" />
-        <span className="max-sm:sr-only">Compartir</span>
+        <span className="icon-[lucide--qr-code] size-4 shrink-0" aria-hidden />
+        <span className="editor-bar-label">Compartir</span>
       </button>
       {program !== null && <ShareDialog program={program} onClose={close} />}
     </>

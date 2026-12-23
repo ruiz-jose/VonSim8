@@ -10,20 +10,23 @@ import {
   highlightSpecialChars,
   keymap,
   lineNumbers,
+  placeholder,
 } from "@codemirror/view";
 import { vscodeKeymap } from "@replit/codemirror-vscode-keymap";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
 
-import { isPhone, usePhone } from "@/hooks/usePhone";
+import { usePhone } from "@/hooks/usePhone";
 import { useEditorFontSize } from "@/lib/settings";
 import { MissionCard } from "@/missions/MissionCard";
 
+import { ActionBar } from "./ActionBar";
 import { explainLines } from "./explain";
 import { getSavedProgram, syncStatePlugin } from "./files";
 import { KeyBar } from "./key-bar/KeyBar";
 import { trackCursor } from "./key-bar/state";
 import { lineHighlightField, readOnly } from "./methods";
+import { programStyle } from "./program-style";
 import { StatusBar } from "./StatusBar";
 import { VonSim } from "./vonsim";
 
@@ -45,6 +48,8 @@ export function Editor({ className }: { className?: string }) {
   const chosenFontSize = useEditorFontSize();
   // Con menos de 16 px, el iPhone agranda la página al tocar el editor
   const fontSize = isMobile ? Math.max(chosenFontSize, 16) : chosenFontSize;
+
+  const lineHeight = isMobile ? 1.4 : 1.6;
 
   const ref = useCallback((node: HTMLElement | null) => {
     if (!node) return;
@@ -87,8 +92,10 @@ export function Editor({ className }: { className?: string }) {
           EditorState.allowMultipleSelections.of(true),
           highlightActiveLine(),
           EditorView.updateListener.of(trackCursor),
-          // En el celular los renglones largos se parten, para no tener que correr de costado
-          isPhone() ? EditorView.lineWrapping : [],
+          // Los renglones largos siguen abajo, para no tener que correr de costado
+          EditorView.lineWrapping,
+          programStyle,
+          placeholder("Escribí tu programa acá o abrí uno desde «Ejemplos»."),
           keymap.of([
             {
               key: "Escape",
@@ -138,6 +145,16 @@ export function Editor({ className }: { className?: string }) {
     return () => window.codemirror?.destroy();
   }, [element]);
 
+  // Los renglones largos se alinean según el ancho disponible (ver styles.css)
+  useEffect(() => {
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      element.style.setProperty("--editor-width", `${Math.round(entry.contentRect.width)}px`);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+
   // Al abrirse el teclado del celular el editor se achica: que el cursor siga a la vista
   useEffect(() => {
     if (!element || !isMobile) return;
@@ -152,28 +169,27 @@ export function Editor({ className }: { className?: string }) {
   }, [element, isMobile]);
 
   return (
-    <div
-      className={clsx(
-        "flex flex-col rounded-lg border border-stone-700 bg-gradient-to-br from-stone-900 to-stone-800 shadow-xl",
-        className,
-      )}
-    >
+    <div className={clsx("flex flex-col overflow-hidden rounded-lg bg-stone-900", className)}>
+      {!isMobile && <ActionBar />}
       {/* Acostado y con el teclado abierto casi no queda alto: es para el programa */}
       <div className="contents group-data-[landscape=true]/app:group-data-[typing=true]/app:hidden">
         <MissionCard />
       </div>
       <div
         ref={ref}
-        className="min-h-0 grow overflow-auto rounded-t-lg font-mono"
-        style={{
-          fontSize: `${fontSize}px`,
-          lineHeight: 1.25,
-        }}
+        className="min-h-0 grow overflow-auto font-mono"
+        style={
+          {
+            fontSize: `${fontSize}px`,
+            lineHeight,
+            "--line-height": lineHeight,
+          } as React.CSSProperties
+        }
       />
       {isMobile && <KeyBar />}
       {/* Con el teclado del celular abierto, el lugar es para el programa */}
       <div className="shrink-0 group-data-[typing=true]/app:hidden">
-        <StatusBar />
+        {isMobile ? <ActionBar compact /> : <StatusBar />}
       </div>
     </div>
   );
