@@ -10,7 +10,7 @@ En este documento se describe la codificación binaria de cada instrucción del 
 | Procesamiento de datos   | ADD                                         | 3, 4, 5            |    2      | Suma: operando1 = operando1 + operando2                                                                 |
 |                          | SUB                                         | 6, 7, 8            |    2      | Resta: operando1 = operando1 - operando2                                                                |
 |                          | CMP                                         | 9, 10, 11          |    2      | Comparación: operando1 - operando2 (no modifica el destino)                                             |
-| Control de flujo         | JMP / Jxx / CALL / INT                      | 12 (INT: 1)        |    1      | Saltos incondicionales JMP, condicionales Jxx, llamada a subrutina CALL, llamada de interrupción INT    |
+| Control de flujo         | JMP / Jxx / CALL / INT                      | 12                 |    1      | Saltos incondicionales JMP, condicionales Jxx, llamada a subrutina CALL, llamada de interrupción INT    |
 | Gestión de flujo         | HLT / RET / IRET / CLI / STI                | 13                 |    0      | Detener CPU (HLT), retorno de subrutina (RET), retorno de interrupción (IRET), gestión de interrupciones (CLI/STI) |
 | Manejo de pila y E/S     | OUT / IN / PUSH / POP                       | 14                 |    2      | Enviar a puerto (OUT), recibir de puerto (IN), poner en la pila (PUSH), retirar de la pila (POP)        |
 | Miscelánea               | AND / OR / XOR / NOT / NEG / INC / DEC      | 15                 |    1-2    | Operaciones lógicas y aritméticas: AND, OR, XOR, NOT, NEG, incremento (INC), decremento (DEC)           |
@@ -95,7 +95,7 @@ A continuación se muestran las combinaciones posibles para cada instrucción bi
 | 12  | `JO M`             | Salta si O=1: `IP` ← `Dirección`                            | `1100 1000 MMMMMMMM`   |
 | 12  | `JNO M`            | Salta si O=0: `IP` ← `Dirección`                            | `1100 1001 MMMMMMMM`   |
 | 12  | `CALL M`           | Llama a subrutina: apila IP y salta a `Dirección`           | `1100 1010 MMMMMMMM`   |
-| 1   | `INT M`            | Ejecuta interrupción: salta a rutina en `Dirección`         | `0001 1010 MMMMMMMM`   |
+| 12  | `INT N`            | Llama a la rutina de la interrupción número `N`             | `1100 1011 NNNNNNNN`   |
 
 ## Instrucciones sin operandos
 
@@ -120,12 +120,12 @@ A continuación se muestran las combinaciones posibles para cada instrucción bi
 
 ## Multiplicación y división
 
-`MUL` y `DIV` ocupan un byte y usan códigos que el resto de las instrucciones dejaba libres. `AL` y `DL` son implícitos: el único operando es el registro `Rx`, con los mismos códigos que en el resto de las instrucciones.
+`MUL` y `DIV` ocupan un byte y usan los códigos libres del grupo 13. `AL` y `DL` son implícitos: el único operando es el registro `Rx`, con los mismos códigos que en el resto de las instrucciones.
 
 | Instrucción | Acción                                                       | Codificación |
 | ----------- | ------------------------------------------------------------ | ------------ |
-| `MUL Rx`    | `DL:AL` ← `AL` × `Rx`                                        | `1110 01Rx`  |
-| `DIV Rx`    | `AL` ← cociente de `AL` ÷ `Rx`, `DL` ← resto (si `Rx` = 0, interrupción 0) | `1110 10Rx`  |
+| `MUL Rx`    | `DL:AL` ← `AL` × `Rx`                                        | `1101 10Rx`  |
+| `DIV Rx`    | `AL` ← cociente de `AL` ÷ `Rx`, `DL` ← resto (si `Rx` = 0, interrupción 0) | `1101 11Rx`  |
 
 ## Instrucciones sin código único de operación
 

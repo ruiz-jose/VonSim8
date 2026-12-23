@@ -21,8 +21,8 @@ const ALLOWED: readonly ByteRegister[] = ["AL", "BL", "CL", "DL"];
  * (AL, BL, CL o DL). AL y DL se usan de forma implícita.
  *
  * Codificación (1 byte):
- * - MUL: `1110 01Rx`
- * - DIV: `1110 10Rx`
+ * - MUL: `1101 10Rx`
+ * - DIV: `1101 11Rx`
  *
  * ---
  * This class is: MUTABLE
@@ -42,7 +42,7 @@ export class MulDivInstruction extends InstructionStatement {
   readonly length = 1;
 
   toBytes(): Uint8Array {
-    const base = this.instruction === "MUL" ? 0b1110_0100 : 0b1110_1000;
+    const base = this.instruction === "MUL" ? 0b1101_1000 : 0b1101_1100;
     return new Uint8Array([base | (registerToBits(this.register) & 0b11)]);
   }
 

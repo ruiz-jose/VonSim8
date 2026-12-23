@@ -9,11 +9,11 @@ function bytesOf(line: string) {
 }
 
 describe("MUL y DIV", () => {
-  it("se codifican en un byte: MUL 1110 01Rx, DIV 1110 10Rx", () => {
-    expect(bytesOf("MUL AL")).toEqual([0b1110_0100]);
-    expect(bytesOf("MUL BL")).toEqual([0b1110_0101]);
-    expect(bytesOf("MUL DL")).toEqual([0b1110_0111]);
-    expect(bytesOf("DIV CL")).toEqual([0b1110_1010]);
+  it("se codifican en un byte: MUL 1101 10Rx, DIV 1101 11Rx", () => {
+    expect(bytesOf("MUL AL")).toEqual([0b1101_1000]);
+    expect(bytesOf("MUL BL")).toEqual([0b1101_1001]);
+    expect(bytesOf("MUL DL")).toEqual([0b1101_1011]);
+    expect(bytesOf("DIV CL")).toEqual([0b1101_1110]);
   });
 
   it.each(["MUL 5", "DIV [BL]", "MUL AL, BL", "DIV AX"])(

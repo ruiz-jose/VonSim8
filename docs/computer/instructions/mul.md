@@ -33,7 +33,7 @@ Después de la búsqueda, la ejecución es un solo paso:
 
 ## Codificación
 
-`1110_01Rx`
+`1101_10Rx`
 
 `Rx`: índice del registro (2 bits).
 

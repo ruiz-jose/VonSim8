@@ -14,4 +14,4 @@ Utiliza el mismo mecanismo de vector de interrupciones que las interrupciones po
 
 ## Codificación
 
-`00011010`, _número de interrupción_
+`1100_1011`, _número de interrupción_

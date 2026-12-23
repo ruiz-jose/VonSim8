@@ -66,17 +66,17 @@ export class IOInstruction extends InstructionStatement {
     const bytes: number[] = [];
 
     const opcodes: Record<IOInstructionName, number> = {
-      IN: 0b1101_10_00,
-      OUT: 0b1101_11_00,
+      OUT: 0b1110_0000,
+      IN: 0b1110_0010,
     };
     bytes[0] = opcodes[this.instruction];
 
-    if (this.operation.size === 16) bytes[0] |= 1;
+    // Con AX (16 bits) se usan los códigos 1110 11xx, que quedan libres
+    if (this.operation.size === 16) bytes[0] |= 0b1100;
 
     if (this.operation.port === "fixed") {
+      bytes[0] |= 1;
       bytes[1] = this.operation.address.value;
-    } else {
-      bytes[0] |= 0b10;
     }
 
     return new Uint8Array(bytes);

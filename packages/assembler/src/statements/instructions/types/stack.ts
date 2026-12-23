@@ -45,8 +45,8 @@ export class StackInstruction extends InstructionStatement {
    */
   toBytes(): Uint8Array {
     const opcodes: Record<StackInstructionName, number> = {
-      PUSH: 0b1101_00_00,
-      POP: 0b1101_01_00,
+      PUSH: 0b1110_01_00,
+      POP: 0b1110_10_00,
     };
 
     let byte = opcodes[this.instruction];

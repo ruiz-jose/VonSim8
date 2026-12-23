@@ -48,12 +48,12 @@ export class ZeroaryInstruction extends InstructionStatement {
     const opcodes: Record<ZeroaryInstructionName, number> = {
       PUSHF: 0b0111_0000,
       POPF: 0b0111_1000,
-      RET: 0b0011_0011,
-      CLI: 0b1110_0010,
-      STI: 0b1110_0011,
-      IRET: 0b1110_0001,
+      HLT: 0b1101_0000,
+      RET: 0b1101_0001,
+      IRET: 0b1101_0010,
+      CLI: 0b1101_0011,
+      STI: 0b1101_0100,
       NOP: 0b1111_0000,
-      HLT: 0b1111_0001,
     };
     return new Uint8Array([opcodes[this.instruction]]);
   }

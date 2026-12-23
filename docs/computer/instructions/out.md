@@ -15,8 +15,8 @@ _fuente_ puede ser `AL`, y luego se escribirá en el puerto el valor de `AL`.
 ## Codificación
 
 - Puerto fijo  
-  `0101010w`, _puerto_
+  `1110_0001`, _puerto_
 - Puerto variable  
-  `0101011w`
+  `1110_0000`
 
 

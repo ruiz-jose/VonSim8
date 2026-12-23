@@ -15,7 +15,7 @@ _dest_ puede ser `AL`, se leerá del puerto y se almacenará en `AL`.
 ## Codificación
 
 - Puerto fijo  
-  `0101000w`, _puerto_
+  `1110_0011`, _puerto_
 - Puerto variable  
-  `0101001w`
+  `1110_0010`
 
