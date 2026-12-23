@@ -35,32 +35,25 @@ const keyboardShortcuts: Shortcut[] = [
 
   // Editor
   { key: "Ctrl+S", description: "Guardar archivo", category: "Editor" },
+  { key: "Ctrl+Shift+S", description: "Guardar como", category: "Editor" },
   { key: "Ctrl+O", description: "Abrir archivo", category: "Editor" },
-  { key: "Ctrl+N", description: "Nuevo archivo", category: "Editor" },
   { key: "Ctrl+Z", description: "Deshacer", category: "Editor" },
   { key: "Ctrl+Y", description: "Rehacer", category: "Editor" },
   { key: "Ctrl+F", description: "Buscar", category: "Editor" },
-  { key: "Ctrl+H", description: "Reemplazar", category: "Editor" },
   { key: "Tab", description: "Indentar", category: "Editor" },
   { key: "Shift+Tab", description: "Desindentar", category: "Editor" },
 
   // Navegación
   { key: "F1", description: "Mostrar atajos de teclado", category: "Navegación" },
-  { key: "F2", description: "Abrir configuración", category: "Navegación" },
-  { key: "F3", description: "Buscar en el código", category: "Navegación" },
   { key: "F5", description: "Actualizar página", category: "Navegación" },
 
   // Interfaz
   { key: "Escape", description: "Cerrar diálogos", category: "Interfaz" },
-  { key: "Ctrl+Shift+P", description: "Paleta de comandos", category: "Interfaz" },
-  { key: "Ctrl+B", description: "Mostrar/ocultar barra lateral", category: "Interfaz" },
-  { key: "Ctrl+J", description: "Mostrar/ocultar terminal", category: "Interfaz" },
 
   // Zoom y vista
   { key: "Ctrl++", description: "Zoom in", category: "Vista" },
   { key: "Ctrl+-", description: "Zoom out", category: "Vista" },
   { key: "Ctrl+0", description: "Resetear zoom", category: "Vista" },
-  { key: "Ctrl+Shift+Z", description: "Zoom a la selección", category: "Vista" },
 
   // Desarrollo
   { key: "F12", description: "Herramientas de desarrollador", category: "Desarrollo" },

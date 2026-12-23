@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useAtom, useSetAtom } from "jotai";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 import {
   DropdownMenu,
@@ -42,6 +42,9 @@ declare global {
   }
 }
 
+/** Cerrar la ventana de archivos sin elegir nada no es un error. */
+const isCancel = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
+
 const supportsNativeFileSystem = "showSaveFilePicker" in window;
 
 /** Abrir, guardar y saber si hay cambios sin guardar. */
@@ -78,6 +81,7 @@ function useProgramFile() {
         });
       }
     } catch (error) {
+      if (isCancel(error)) return;
       console.error(error);
       toast({ title: translate("editor.files.open-error"), variant: "error" });
     }
@@ -159,6 +163,7 @@ function useProgramFile() {
           toast({ title: "Archivo guardado", variant: "info" });
         }
       } catch (error) {
+        if (isCancel(error)) return;
         console.error(error);
         toast({ title: translate("editor.files.save-error"), variant: "error" });
       }
@@ -177,6 +182,27 @@ function useProgramFile() {
       URL.revokeObjectURL(href);
     }
   }, [fileHandle, setFileHandle, setLastSavedProgram, translate]);
+
+  // Atajos: Ctrl+O abre, Ctrl+S guarda (o "guardar como" si no hay archivo) y Ctrl+Shift+S
+  // guarda como. En Mac, con Cmd.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const isOpen = key === "o" && !event.shiftKey;
+      if (!isOpen && key !== "s") return;
+      // Que el navegador no abra ni guarde la página
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat) return;
+      if (isOpen) void openFileFromPC();
+      else if (fileHandle && !event.shiftKey) void saveFile();
+      else void saveFileAs();
+    };
+    // En la fase de captura, antes que los atajos del editor
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [fileHandle, openFileFromPC, saveFile, saveFileAs]);
 
   return { fileHandle, unsavedChanges, openFileFromPC, openExample, saveFile, saveFileAs };
 }
