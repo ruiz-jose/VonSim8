@@ -92,6 +92,16 @@ export const english = {
       out: "Zoom out",
       fit: "Fit to view",
     },
+    view: {
+      label: "Part to show",
+      all: "All",
+      cpu: "CPU",
+      memory: "Memory",
+      devices: "I/O",
+      fullscreen: "Full screen",
+      "exit-fullscreen": "Exit full screen",
+      rotate: "Rotate your phone to see it larger",
+    },
   },
 
   computer: {

@@ -3,8 +3,9 @@ import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import { createStore } from "jotai";
 import { Provider as JotaiProvider } from "jotai/react";
-import { useMedia } from "react-use";
 import { describe, expect, it, vi } from "vitest";
+
+import { LANDSCAPE_QUERY, PORTRAIT_QUERY } from "@/hooks/usePhone";
 
 import App from "./App";
 // Eliminada referencia a NotificationProvider
@@ -30,12 +31,6 @@ vi.mock("@/hooks/usePWAUpdate", () => ({
 vi.mock("virtual:pwa-register/react", () => ({
   useRegisterSW: () => ({}),
 }));
-vi.mock("react-use", async importOriginal => {
-  const actual = await importOriginal();
-  return Object.assign({}, actual, {
-    useMedia: vi.fn(),
-  });
-});
 
 // Wrapper con providers necesarios
 const TestWrapper = ({ children }: { children: React.ReactNode }) => {
@@ -43,21 +38,39 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => {
   return <JotaiProvider store={store}>{children}</JotaiProvider>;
 };
 
+/** Simula la pantalla que cumple esa consulta (null: la compu). */
+function setScreen(matching: string | null) {
+  vi.mocked(window.matchMedia).mockImplementation(
+    query =>
+      ({
+        matches: query === matching,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
+  );
+}
+
 describe("App layout", () => {
   it("renders DesktopLayout on large screens", () => {
-    const useMediaMock = vi.mocked(useMedia);
-    useMediaMock.mockReturnValue(false); // no es móvil
+    setScreen(null);
     render(<App />, { wrapper: TestWrapper });
     expect(screen.getByTestId("header")).toBeInTheDocument();
     // Puedes agregar más asserts para DesktopLayout
   });
 
   it("renders MobileLayout on small screens", () => {
-    const useMediaMock = vi.mocked(useMedia);
-    useMediaMock.mockReturnValue(true); // es móvil
+    setScreen(PORTRAIT_QUERY);
     render(<App />, { wrapper: TestWrapper });
     expect(screen.getByTestId("header")).toBeInTheDocument();
     expect(screen.getByTestId("footer")).toBeInTheDocument();
     // Puedes agregar más asserts para MobileLayout
+  });
+
+  it("deja la pantalla para el diagrama con el celular acostado", () => {
+    setScreen(LANDSCAPE_QUERY);
+    render(<App />, { wrapper: TestWrapper });
+    expect(screen.getByTestId("app-container")).toHaveAttribute("data-landscape", "true");
+    expect(screen.queryByTestId("footer")).not.toBeInTheDocument();
   });
 });

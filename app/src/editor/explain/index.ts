@@ -2,6 +2,7 @@ import { forEachDiagnostic } from "@codemirror/lint";
 import { type EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
 import { EditorView, hoverTooltip, keymap, showTooltip, type Tooltip } from "@codemirror/view";
 
+import { isPhone } from "@/hooks/usePhone";
 import { getSettings } from "@/lib/settings";
 
 import { explainLine } from "./explain";
@@ -85,7 +86,7 @@ const touchHandlers = EditorView.domEventHandlers({
     if (event.pointerType !== "touch" || !enabled()) return false;
     // En el celular, tocar una línea abre el teclado y la ficha taparía las
     // teclas: ahí se pide con el botón de la fila de teclas (explainAtCursor)
-    if (!view.state.readOnly && window.matchMedia("(max-width: 640px)").matches) {
+    if (!view.state.readOnly && isPhone()) {
       if (view.state.field(pinnedTooltip) !== null) view.dispatch({ effects: pin.of(null) });
       return false;
     }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { cycleAtom, registerAtoms } from "@/computer/cpu/state";
 import { dataAddressesAtom } from "@/computer/memory/state";
 import { useSimulation } from "@/computer/simulation";
+import { usePhone } from "@/hooks/usePhone";
 import { useTranslate } from "@/lib/i18n";
 
 import { charFromPhysicalKey, keyCode, keyName, popupMinimizedAtom } from "./state";
@@ -111,6 +112,7 @@ export function KeyboardPopup({ className }: { className?: string }) {
   // El tamaño de las teclas depende del ancho disponible, no de la ventana: el
   // panel de la computadora se puede achicar.
   const [compact, setCompact] = useState(false);
+  const landscape = usePhone() === "landscape";
   const widthRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = widthRef.current;
@@ -139,7 +141,9 @@ export function KeyboardPopup({ className }: { className?: string }) {
           data-testid="keyboard-popup"
           data-waiting={waiting}
         >
-          <div className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
+          <div
+            className={clsx("flex items-center gap-3 px-3 sm:px-4", landscape ? "py-1" : "py-2.5")}
+          >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-mantis-700 text-white">
               <span className="icon-[lucide--keyboard] size-6" aria-hidden="true" />
             </span>
@@ -156,7 +160,9 @@ export function KeyboardPopup({ className }: { className?: string }) {
                     {destination
                       ? translate("computer.keyboard-popup.destination", destination)
                       : translate("messages.keyboard-input-description")}
-                    {!compact && ` ${translate("computer.keyboard-popup.own-keyboard")}`}
+                    {!compact &&
+                      !landscape &&
+                      ` ${translate("computer.keyboard-popup.own-keyboard")}`}
                   </p>
                 </>
               )}

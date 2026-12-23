@@ -14,8 +14,8 @@ import {
 import { vscodeKeymap } from "@replit/codemirror-vscode-keymap";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
-import { useMedia } from "react-use";
 
+import { isPhone, usePhone } from "@/hooks/usePhone";
 import { useEditorFontSize } from "@/lib/settings";
 import { MissionCard } from "@/missions/MissionCard";
 
@@ -41,7 +41,7 @@ import { VonSim } from "./vonsim";
 
 export function Editor({ className }: { className?: string }) {
   const [element, setElement] = useState<HTMLElement>();
-  const isMobile = useMedia("(max-width: 640px)");
+  const isMobile = usePhone() !== null;
   const chosenFontSize = useEditorFontSize();
   // Con menos de 16 px, el iPhone agranda la página al tocar el editor
   const fontSize = isMobile ? Math.max(chosenFontSize, 16) : chosenFontSize;
@@ -88,7 +88,7 @@ export function Editor({ className }: { className?: string }) {
           highlightActiveLine(),
           EditorView.updateListener.of(trackCursor),
           // En el celular los renglones largos se parten, para no tener que correr de costado
-          window.matchMedia?.("(max-width: 640px)")?.matches ? EditorView.lineWrapping : [],
+          isPhone() ? EditorView.lineWrapping : [],
           keymap.of([
             {
               key: "Escape",
@@ -158,7 +158,10 @@ export function Editor({ className }: { className?: string }) {
         className,
       )}
     >
-      <MissionCard />
+      {/* Acostado y con el teclado abierto casi no queda alto: es para el programa */}
+      <div className="contents group-data-[landscape=true]/app:group-data-[typing=true]/app:hidden">
+        <MissionCard />
+      </div>
       <div
         ref={ref}
         className="min-h-0 grow overflow-auto rounded-t-lg font-mono"
