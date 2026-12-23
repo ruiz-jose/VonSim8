@@ -93,6 +93,16 @@ export const spanish: Locale = {
       out: "Alejar",
       fit: "Ajustar a la vista",
     },
+    view: {
+      label: "Qué parte ver",
+      all: "Todo",
+      cpu: "CPU",
+      memory: "Memoria",
+      devices: "E/S",
+      fullscreen: "Pantalla completa",
+      "exit-fullscreen": "Salir de pantalla completa",
+      rotate: "Girá el celular para verlo más grande",
+    },
   },
 
   computer: {

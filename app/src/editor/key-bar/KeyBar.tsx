@@ -92,12 +92,12 @@ export function KeyBar() {
       data-testid="key-bar"
       // Sin esto, tocar una tecla le saca el foco al editor y se cierra el teclado
       onMouseDown={event => event.preventDefault()}
-      className="shrink-0 select-none border-t border-stone-600 bg-stone-900 py-1.5"
+      className="shrink-0 select-none border-t border-stone-600 bg-stone-900 py-1.5 group-data-[landscape=true]/app:flex"
     >
       <div
         ref={rowRef}
         data-testid="key-suggestions"
-        className="flex h-11 gap-1.5 overflow-x-auto px-1.5 [scrollbar-width:none]"
+        className="flex h-11 gap-1.5 overflow-x-auto px-1.5 [scrollbar-width:none] group-data-[landscape=true]/app:min-w-0 group-data-[landscape=true]/app:flex-1"
       >
         {keys.map(key => (
           <button
@@ -122,7 +122,7 @@ export function KeyBar() {
           </button>
         )}
       </div>
-      <div className="mt-1.5 grid grid-cols-8 gap-1.5 px-1.5">
+      <div className="mt-1.5 grid grid-cols-8 gap-1.5 px-1.5 group-data-[landscape=true]/app:mt-0 group-data-[landscape=true]/app:w-[55%] group-data-[landscape=true]/app:shrink-0">
         <SymbolKey label="Deshacer" onPress={() => edit(undo)}>
           <span className="icon-[lucide--undo-2] size-5" />
         </SymbolKey>

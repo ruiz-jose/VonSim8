@@ -2,6 +2,7 @@
 
 ### 23 de diciembre de 2026
 
+- Con el celular acostado, el diagrama completo ocupa casi toda la pantalla, con los botones de ejecución a la derecha. Se puede acercar a la CPU, la memoria o la E/S con un toque, y usar la pantalla completa donde el navegador lo permite.
 - Nuevo botón «Compartir» en la barra del editor: muestra un código QR para proyectar en clase, y al escanearlo se abre en el celular el mismo programa, ejemplo o misión. También se puede copiar el enlace. No hace falta cuenta ni servidor, porque el programa viaja dentro del enlace.
 - Al escribir en el celular aparece una fila de teclas arriba del teclado: sugiere las instrucciones, los registros y las variables del programa que pueden ir donde está el cursor, y tiene a mano la coma, los corchetes y los demás símbolos.
 

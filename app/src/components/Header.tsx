@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import clsx from "clsx";
 import { useAtom, useAtomValue } from "jotai";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { useMedia } from "react-use";
 
 import { Controls } from "@/components/Controls";
 import { firstStepsOpenAtom } from "@/components/FirstStepsTour";
@@ -15,6 +14,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { phaseOfCpu, phaseText } from "@/computer/cpu/cycle-phase";
 import { cycleAtom } from "@/computer/cpu/state";
 import { useSimulation } from "@/computer/simulation";
+import { usePhone } from "@/hooks/usePhone";
 import { LearningCenter } from "@/learning/LearningCenter";
 import { learningOpenAtom } from "@/learning/state";
 import { useTranslate } from "@/lib/i18n";
@@ -296,7 +296,7 @@ export const Header = memo(() => {
   const { status } = useSimulation();
   const { handleShowTour, handleShowFirstSteps } = useTourControl();
   // En el celular los controles van abajo (RunBar, en App) y acá queda lugar para el estado
-  const isPhone = useMedia("(max-width: 640px)");
+  const isPhone = usePhone() !== null;
 
   // Detectar diferentes tamaños de pantalla para mejor responsividad
   const [screenSize, setScreenSize] = useState<"mobile" | "compact" | "tablet" | "desktop">(
