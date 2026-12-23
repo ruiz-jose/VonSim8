@@ -357,40 +357,6 @@ fila:   MOV AL, [BL]     ; lee una fila del dibujo
         HLT`,
   },
   {
-    nombre: "Dibujar a Super Mario",
-    filename: "pixel_mario.asm",
-    contenido: `; Ejemplo guiado: Super Mario, con un color distinto en cada parte
-;
-; El color del puerto 78h vale para las filas que se escriben después.
-; Por eso, antes de dibujar cada fila, el programa cambia el color.
-; La tabla "mario" guarda dos bytes por fila: el color y los píxeles.
-;
-; Ejecutalo con F4 y mirá cómo cambia COLOR antes de cada fila.
-; Probá cambiar el 1 de la gorra y la remera por un 2: ¿quién aparece?
-
-mario   DB 1, 00111100b  ; gorra: rojo
-        DB 1, 11111111b
-        DB 3, 01011010b  ; cara: amarillo, con dos huecos para los ojos
-        DB 3, 01111110b
-        DB 1, 01111110b  ; remera: rojo
-        DB 4, 01111110b  ; pantalón: azul
-        DB 4, 01100110b
-        DB 3, 11100111b  ; zapatos: amarillo
-
-        MOV BL, OFFSET mario ; BL apunta al color de la primera fila
-        MOV DL, 70h      ; DL tiene el puerto de la primera fila
-fila:   MOV AL, [BL]     ; lee el color
-        OUT 78h, AL      ; lo elige
-        ADD BL, 1        ; pasa a los píxeles de esa fila
-        MOV AL, [BL]     ; los lee
-        OUT DL, AL       ; ¡dibuja la fila con ese color!
-        ADD BL, 1        ; siguiente fila en la memoria
-        ADD DL, 1        ; siguiente puerto
-        CMP DL, 78h      ; ¿ya se dibujaron las 8 filas?
-        JNZ fila
-        HLT`,
-  },
-  {
     nombre: "Un corazón que late",
     filename: "pixel_corazon.asm",
     contenido: `; Ejemplo guiado: una animación en la pantalla de píxeles
