@@ -76,7 +76,7 @@ Si el divisor es cero, siguen los pasos de la interrupción 0:
 
 ## Codificación
 
-`1110_10Rx`
+`1101_11Rx`
 
 `Rx`: índice del registro (2 bits).
 

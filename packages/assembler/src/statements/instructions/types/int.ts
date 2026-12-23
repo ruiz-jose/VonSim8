@@ -42,7 +42,7 @@ export class IntInstruction extends InstructionStatement {
    * @see https://vonsim.github.io/docs/reference/codification/
    */
   toBytes(): Uint8Array {
-    return new Uint8Array([0b0001_1010, this.value.unsigned]);
+    return new Uint8Array([0b1100_1011, this.value.unsigned]);
   }
 
   /**

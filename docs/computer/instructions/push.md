@@ -14,7 +14,7 @@ _fuente_ solo puede ser un registro de 16 bits (ver [tipos de operandos](../asse
 
 ## Codificación
 
-`011000Ry`
+`1110_01Ry`
 
 `Ry`: Índices de registros, número entre `0` y `3`, cada índice es de 2 bits.
 

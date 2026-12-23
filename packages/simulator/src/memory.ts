@@ -81,18 +81,18 @@ export class Memory extends Component {
     if (routines.includes(6)) {
       // Cargar la rutina INT 6 en memoria (lectura de teclado)
       const int6Bytecodes = [
-        0xd0, // C0h: push AL
-        0xd8,
+        0xe4, // C0h: push AL
+        0xe3,
         0x32, // C1h: in AL, 32h (wait_for_key) - leer estado (CA)
         0xa2,
         0x01, // C3h: cmp AL, 1 - comparar con 1 (sin tecla)
         0xc2,
         0xc1, // C5h: jnz wait_for_key
-        0xd8,
+        0xe3,
         0x30, // C7h: in AL, 30h - leer carácter (PA)
-        0x24, // CAh: mov [BL], AL
-        0xd4, // C9h: pop AL
-        0xe1, // CBh: iret
+        0x24, // C9h: mov [BL], AL
+        0xe8, // CAh: pop AL
+        0xd2, // CBh: iret
       ];
 
       const int6Address = 0xc0;
@@ -107,8 +107,8 @@ export class Memory extends Component {
       // NOTA: Los bytecodes se generan automáticamente desde cpu/index.ts
       // La rutina se ejecuta desde las instrucciones ensambladas, no desde estos bytecodes
       const int7Bytecodes = [
-        0xd3, // D0h: push DL
-        0xd2, // D1h: push CL
+        0xe7, // D0h: push DL
+        0xe6, // D1h: push CL
         0x1e,
         0xe5, // D2h: mov DL, 0E5h
         0xa2,
@@ -116,18 +116,18 @@ export class Memory extends Component {
         0xc1,
         0xe2, // D6h: jz int7_end
         0x19, // D8h: mov CL, [BL]
-        0xd1, // D9h: push BL
+        0xe5, // D9h: push BL
         0x07, // DAh: mov BL, DL
         0x26, // DBh: mov [BL], CL
-        0xd5, // DEh: pop BL
-        0x45, // DFh: inc BL
-        0x47, // E0h: inc DL
-        0x46, // E1h: dec AL
+        0xe9, // DCh: pop BL
+        0x45, // DDh: inc BL
+        0x47, // DEh: inc DL
+        0x46, // DFh: dec AL
         0xc0,
-        0xd4, // E2h: jmp int7_loop
-        0xd6, // E4h: pop CL
-        0xd7, // E5h: pop DL
-        0xe1, // E6h: iret
+        0xd4, // E0h: jmp int7_loop
+        0xea, // E2h: pop CL
+        0xeb, // E3h: pop DL
+        0xd2, // E4h: iret
       ];
 
       const int7Address = 0xd0;
