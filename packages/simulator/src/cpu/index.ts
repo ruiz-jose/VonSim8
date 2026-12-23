@@ -5,7 +5,7 @@ import { AnyByte, Byte } from "@vonsim/common/byte";
 import { Component, ComponentInit } from "../component";
 import { SimulatorError } from "../error";
 import type { EventGenerator, SimulatorEvent } from "../events";
-import { systemRoutines } from "../system-routines";
+import { systemRoutines, usedSystemRoutines } from "../system-routines";
 import type { InstructionType } from "./instructions";
 import { statementToInstruction } from "./instructions";
 import { getSyscallNumber, handleSyscall } from "./syscalls";
@@ -163,28 +163,22 @@ export class CPU extends Component {
 
     this.#instructions = new Map();
 
-    // Si el programa contiene instrucciones INT, inyectar las rutinas de sistema
-    const hasINTInstruction = options.program.instructions.some(
-      instruction => instruction.instruction === "INT",
-    );
+    // Inyectar las rutinas de sistema que llama el programa: INT 6 (lectura de
+    // teclado) e INT 7 (escritura en pantalla)
+    for (const int of usedSystemRoutines(options.program.instructions)) {
+      const result = assemble(systemRoutines[int]);
+      if (!result.success) continue;
 
-    if (hasINTInstruction) {
-      // INT 6 (lectura de teclado) e INT 7 (escritura en pantalla)
-      for (const [int, code] of Object.entries(systemRoutines)) {
-        const result = assemble(code);
-        if (!result.success) continue;
-
-        const routineStart = Math.min(...result.instructions.map(i => i.start.value));
-        for (const statement of result.instructions) {
-          const instruction = statementToInstruction(statement);
-          const address = instruction.start.value;
-          this.#instructions.set(address, instruction);
-          this.#systemRoutines.set(address, {
-            int: Number(int),
-            start: routineStart,
-            isFirst: address === routineStart,
-          });
-        }
+      const routineStart = Math.min(...result.instructions.map(i => i.start.value));
+      for (const statement of result.instructions) {
+        const instruction = statementToInstruction(statement);
+        const address = instruction.start.value;
+        this.#instructions.set(address, instruction);
+        this.#systemRoutines.set(address, {
+          int,
+          start: routineStart,
+          isFirst: address === routineStart,
+        });
       }
     }
 
@@ -211,9 +205,9 @@ export class CPU extends Component {
       const instruction = this.#instructions.get(IP.unsigned);
       const syscallNumber = getSyscallNumber(IP);
 
-      // Detectar si estamos ejecutando la rutina INT 7 (rango 0xD0-0xE4)
-      const isInINT7Range = IP.unsigned >= 0xd0 && IP.unsigned <= 0xe4;
-      this.#isExecutingINT7 = isInINT7Range;
+      // Detectar si estamos ejecutando la rutina INT 7 (sin confundirla con
+      // código del programa que ocupe esas direcciones)
+      this.#isExecutingINT7 = this.#systemRoutines.get(IP.unsigned)?.int === 7;
 
       // Si hay una instrucción en esta dirección, ejecutarla
       // incluso si es una dirección de syscall (para permitir

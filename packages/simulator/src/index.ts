@@ -154,7 +154,7 @@ type ComputerState = ReturnType<Simulator["getComputerState"]>;
 
 export type { ComputerOptions, ComputerState, EventGenerator, SimulatorEvent };
 export { SimulatorError };
-export { systemRoutines } from "./system-routines";
+export { type SystemRoutineNumber, systemRoutines, usedSystemRoutines } from "./system-routines";
 
 /**
  * CPU types.
