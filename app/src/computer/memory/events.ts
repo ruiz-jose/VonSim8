@@ -398,7 +398,7 @@ export async function handleMemoryEvent(event: SimulatorEvent<"memory:">): Promi
     }
 
     case "memory:write.screen": {
-      // Interceptar escritura en 0xE5 para mostrar el carácter en pantalla
+      // Interceptar escritura de INT 7 en la memoria de video para mostrar el carácter en pantalla
       // El evento screen:send-char será manejado automáticamente por el sistema
       // Este caso simplemente reconoce el evento sin hacer nada adicional
       // ya que el generador en memory.ts ya emite el evento necesario

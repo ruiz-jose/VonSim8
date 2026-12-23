@@ -26,6 +26,8 @@ describe("systemRoutineAddresses", () => {
     const at = (address: number) => entries.find(entry => entry.address === address);
     expect(at(0xd0)).toMatchObject({ mnemonic: "PUSH", name: "push DL" });
     expect(at(0xd4)).toMatchObject({ mnemonic: "CMP", codeLabel: "int7_loop" });
+    expect(at(0xdd)).toMatchObject({ mnemonic: "ADD", name: "add BL, 1" });
+    expect(at(0xe6)).toMatchObject({ mnemonic: "IRET" });
     // La de teclado no se carga: el programa no usa INT 6
     expect(at(0xc0)).toBeUndefined();
     expect(at(0xb0)).toBeUndefined();
