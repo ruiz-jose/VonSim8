@@ -21,8 +21,7 @@ export type MemoryOperation =
         | SimulatorError<"address-is-reserved">
         | SimulatorError<"address-out-of-range">;
     }
-  | { type: "memory:write.warning"; warning: string }
-  | { type: "memory:write.screen"; address: MemoryAddress; value: Byte<8> };
+  | { type: "memory:write.warning"; warning: string };
 
 /**
  * Memory.
@@ -104,33 +103,25 @@ export class Memory extends Component {
 
     if (routines.includes(7)) {
       // Cargar la rutina INT 7 en memoria (escritura en pantalla)
-      // NOTA: Los bytecodes se generan automáticamente desde cpu/index.ts
-      // La rutina se ejecuta desde las instrucciones ensambladas, no desde estos bytecodes
       const int7Bytecodes = [
-        0xe7, // D0h: push DL
-        0xe6, // D1h: push CL
-        0x1e,
-        0xe8, // D2h: mov DL, 0E8h
-        0xa2,
-        0x00, // D4h: cmp AL, 0 (int7_loop)
-        0xc1,
-        0xe5, // D6h: jz int7_end
-        0x19, // D8h: mov CL, [BL]
-        0xe5, // D9h: push BL
-        0x07, // DAh: mov BL, DL
-        0x26, // DBh: mov [BL], CL
-        0xe9, // DCh: pop BL
-        0x46,
-        0x01, // DDh: add BL, 1
-        0x4e,
-        0x01, // DFh: add DL, 1
-        0x72,
-        0x01, // E1h: sub AL, 1
-        0xc0,
-        0xd4, // E3h: jmp int7_loop
-        0xea, // E5h: pop CL
-        0xeb, // E6h: pop DL
-        0xd2, // E7h: iret
+        0xe6, // D0h: push CL
+        0x08, // D1h: mov CL, AL
+        0xaa, // D2h: cmp CL, 0
+        0x00,
+        0xc1, // D4h: jz int7_end
+        0xdf,
+        0x11, // D6h: mov AL, [BL]
+        0xe1, // D7h: out 52h, AL
+        0x52,
+        0x46, // D9h: add BL, 1
+        0x01,
+        0x7a, // DBh: sub CL, 1
+        0x01,
+        0xc0, // DDh: jmp int7_loop
+        0xd2,
+        0x02, // DFh: mov AL, CL
+        0xea, // E0h: pop CL
+        0xd2, // E1h: iret
       ];
 
       const int7Address = 0xd0;
@@ -222,19 +213,6 @@ export class Memory extends Component {
       };
       return false;
     }*/
-
-    // Interceptar escritura en direcciones de pantalla para mostrar el carácter automáticamente
-    // Condiciones:
-    // 1. Si estamos ejecutando INT 7 (CPU flag activo)
-    // 2. Y NO es una operación de stack (PUSH/POP detectada explícitamente)
-    // 3. Entonces mostrar el carácter en pantalla
-    const isExecutingINT7 = this.computer.cpu.isExecutingINT7();
-    const isStackOperation = this.computer.cpu.isStackOperation();
-
-    if (isExecutingINT7 && !isStackOperation && "screen" in this.computer.io) {
-      yield { type: "memory:write.screen", address: MemoryAddress.from(address), value };
-      yield* this.computer.io.screen.sendChar(value);
-    }
 
     this.#buffer.set([value.unsigned], address);
     yield { type: "memory:write.ok", address: MemoryAddress.from(address), value };

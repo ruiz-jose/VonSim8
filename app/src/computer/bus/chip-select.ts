@@ -15,6 +15,7 @@ export function isChipSelectVisible(): boolean {
       devices.handshake !== null ||
       devices.trafficLight ||
       devices.sevenSegment ||
+      devices.screen ||
       devices.pixelDisplay ||
       devices.dma,
   );

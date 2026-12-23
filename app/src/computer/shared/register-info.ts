@@ -145,6 +145,10 @@ export const registerInfo: Partial<Record<RegisterKey, RegisterInfo>> = {
     fullName: "Puerto del display",
     role: "Cada bit prende un segmento: del bit 0 (a) al bit 6 (g). El bit 7 es el punto.",
   },
+  "screen.PORT": {
+    fullName: "Puerto de la pantalla",
+    role: "Código ASCII del carácter que mandó la CPU. La pantalla lo guarda en su memoria de video y lo dibuja.",
+  },
   "pixelDisplay.ROW0": pixelRowInfo(0),
   "pixelDisplay.ROW1": pixelRowInfo(1),
   "pixelDisplay.ROW2": pixelRowInfo(2),

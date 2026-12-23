@@ -32,6 +32,7 @@ Estos son las registros de entrada/salida disponibles en el simulador, todos de 
 |   `41h`   | `STATE` | [Handshake](./handshake)                           |
 |   `50h`   |   --    | [Semáforo](../devices/traffic-light)               |
 |   `51h`   |   --    | [Display de 7 segmentos](../devices/seven-segment) |
+|   `52h`   |   --    | [Pantalla](../devices/screen)                      |
 |   `60h`   | `ORIG`  | [DMA](./dma)                                       |
 |   `61h`   | `DEST`  | [DMA](./dma)                                       |
 |   `62h`   | `CONT`  | [DMA](./dma)                                       |

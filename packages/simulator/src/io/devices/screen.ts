@@ -1,30 +1,60 @@
+import type { IOAddressLike } from "@vonsim/common/address";
 import { decimalToChar } from "@vonsim/common/ascii";
 import { Byte } from "@vonsim/common/byte";
+import type { JsonValue } from "type-fest";
 
-import { Component, ComponentInit } from "../../component";
+import type { ComponentInit } from "../../component";
 import type { EventGenerator } from "../../events";
+import { IOModule } from "../module";
+import type { SimpleOutputRegister } from "../modules/simple-outputs";
 
-export type ScreenEvent = { type: "screen:send-char"; char: Byte<8>; output: string };
+export type ScreenEvent =
+  | { type: "screen:read" }
+  | { type: "screen:read.ok"; value: Byte<8> }
+  | { type: "screen:write"; value: Byte<8> }
+  | { type: "screen:update"; value: Byte<8> }
+  | { type: "screen:send-char"; char: Byte<8>; output: string };
 
 /**
- * This component displays text on an screen, given by the CPU
- * with an `INT 7` syscall.
+ * Pantalla de texto. Es un módulo de E/S conectado directamente al bus: la CPU
+ * le envía los caracteres de a uno con OUT, y ella los guarda en su propia
+ * memoria de video y los dibuja. `INT 7` hace justamente eso con un texto.
  *
- * @see {@link https://vonsim.github.io/en/io/devices/screen}.
+ * Dirección reservada:
+ * - 52h: PORT, código ASCII del carácter
  *
  * ---
  * This class is: MUTABLE
  */
-export class Screen extends Component {
+export class Screen extends IOModule<SimpleOutputRegister> {
+  static readonly ADDRESS = 0x52;
+  /** Último valor escrito en el puerto */
+  #port: Byte<8>;
+  /** Memoria de video: el texto que se está mostrando */
   #output: string;
 
   constructor(options: ComponentInit) {
     super(options);
-    if (options.data === "unchanged" && options.previous.io.screen) {
-      this.#output = options.previous.io.screen.#output;
-    } else {
-      this.#output = "";
-    }
+    const previous = options.data === "unchanged" ? options.previous.io.screen : null;
+    this.#port = previous ? previous.#port : Byte.zero(8);
+    this.#output = previous ? previous.#output : "";
+  }
+
+  chipSelect(address: IOAddressLike): SimpleOutputRegister | null {
+    return Number(address) === Screen.ADDRESS ? "PORT" : null;
+  }
+
+  *read(): EventGenerator<Byte<8>> {
+    yield { type: "screen:read" };
+    yield { type: "screen:read.ok", value: this.#port };
+    return this.#port;
+  }
+
+  *write(_register: SimpleOutputRegister, value: Byte<8>): EventGenerator {
+    yield { type: "screen:write", value };
+    this.#port = value;
+    yield { type: "screen:update", value };
+    yield* this.#sendChar(value);
   }
 
   /**
@@ -35,17 +65,11 @@ export class Screen extends Component {
    */
   clear(): EventGenerator {
     // Sends a form feed character, clearing the screen
-    return this.sendChar(Byte.fromUnsigned(12, 8));
+    return this.#sendChar(Byte.fromUnsigned(12, 8));
   }
 
-  /**
-   * Sends a character to the screen.
-   * @see {@link https://vonsim.github.io/en/io/devices/screen}.
-   *
-   * ---
-   * Called by the CPU.
-   */
-  *sendChar(char: Byte<8>): EventGenerator {
+  /** Guarda un carácter en la memoria de video (o ejecuta uno de control). */
+  *#sendChar(char: Byte<8>): EventGenerator {
     switch (char.unsigned) {
       case 8: // Backspace
         this.#output = this.#output.slice(0, -1);
@@ -68,6 +92,6 @@ export class Screen extends Component {
   }
 
   toJSON() {
-    return this.#output;
+    return { port: this.#port.toJSON(), output: this.#output } satisfies JsonValue;
   }
 }

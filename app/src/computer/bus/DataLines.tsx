@@ -49,7 +49,7 @@ export function DataLines() {
 
   return (
     <>
-      <svg className="pointer-events-none absolute inset-0 z-[25] size-full">
+      <svg className="pointer-events-none absolute inset-0 z-[25] size-full overflow-visible">
         {/* Data lines */}
         {/* Color del bus de datos (verde), con flechas: el dato va y viene */}
         <BusTrack d={dataPath} tone="data" />

@@ -73,7 +73,7 @@ export function ControlLines() {
       {showReadAnim && <ReadBusAnimation pathRef={rdAnimatedPathRef} />}
       {showWriteAnim && <WriteBusAnimation pathRef={wrAnimatedPathRef} />}
       {/* SVG a z-[5]: líneas que deben quedar detrás de los componentes (z-10) */}
-      <svg className="pointer-events-none absolute inset-0 z-[5] size-full">
+      <svg className="pointer-events-none absolute inset-0 z-[5] size-full overflow-visible">
         {devices.pic && devices.timer && <ControlLine springs="bus.int0" d={IRQ_PATHS.int0} />}
         {devices.pic && devices.keyboard && <ControlLine springs="bus.int1" d={irqPaths.int1} />}
         {/* Chip select del semáforo y del display: bajan por la zona del timer,
@@ -82,7 +82,7 @@ export function ControlLines() {
           <ControlLine key={paths.device} springs={`bus.${paths.device}`} d={paths.cs} />
         ))}
       </svg>
-      <svg className="pointer-events-none absolute inset-0 z-[15] size-full">
+      <svg className="pointer-events-none absolute inset-0 z-[15] size-full overflow-visible">
         <path
           ref={rdPathRef}
           className="fill-none stroke-stone-900 stroke-[6px]"
@@ -353,6 +353,11 @@ export function ControlLinesLegends() {
       {devices.sevenSegment && (
         <VerticalLegend x={outputLayout("sevenSegment", devices).csX}>
           {translate("computer.chip-select.sevenSegment")}
+        </VerticalLegend>
+      )}
+      {devices.screen && (
+        <VerticalLegend x={outputLayout("screen", devices).csX}>
+          {translate("computer.chip-select.screen")}
         </VerticalLegend>
       )}
       {devices.pixelDisplay && (

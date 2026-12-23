@@ -56,6 +56,17 @@ describe("vista simple", () => {
     expect(needs("OUT 78h, AL\nHLT").pixelDisplay).toBe(true);
   });
 
+  it("muestra la pantalla con INT 7 o si el programa le escribe con OUT", () => {
+    const screen = (source: string) => {
+      const program = assemble(source);
+      if (!program.success) throw new Error("No se pudo ensamblar");
+      return detectProgramNeeds(program.instructions).screen;
+    };
+    expect(screen("INT 7\nHLT")).toBe(true);
+    expect(screen("OUT 52h, AL\nHLT")).toBe(true);
+    expect(screen("INT 6\nHLT")).toBe(false);
+  });
+
   it("une la lista en castellano", () => {
     expect(joinSpanish([])).toBe("");
     expect(joinSpanish(["PIC"])).toBe("PIC");

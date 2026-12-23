@@ -30,6 +30,8 @@ export function portName(address: number | null): string {
       return "el semáforo";
     case 0x51:
       return "el display de 7 segmentos";
+    case 0x52:
+      return "la pantalla: recibe un carácter por vez";
     case 0x78:
       return "el color de la pantalla de píxeles";
   }
@@ -66,6 +68,13 @@ export function outputEffect(address: number | null, value: number): string | nu
     return lit.length || dot
       ? `Segmentos encendidos: ${lit.join(", ") || "ninguno"}${dot}.`
       : "El display queda apagado.";
+  }
+  if (address === 0x52) {
+    if (value === 8) return "Borra el último carácter de la pantalla.";
+    if (value === 10) return "La pantalla baja al renglón siguiente.";
+    if (value === 12) return "La pantalla queda vacía.";
+    if (value < 0x20) return null;
+    return `En la pantalla aparece: ${value === 0x20 ? "un espacio" : String.fromCharCode(value)}`;
   }
   if (address !== null && address >= 0x70 && address <= 0x77) {
     const pixels = [7, 6, 5, 4, 3, 2, 1, 0].map(bit => (value & (1 << bit) ? "■" : "□")).join("");

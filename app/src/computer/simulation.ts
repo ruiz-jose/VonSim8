@@ -27,6 +27,7 @@ import { getSettings, settingsAtom, useDevices } from "@/lib/settings";
 import { assembleProgram } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
 
+import { chipSelectTargetAtom } from "./bus/state";
 import { canonicalStep, flagsFromByte } from "./cpu/canonical-step";
 import { announceControlStep, resetControlStep } from "./cpu/control-step";
 import { describeLiveEvent, explainStep, resolveStage } from "./cpu/cycle-explanations";
@@ -819,6 +820,13 @@ let currentInstructionName: string | null = null;
 let fetchStageCounter = 0;
 let executeStageCounter = 0;
 let messageReadWrite = "";
+
+/** El módulo de E/S ya recibió el byte que mandó OUT (último paso de la instrucción). */
+function isIOWriteDone(type: string): boolean {
+  return /^(?:(?:pio|pic|timer|handshake|dma):write\.ok|(?:trafficLight|sevenSegment|pixelDisplay|screen):update)$/.test(
+    type,
+  );
+}
 let shouldDisplayMessage = true;
 let currentInstructionModeid = false;
 let currentInstructionModeri = false;
@@ -1792,6 +1800,12 @@ async function executeThread(
           ) {
             liveStep = "Copiando MBR a MAR";
           }
+          // IN/OUT: después del Chip select, rd y wr son para el puerto, no para la memoria
+          const chip = store.get(chipSelectTargetAtom);
+          if (chip !== null && chip !== "mem") {
+            if (event.value.type === "cpu:wr.on") liveStep = "Enviando el dato al puerto";
+            if (event.value.type === "cpu:rd.on") liveStep = "Leyendo el puerto";
+          }
           if (liveStep) {
             const newStep = store.get(liveStepAtom) === null;
             store.set(liveStepAtom, liveStep);
@@ -2116,8 +2130,9 @@ async function executeThread(
                 isMOVReadOperation(currentInstructionOperands),
               );
             }
-          } else if (event.value.type === "pio:write.ok") {
-            setMessageAndAddToHistory("Ejecución: write(PIO[MAR]) ← MBR");
+          } else if (currentInstructionName === "OUT" && isIOWriteDone(event.value.type)) {
+            const module = event.value.type === "pio:write.ok" ? "PIO" : "E/S";
+            setMessageAndAddToHistory(`Ejecución: write(${module}[MAR]) ← MBR`);
             cycleCount++;
             currentInstructionCycleCount++;
             store.set(currentInstructionCycleCountAtom, currentInstructionCycleCount);
@@ -4952,6 +4967,7 @@ export function useSimulation() {
         settings.handshake !== null ||
         settings.trafficLight ||
         settings.sevenSegment ||
+        settings.screen ||
         settings.pixelDisplay ||
         settings.dma,
 

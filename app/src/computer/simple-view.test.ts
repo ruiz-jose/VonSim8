@@ -18,6 +18,7 @@ describe("detectProgramNeeds en los ejemplos", () => {
     // INT 6 y INT 7 son independientes
     expect(extrasOf("ingresar_caracter.asm")).toEqual(["teclado"]);
     expect(extrasOf("holamundo.asm")).toEqual(["pantalla"]);
+    expect(extrasOf("pantalla_out.asm")).toEqual(["pantalla"]);
     expect(extrasOf("control_leds.asm")).toEqual(["llaves y luces (PIO)"]);
     expect(extrasOf("semaforo.asm")).toEqual(["semáforo"]);
     // Puertos del Handshake con EQU

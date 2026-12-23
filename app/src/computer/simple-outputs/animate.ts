@@ -25,10 +25,11 @@ function duration() {
 }
 
 function layoutFor(device: OutputDevice) {
-  const { trafficLight, sevenSegment, pio, handshake } = getSettings().devices;
+  const { trafficLight, sevenSegment, pixelDisplay, pio, handshake } = getSettings().devices;
   return outputLayout(device, {
     trafficLight: trafficLight ?? false,
     sevenSegment: sevenSegment ?? false,
+    pixelDisplay: pixelDisplay ?? false,
     pio,
     handshake,
   });

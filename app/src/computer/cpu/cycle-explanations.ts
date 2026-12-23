@@ -158,7 +158,7 @@ function explainPart(part: string, ctx: ExplainContext): string | null {
   if (/^write\(Memoria\[MAR\]\) ← MBR$/.test(p)) {
     return `Se escribe el valor de MBR en la memoria, en la dirección que indica MAR${variableSuffix(ctx)}.`;
   }
-  if (/^write\(PIO\[MAR\]\) ← MBR$/.test(p)) {
+  if (/^write\((?:PIO|E\/S)\[MAR\]\) ← MBR$/.test(p)) {
     return "Se envía el valor de MBR al puerto de entrada/salida que indica MAR.";
   }
 
@@ -218,6 +218,8 @@ function explainPart(part: string, ctx: ExplainContext): string | null {
     if (src === "MBR" && INTERNAL_REGS[dest])
       return `El byte leído se guarda en ${INTERNAL_REGS[dest]}.`;
     if (src === "MBR") return `El dato que llegó a MBR se copia a ${dest}.`;
+    if (dest === "MBR" && ctx.instruction === "OUT")
+      return `El valor de ${src} se copia a MBR para enviarlo al puerto.`;
     if (dest === "MBR") return `El valor de ${src} se copia a MBR para enviarlo a la memoria.`;
     if (dest === "MAR") return `MAR recibe la dirección guardada en ${src}.`;
     return `El valor de ${src} se copia a ${dest}.`;

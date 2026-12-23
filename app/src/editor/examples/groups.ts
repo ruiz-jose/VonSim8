@@ -100,7 +100,7 @@ const definicion: (InfoGrupo & {
   },
   {
     titulo: "Pantalla y teclado",
-    temas: "Mostrar con INT 7 y leer con INT 6",
+    temas: "Mostrar con INT 7 u OUT y leer con INT 6",
     icono: "icon-[lucide--monitor]",
     colores: {
       icono: "bg-fuchsia-500/20 text-fuchsia-300",
@@ -109,6 +109,7 @@ const definicion: (InfoGrupo & {
     },
     archivos: [
       ["holamundo.asm", "Escribe «Hola!» en la pantalla"],
+      ["pantalla_out.asm", "La CPU manda una letra por vez a la pantalla"],
       ["ingresar_caracter.asm", "Espera una tecla y guarda su código ASCII"],
     ],
   },
