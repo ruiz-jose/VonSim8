@@ -23,9 +23,9 @@ Durante la codificación se emplean las siguientes abreviaturas para los registr
 | Código | Nombre |
 | :----: | :----: |
 |  00    |  AL    |
-|  01    |  CL    |
-|  10    |  DL    |
-|  11    |  BL    |
+|  01    |  BL    |
+|  10    |  CL    |
+|  11    |  DL    |
 
 En las instrucciones que utilizan registros como operandos, `Ry` representa el registro fuente y `Rx` el registro destino.
 
@@ -120,7 +120,7 @@ A continuación se muestran las combinaciones posibles para cada instrucción bi
 
 ## Multiplicación y división
 
-`MUL` y `DIV` ocupan un byte y usan códigos que el resto de las instrucciones dejaba libres. `AL` y `DL` son implícitos: el único operando es el registro `Rx`, con los mismos códigos que usa el ensamblador para el resto de las instrucciones (`AL` = 00, `BL` = 01, `CL` = 10, `DL` = 11).
+`MUL` y `DIV` ocupan un byte y usan códigos que el resto de las instrucciones dejaba libres. `AL` y `DL` son implícitos: el único operando es el registro `Rx`, con los mismos códigos que en el resto de las instrucciones.
 
 | Instrucción | Acción                                                       | Codificación |
 | ----------- | ------------------------------------------------------------ | ------------ |

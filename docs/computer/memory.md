@@ -1,6 +1,11 @@
 # Memoria principal
 
-El simulador cuenta con una memoria principal de almacenamiento. Esta memoria cubre el espacio de direcciones `00h` hasta `FFh`. Ciertas direcciones (`10h` hasta `9Fh`) está reservada para el usuario: aquí se almacenan los programas y datos. La parte más alta (`A0h` hasta `FFh`) está reservada para un sistema operativo que permite al usuario interactuar con varios dispositivos (ver [llamadas al sistema](./cpu#llamadas-al-sistema)).
+El simulador cuenta con una memoria principal de almacenamiento. Esta memoria cubre el espacio de direcciones `00h` hasta `FFh`. Se reparte así:
+
+- **Vector de interrupciones** (`00h` hasta `07h`): guarda las direcciones de las rutinas de [interrupción](./cpu#interrupciones). Solo se reserva si el programa usa interrupciones (`INT`, `DIV` o el PIC).
+- **Programa**: empieza en `00h`, o en `08h` si el programa usa interrupciones. Los datos se guardan a continuación del código. Con `ORG` se puede ubicar una rutina en otra dirección.
+- **Rutinas del sistema**: la del teclado está en `C0h` y la de la pantalla, en `D0h`. Cada una se carga solo si el programa la usa (ver [llamadas al sistema](./cpu#llamadas-al-sistema)).
+- **Pila**: empieza en `FFh` y crece hacia las direcciones más bajas.
 
 Nótese que, al contrario que en el procesador Intel 8088, la memoria principal no está dividida en segmentos. Por eso, el programador debe tener cuidado de no sobrepasar los límites de la memoria ni que otros programas sobreescriban su código o datos.
 

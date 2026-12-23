@@ -1,7 +1,11 @@
 # ¿Qué es VonSim8?
 
 VonSim8 es un simulador interactivo y educativo que te permite aprender, practicar y experimentar los conceptos fundamentales de arquitectura y organización de computadoras. Es ideal para estudiantes, docentes y entusiastas que buscan una herramienta visual, sencilla y potente para comprender cómo funciona una computadora desde adentro. 
-VonSim8 está inspirado en el VonSim, que es una herramienta destinada a la enseñanza y aprendizaje de arquitectura y organización de computadoras. Consta de un entorno para desarrollar programas en [lenguaje ensamblador](./computer/assembly) (Ensambaldor) y de un simulador para los mismos.
+VonSim8 está inspirado en el VonSim, que es una herramienta destinada a la enseñanza y aprendizaje de arquitectura y organización de computadoras. Consta de un entorno para desarrollar programas en [lenguaje ensamblador](./computer/assembly) (Ensamblador) y de un simulador para los mismos.
+
+::: tip Para empezar
+Mirá [cómo usar el simulador](./simulator/), también [en el celular](./simulator/mobile). Para practicar, están las [misiones](./simulator/missions).
+:::
 
 Está [basado](./computer/cpu) en el procesador 8088 de Intel, y cuenta con:
 - Cuatro registros multipropósito de 8 bits (`AL`, `BL`, `CL`, `DL`).

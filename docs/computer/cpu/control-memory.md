@@ -1,76 +1,25 @@
-# Memoria de Control
+# Memoria de control y secuenciador
 
-La memoria de control es un componente educativo que muestra cómo funciona internamente la unidad de control de la CPU. Permite visualizar las microinstrucciones y microoperaciones que se ejecutan para cada instrucción del programa.
+La unidad de control sabe cómo ejecutar cada instrucción porque tiene guardado su **microprograma**: la lista de pasos elementales, o microinstrucciones, que hay que hacer. VonSim8 muestra cómo se usa.
 
-## Características
+Para verlo, tocá **memoria de control** en la unidad de control, dentro del diagrama de la CPU. Al empezar está oculto.
 
-### Visualización de Microprograma
-- **Tabla de memoria de control**: Muestra todas las instrucciones disponibles con sus respectivas microoperaciones
-- **Instrucción actual destacada**: Resalta la instrucción que se está ejecutando actualmente
-- **Microoperaciones detalladas**: Lista paso a paso las operaciones elementales de cada instrucción
+## Memoria de control
 
-### Animaciones Educativas
-- **Entrada suave**: El componente aparece con una animación de escala y opacidad
-- **Resaltado dinámico**: La instrucción actual se resalta con un borde pulsante
-- **Interfaz intuitiva**: Botón "+" en el decodificador para activar la visualización
+Muestra las microinstrucciones de la instrucción actual, separadas en las dos fases del [ciclo de instrucción](../../instructioncycle/): primero las de búsqueda, que son iguales para todas las instrucciones, y después las de ejecución. La que se está leyendo queda resaltada.
 
-### Contenido Educativo
-- **Descripciones**: Cada instrucción incluye una explicación de su función
-- **Conceptos clave**: Explicación de microinstrucciones, microoperaciones y secuencias
-- **Ejemplos prácticos**: Microoperaciones realistas basadas en la arquitectura VonSim8
+Los pasos son los mismos que se ven en el panel **Ciclo de instrucción**.
 
-## Cómo usar
+## Secuenciador
 
-1. **Abrir la memoria de control**: Haz clic en el botón "+" junto al decodificador en la unidad de control
-2. **Ejecutar un programa**: Carga y ejecuta un programa para ver las instrucciones en acción
-3. **Observar las microoperaciones**: La instrucción actual se resaltará automáticamente
-4. **Cerrar la visualización**: Haz clic fuera del modal o en el botón "✕"
+En cada paso, la microinstrucción leída viaja al secuenciador, que la convierte en **señales de control** y las envía a los componentes de la CPU. Al pasar el mouse por una señal se ve qué hace. Los colores indican el tipo:
 
-## Microoperaciones Incluidas
+| Color   | Tipo de señal                           |
+| :------ | :-------------------------------------- |
+| Naranja | Un registro pone su valor en el bus     |
+| Celeste | Un registro carga el valor del bus      |
+| Rojo    | Lectura o escritura en la memoria       |
+| Verde   | Operación de la ALU                     |
+| Violeta | Incremento o decremento de un registro  |
 
-### Instrucciones de Transferencia de Datos
-- **MOV**: Transferencia entre registros y memoria
-- **PUSH/POP**: Operaciones de pila
-
-### Instrucciones Aritméticas
-- **ADD**: Suma con actualización de flags
-- **SUB**: Resta con actualización de flags
-- **CMP**: Comparación sin modificar operandos
-
-### Instrucciones de Control de Flujo
-- **JMP**: Salto incondicional
-- **JZ/JNZ**: Saltos condicionales
-- **CALL/RET**: Llamadas a subrutinas
-
-### Instrucciones del Sistema
-- **HLT**: Detener la CPU
-
-## Conceptos Técnicos
-
-### Microinstrucción
-Una microinstrucción es un comando elemental que controla una microoperación específica dentro de la CPU. Por ejemplo, "MAR←IP" transfiere el contenido del registro IP al registro MAR.
-
-### Microoperación
-Una microoperación es una operación atómica que se ejecuta en un solo ciclo de reloj. Ejemplos incluyen:
-- Transferir datos entre registros
-- Leer/escribir memoria
-- Ejecutar operaciones en la ALU
-- Actualizar flags de estado
-
-### Secuencia de Microoperaciones
-Cada instrucción de máquina se ejecuta mediante una secuencia específica de microoperaciones. Esta secuencia está almacenada en la memoria de control y se accede mediante el código de operación de la instrucción.
-
-## Beneficios Educativos
-
-1. **Comprensión profunda**: Ayuda a entender cómo las instrucciones de alto nivel se traducen en operaciones de bajo nivel
-2. **Visualización clara**: Muestra la relación entre instrucciones y microoperaciones de forma visual
-3. **Aprendizaje interactivo**: Permite experimentar con diferentes tipos de instrucciones
-4. **Conceptos fundamentales**: Introduce conceptos clave de arquitectura de computadoras
-
-## Implementación Técnica
-
-La memoria de control está implementada como un componente React que:
-- Utiliza react-spring para animaciones suaves
-- Se integra con el sistema de eventos de la CPU
-- Responde dinámicamente al estado de ejecución
-- Mantiene consistencia visual con el resto del simulador 
+Por ejemplo, para el primer paso de la búsqueda, `MAR ← IP`, el secuenciador indica que `IP` salga al bus y que `MAR` cargue ese valor.

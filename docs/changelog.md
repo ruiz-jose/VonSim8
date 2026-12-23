@@ -2,6 +2,7 @@
 
 ### 23 de diciembre de 2026
 
+- La documentación tiene una sección nueva, [Usar el simulador](./simulator/), que incluye el uso [en el celular](./simulator/mobile), cómo [compartir programas](./simulator/share) y las [misiones](./simulator/missions).
 - Nueva [pantalla de píxeles](./io/devices/pixel-display) de 8×8 en las direcciones `70h` a `78h`, para dibujar: cada fila es un puerto y cada bit, un píxel, con 7 colores. Cuatro ejemplos nuevos: «Un píxel que se mueve», «Dibujar la letra A», «Dibujar una carita» y «Un corazón que late».
 - Los programas que usan `OUT DL, AL` también muestran solos los dispositivos que necesitan.
 - La rutina de teclado (`INT 6`) y la de pantalla (`INT 7`), con su dirección en el vector de interrupciones, se cargan en memoria solo si el programa las usa.
@@ -11,6 +12,12 @@
 
 ### 22 de diciembre de 2026
 
+- Nuevas instrucciones [`MUL`](./computer/instructions/mul) y [`DIV`](./computer/instructions/div). El producto se guarda en dos registros, `DL` y `AL`. Dividir por cero dispara la interrupción `0`. Nuevos ejemplos «Multiplicar con MUL» y «División por cero».
+- Nuevo diseño de la [memoria](./computer/memory#como-leer-la-memoria-en-pantalla) y de la [CPU](./computer/cpu#como-leer-la-cpu-en-pantalla). En la memoria, cada tipo de contenido tiene su color y los bytes de una misma instrucción se dibujan unidos. En la ALU se ven los datos que entran, la operación y el resultado.
+- Al hacer clic en un registro o en una celda de memoria se abre una ventana con su función o lo que guarda, y su valor bit por bit.
+- El panel de ejemplos está ordenado por temas, tiene un buscador y dice en una línea qué hace cada programa.
+- El Panel Pila empieza oculto. Se activa en Configuración → Panel Pila.
+- Mientras corre la rutina de `INT 6` o de `INT 7`, la marca del editor queda en la línea del `INT` y un aviso dice qué rutina se ejecuta.
 - Nueva vista «Paso a paso» para el celular: el paso actual con su explicación, y los registros y la memoria cercana en grande. Los botones de ejecución están abajo, con su nombre. El diagrama completo sigue disponible en la misma pestaña.
 - El [teclado](./io/devices/keyboard) se abre solo cuando el programa espera una tecla (`INT 6`), con teclas grandes y también en el celular. Se puede usar el teclado de la computadora, y al elegir una tecla se ve su código ASCII y dónde se guarda. La [pantalla](./io/devices/screen) tiene un nuevo diseño, con letra más grande y un cursor. Cada uno se muestra solo si el programa lo usa: el teclado con `INT 6` y la pantalla con `INT 7`.
 - Nueva opción para elegir la [sintaxis del ensamblador](./computer/masm-nasm): MASM (la de siempre) o NASM, donde los datos de memoria van entre corchetes. Al cambiarla, el programa del editor, los ejemplos y las misiones se convierten automáticamente.
@@ -19,6 +26,23 @@
 
 - Nuevo [DMA](./io/modules/dma) de 8 bits en las direcciones `60h` a `63h`: copia bloques de memoria con las señales `HOLD`/`HLDA` y avisa al terminar por la línea `IRQ3` del [PIC](./io/modules/pic). Nuevo ejemplo «Copiar con DMA».
 - Nuevo [semáforo](./io/devices/traffic-light) en la dirección `50h` y nuevo [display de 7 segmentos](./io/devices/seven-segment) en la dirección `51h`, con sus ejemplos.
+
+### 8 al 12 de diciembre de 2026
+
+- Nuevas [misiones](./simulator/missions) con verificación automática, mapa de niveles e insignias. Junto con los tutoriales y la ayuda, forman el Centro de aprendizaje.
+- Nueva ficha «Explicame esta línea» en el editor.
+- Modo claro, y un color para cada tipo de contenido: código, datos, pila y E/S.
+- Nuevo panel «Interrupción paso a paso», que sigue cada interrupción por hardware a través del [PIC](./io/modules/pic#verlo-en-el-simulador).
+- Al abrir un ejemplo se muestran los dispositivos que usa.
+
+### 26 de noviembre al 7 de diciembre de 2026
+
+- El panel del [ciclo de instrucción](./instructioncycle/) muestra dos fases, búsqueda y ejecución, y explica cada paso. Nuevo modo «Practicar».
+- Nuevos botones «Fase» y «Retroceder».
+- Nueva guía «Primeros pasos» y errores del ensamblador más claros, con una pista para corregirlos.
+- La [memoria de control y el secuenciador](./computer/cpu/control-memory) muestran cada microinstrucción y sus señales.
+- La memoria muestra las instrucciones y las etiquetas del programa, y el vector de interrupciones, a qué rutina apunta cada celda.
+- Los programas terminan con [`HLT`](./computer/instructions/hlt). Se quitó la rutina de fin de `INT 5`.
 
 ### 20 de septiembre de 2025
 
