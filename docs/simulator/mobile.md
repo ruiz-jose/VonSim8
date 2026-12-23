@@ -23,7 +23,7 @@ Los botones están abajo:
 
 La pantalla, el semáforo, el display, la pantalla de píxeles, las llaves y las luces se ven en esta misma vista. El PIC, el timer, el DMA y la impresora se ven en el **Diagrama**.
 
-Si el programa espera una tecla (`INT 6`), se abre el [teclado](../io/devices/keyboard) del simulador.
+Si el programa espera una tecla (`INT 6` o `IN AL, 53h`), se abre el [teclado](../io/devices/keyboard) del simulador.
 
 ## Ver el diagrama completo
 

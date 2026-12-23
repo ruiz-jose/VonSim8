@@ -1,16 +1,7 @@
-; Test de INT 6 - Lectura de carácter del teclado
-; Este programa lee un carácter del teclado usando INT 6
-; y lo guarda en la dirección de memoria 50h
+; Lee una tecla con INT 6 y la guarda en la variable "tecla".
 
-org 20h
+tecla DB 0
 
-; Configurar BX para que apunte a la dirección donde guardar el carácter
-mov BX, 50h
-
-; Llamar a INT 6 para leer un carácter del teclado
-int 6
-
-; Detener la ejecución
-hlt
-
-end
+MOV BL, OFFSET tecla    ; BL = dirección donde guardar la tecla
+INT 6                   ; espera una tecla y la guarda
+HLT

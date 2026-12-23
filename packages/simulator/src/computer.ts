@@ -37,7 +37,7 @@ export type DevicesConfiguration = {
  * It can be initialized with a program and one of multiple devices configurations,
  * represented as a IOInterface. Those cannot be changed after initialization. Those are:
  * - `no-devices`: {@link NoDevices}
- * - `keyboard`: {@link PIOKeyboard}
+ * - `keyboard`: {@link Keyboard}
  * - `screen`: {@link Screen}
  * - `pio-switches-and-leds`: {@link PIOSwitchesAndLeds}
  * - `pio-printer`: {@link PIOPrinter}

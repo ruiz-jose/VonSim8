@@ -1,4 +1,5 @@
 import { assemble } from "@vonsim/assembler";
+import { Byte } from "@vonsim/common/byte";
 import { describe, expect, it } from "vitest";
 
 import { Simulator } from "../src";
@@ -19,7 +20,7 @@ function memoryOf(source: string): number[] {
 const isEmpty = (memory: number[], from: number, to: number) =>
   memory.slice(from, to + 1).every(byte => byte === 0);
 
-// Direcciones: vector 06h/07h, rutina de teclado C0h–CBh, rutina de pantalla D0h–E1h
+// Direcciones: vector 06h/07h, rutina de teclado C0h–C5h, rutina de pantalla D0h–E1h
 describe("rutinas del sistema en memoria", () => {
   it("con INT 6 carga solo la de teclado", () => {
     const memory = memoryOf("MOV BL, 50h\nINT 6\nHLT");
@@ -54,21 +55,25 @@ describe("rutinas del sistema en memoria", () => {
   });
 
   /** Ejecuta el programa y devuelve lo que pasó en la pantalla y cómo quedó la CPU. */
-  function run(source: string) {
+  function run(source: string, keys = "", pio: "switches-and-leds" | null = null) {
     const program = assemble(source);
     if (!program.success) throw new Error("No se pudo ensamblar");
     const simulator = new Simulator();
     simulator.loadProgram({
       program,
-      devices: { keyboard: true, screen: true, pic: false, pio: null, handshake: null },
+      devices: { keyboard: true, screen: true, pic: false, pio, handshake: null },
       data: "clean",
     });
+    const pendingKeys = [...keys];
     const memoryBefore = simulator.getComputerState().memory as number[];
     const sent: number[] = [];
     let last = "";
     for (const event of simulator.startCPU()) {
       if (!event) continue;
       last = event.type;
+      if (event.type === "keyboard:listen-key") {
+        simulator.devices.keyboard.press(Byte.fromChar(pendingKeys.shift()!));
+      }
       if (event.type === "screen:write") sent.push(event.value.unsigned);
       expect(event.type).not.toBe("memory:write.warning");
       if (event.type === "cpu:halt" || event.type === "cpu:error") break;
@@ -108,6 +113,38 @@ describe("rutinas del sistema en memoria", () => {
     );
     expect(state.io.screen.output).toBe("H\n");
     expect(state.cpu.AX & 0xff).toBe(10);
+  });
+
+  it("INT 6 toma la tecla del puerto 53h, la guarda donde apunta BL y no cambia registros", () => {
+    const { state } = run(
+      "MOV BL, OFFSET tecla\nMOV AL, 77h\nINT 6\nMOV CL, tecla\nHLT\ntecla DB 0",
+      "a",
+    );
+    expect(state.cpu.AX & 0xff).toBe(0x77);
+    expect(state.cpu.CX & 0xff).toBe("a".charCodeAt(0));
+    expect(state.io.keyboard).toBe("a".charCodeAt(0));
+    expect(state.io.pio).toBeNull();
+  });
+
+  it("cada IN del teclado espera una tecla nueva, aunque sea igual a la anterior", () => {
+    const { state } = run("IN AL, 53h\nMOV BL, AL\nIN AL, 53h\nMOV CL, AL\nIN AL, 53h\nHLT", "xxy");
+    const low = (register: string) => String.fromCharCode(state.cpu[register] & 0xff);
+    expect(low("BX") + low("CX") + low("AX")).toBe("xxy");
+  });
+
+  it("escribir en el puerto del teclado no cambia nada", () => {
+    const { state } = run("IN AL, 53h\nMOV AL, 1\nOUT 53h, AL\nHLT", "k");
+    expect(state.io.keyboard).toBe("k".charCodeAt(0));
+  });
+
+  it("el teclado funciona junto con las llaves del PIO", () => {
+    const { state } = run(
+      "MOV BL, OFFSET tecla\nINT 6\nMOV AL, 0FFh\nOUT 32h, AL\nIN AL, 30h\nHLT\ntecla DB 0",
+      "z",
+      "switches-and-leds",
+    );
+    expect(state.io.keyboard).toBe("z".charCodeAt(0));
+    expect(state.io.switches).not.toBeNull();
   });
 
   it("con otra interrupción no carga ninguna", () => {

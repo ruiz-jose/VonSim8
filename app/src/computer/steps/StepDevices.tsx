@@ -1,5 +1,6 @@
 import { atom } from "jotai";
 
+import { Keyboard } from "@/computer/keyboard/Keyboard";
 import { Leds } from "@/computer/leds/Leds";
 import { ledsAtom } from "@/computer/leds/state";
 import { PixelDisplay } from "@/computer/pixel-display/PixelDisplay";
@@ -45,8 +46,9 @@ export function StepDevices({ onShowDiagram }: { onShowDiagram: () => void }) {
       <div
         data-testid="step-devices"
         // En el diagrama cada dispositivo tiene su posición fija; acá van uno debajo del otro
-        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=screen-device]]:!w-full"
+        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=keyboard-device]]:!w-full [&_[data-testid=screen-device]]:!w-full"
       >
+        <Keyboard />
         <Screen />
         <TrafficLight />
         <SevenSegment />

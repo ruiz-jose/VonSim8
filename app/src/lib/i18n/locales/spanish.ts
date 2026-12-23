@@ -157,6 +157,7 @@ export const spanish: Locale = {
       trafficLight: "semáforo",
       sevenSegment: "display",
       screen: "pantalla",
+      keyboard: "teclado",
       pixelDisplay: "píxeles",
       dma: "dma",
       target: {
@@ -168,6 +169,7 @@ export const spanish: Locale = {
         trafficLight: "Semáforo",
         sevenSegment: "Display",
         screen: "Pantalla",
+        keyboard: "Teclado",
         pixelDisplay: "Píxeles",
         dma: "DMA",
       },
@@ -181,7 +183,9 @@ export const spanish: Locale = {
     f10: "Tecla F10",
     keyboard: "Teclado",
     "keyboard-popup": {
-      idle: "Se abre solo cuando el programa pide una tecla (INT 6).",
+      idle: "Se abre solo cuando la CPU lee el puerto (con INT 6 o IN).",
+      "port-idle": "La tecla queda en el puerto hasta que la CPU la lea con IN.",
+      port: ({ address }: { address: string }) => `puerto ${address}`,
       waiting: "Esperando una tecla…",
       "last-key": "Última tecla:",
       destination: ({ address, label }: { address: string; label: string | null }) =>

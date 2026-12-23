@@ -1,3 +1,4 @@
+import { IOAddress } from "@vonsim/common/address";
 import clsx from "clsx";
 import { useAtom, useAtomValue } from "jotai";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ type Destination = { address: string; label: string | null };
 type Confirmation = { char: string; destination: Destination | null };
 
 /**
- * Popup con el teclado: aparece cuando el programa espera una tecla (INT 6) y se
+ * Popup con el teclado: aparece cuando el programa espera una tecla (INT 6 o IN) y se
  * cierra solo al ingresarla. No bloquea el resto de la pantalla.
  */
 export function KeyboardPopup({ className }: { className?: string }) {
@@ -37,8 +38,8 @@ export function KeyboardPopup({ className }: { className?: string }) {
   const waiting = status.type === "running" && status.waitingForInput;
   const visible = waiting || confirmation !== null;
 
-  // Solo INT 6 guarda la tecla en [BL]; un programa también puede leer los
-  // puertos del teclado por su cuenta.
+  // Solo INT 6 guarda la tecla en [BL]; un programa también puede leer el
+  // puerto del teclado por su cuenta, con IN.
   const isINT6 = "metadata" in cycle && cycle.metadata?.systemRoutine?.int === 6;
   const destination: Destination | null = isINT6
     ? {
@@ -203,7 +204,7 @@ export function KeyboardPopup({ className }: { className?: string }) {
   );
 }
 
-/** La tecla elegida, su código ASCII y dónde se guarda. */
+/** La tecla elegida, su código ASCII, el puerto donde queda y dónde la guarda INT 6. */
 function KeyResult({ char, destination }: Confirmation) {
   const translate = useTranslate();
   return (
@@ -216,8 +217,12 @@ function KeyResult({ char, destination }: Confirmation) {
       </kbd>
       <span className="icon-[lucide--arrow-right] size-4 text-stone-400" aria-hidden="true" />
       <span className="text-fuchsia-300">{keyCode(char)}</span>
-      <span className="font-sans text-sm font-normal text-stone-300">
+      <span className="hidden font-sans text-sm font-normal text-stone-300 sm:inline">
         {translate("computer.keyboard-popup.ascii")}
+      </span>
+      <span className="icon-[lucide--arrow-right] size-4 text-stone-400" aria-hidden="true" />
+      <span className="font-sans text-sm text-orange-300">
+        {translate("computer.keyboard-popup.port", { address: IOAddress.format(0x53) })}
       </span>
       {destination && (
         <>

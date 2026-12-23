@@ -135,7 +135,7 @@ function run(program: AssembleResultSuccess): RunOutcome {
     if (event.type === "keyboard:listen-key") {
       return {
         kind: "error",
-        message: "El programa se quedó esperando una tecla (INT 6). Esta misión no usa el teclado.",
+        message: "El programa se quedó esperando una tecla. Esta misión no usa el teclado.",
       };
     }
   }

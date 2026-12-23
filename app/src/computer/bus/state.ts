@@ -18,6 +18,7 @@ export type ChipSelectTarget =
   | "trafficLight"
   | "sevenSegment"
   | "screen"
+  | "keyboard"
   | "pixelDisplay"
   | "dma";
 export const chipSelectTargetAtom = atom(null as ChipSelectTarget | null);

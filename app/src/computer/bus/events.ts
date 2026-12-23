@@ -221,6 +221,7 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
         turnLineOff("bus.trafficLight"),
         turnLineOff("bus.sevenSegment"),
         turnLineOff("bus.screen"),
+        turnLineOff("bus.keyboard"),
         turnLineOff("bus.pixelDisplay"),
         turnLineOff("bus.dma"),
       ]);

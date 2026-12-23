@@ -34,7 +34,7 @@ export function* handleSyscall(
     case 6: {
       // INT 6 - Read character from the keyboard and store it in [BX]
       // La rutina INT 6 está inyectada en memoria (C0h)
-      // El PIOKeyboard maneja la lectura del teclado a través de los puertos 30h y 31h.
+      // y toma la tecla del puerto del teclado (53h) con IN.
       yield { type: "cpu:int.6" };
 
       if (!("keyboard" in computer.io)) {

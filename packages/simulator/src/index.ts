@@ -97,21 +97,10 @@ export class Simulator {
       },
       keyboard: {
         connected: () => this.#computer.io.keyboard !== null,
-        readChar: (char: Byte<8>) => {
-          // Si el PIO es PIOKeyboard, copiar la tecla en los puertos
-          // IMPORTANTE: setKeyPressed ahora es un generador, pero aquí
-          // solo lo configuramos; se ejecutará cuando la CPU lo pida
-          if (this.#computer.io.pio && "setKeyPressed" in this.#computer.io.pio) {
-            // Guardar el carácter para que esté listo cuando se necesite
-            const pio = this.#computer.io.pio as any;
-            // setKeyPressed es un generador, necesitamos ejecutarlo
-            return pio.setKeyPressed(char);
-          } else if (this.#computer.io.keyboard) {
-            // Fallback al método anterior para compatibilidad
-            this.#computer.io.keyboard.setLastCharRead(char);
-          } else {
-            console.warn("Called keyboard.press() when no keyboard was connected to the computer");
-          }
+        /** Se apretó una tecla: queda en el puerto del teclado hasta que la CPU la lea. */
+        press: (char: Byte<8>) => {
+          if (this.#computer.io.keyboard) this.#computer.io.keyboard.press(char);
+          else console.warn("Called keyboard.press() when no keyboard was connected");
         },
       },
       leds: {

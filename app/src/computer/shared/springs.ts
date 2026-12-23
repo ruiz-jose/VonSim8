@@ -77,6 +77,7 @@ const springs = {
     trafficLight: SimplePath(),
     sevenSegment: SimplePath(),
     screen: SimplePath(),
+    keyboard: SimplePath(),
     pixelDisplay: SimplePath(),
     dma: SimplePath(),
 
@@ -223,6 +224,7 @@ const springs = {
   trafficLight: { PORT: Register() },
   sevenSegment: { PORT: Register() },
   screen: { PORT: Register() },
+  keyboard: { PORT: Register() },
   pixelDisplay: {
     ROW0: Register(),
     ROW1: Register(),

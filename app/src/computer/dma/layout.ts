@@ -68,10 +68,7 @@ export function dmaMasterPaths(hasPIC: boolean) {
 }
 
 /**
- * Líneas de pedido de interrupción que llegan al PIC desde la derecha: con el
- * DMA debajo del PIC pasan por el espacio entre los dos.
+ * Pedido de interrupción del Handshake, que llega al PIC desde la derecha: con
+ * el DMA debajo del PIC pasa por el espacio entre los dos.
  */
-export const IRQ_PATHS_WITH_DMA = {
-  int1: "M 1850 500 V 1200 H 880 V 1022 H 258 V 950",
-  int2: "M 900 1075 H 870 V 1010 H 332 V 950",
-};
+export const INT2_PATH_WITH_DMA = "M 900 1075 H 870 V 1010 H 332 V 950";

@@ -31,6 +31,8 @@ export const TRAFFIC_LIGHT_PORT = 0x50;
 export const SEVEN_SEGMENT_PORT = 0x51;
 /** Puerto de la pantalla de texto: recibe un carácter por vez. */
 export const SCREEN_PORT = 0x52;
+/** Puerto del teclado: entrega el código ASCII de la tecla apretada. */
+export const KEYBOARD_PORT = 0x53;
 /** Puertos de la pantalla de píxeles: una fila en cada uno y, en el último, el color. */
 export const PIXEL_DISPLAY_FIRST_PORT = 0x70;
 export const PIXEL_DISPLAY_LAST_PORT = 0x78;
@@ -132,9 +134,13 @@ export function detectProgramNeeds(
   return {
     pic: usesPIC || usesTimer,
     timer: needsTimer(usesTimer, usesPIC || usesTimer, dma),
-    // INT 6 lee el teclado. Configurar IRQ1 en el PIC (puerto 25h) también
+    // INT 6 toma la tecla del puerto del teclado; el programa también puede
+    // hacerlo con IN. Configurar IRQ1 en el PIC (puerto 25h) también
     // significa que el programa espera que se aprieten teclas.
-    keyboard: usesINT(6) || usesIOPort(instructions, PIC_IRQ1_PORT),
+    keyboard:
+      usesINT(6) ||
+      usesIOPort(instructions, KEYBOARD_PORT) ||
+      usesIOPort(instructions, PIC_IRQ1_PORT),
     // INT 7 le envía los caracteres a la pantalla; el programa también puede hacerlo con OUT
     screen: usesINT(7) || usesIOPort(instructions, SCREEN_PORT),
     switchesAndLeds: usesIORange(instructions, 0x30, 0x33),

@@ -62,7 +62,7 @@ export function summarizeInstruction(steps: CycleMessage[]): InstructionSummary 
       if (/^MBR ← read\(Memoria\[MAR\]\)$/.test(part)) {
         summary.memoryReads++;
         if (step.stage === "Captación") summary.fetchMemoryReads++;
-      } else if (/^MBR ← read\(PIO\[MAR\]\)$/.test(part)) summary.ioReads++;
+      } else if (/^MBR ← read\((?:PIO|E\/S)\[MAR\]\)$/.test(part)) summary.ioReads++;
       else if (/^write\((?:PIO|E\/S)\[MAR\]\) ← MBR$/.test(part)) summary.ioWrites++;
       else if (/^write\(Memoria\[MAR\]\) ← MBR$/.test(part)) {
         summary.memoryWrites++;

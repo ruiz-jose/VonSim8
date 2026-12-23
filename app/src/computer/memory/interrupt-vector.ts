@@ -27,7 +27,7 @@ export const VECTOR_SIZE = 8;
 
 /** Rutinas del sistema: dirección de inicio, último byte y estilo. */
 const SYSTEM_ROUTINES = [
-  { kind: "keyboard", int: 6, start: 0xc0, end: 0xcb },
+  { kind: "keyboard", int: 6, start: 0xc0, end: 0xc5 },
   { kind: "screen", int: 7, start: 0xd0, end: 0xe1 },
 ] as const;
 

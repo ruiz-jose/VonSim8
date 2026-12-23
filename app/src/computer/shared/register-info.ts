@@ -149,6 +149,10 @@ export const registerInfo: Partial<Record<RegisterKey, RegisterInfo>> = {
     fullName: "Puerto de la pantalla",
     role: "Código ASCII del carácter que mandó la CPU. La pantalla lo guarda en su memoria de video y lo dibuja.",
   },
+  "keyboard.PORT": {
+    fullName: "Puerto del teclado",
+    role: "Código ASCII de la última tecla que se apretó. La CPU lo lee con IN; si todavía no hay una tecla nueva, espera.",
+  },
   "pixelDisplay.ROW0": pixelRowInfo(0),
   "pixelDisplay.ROW1": pixelRowInfo(1),
   "pixelDisplay.ROW2": pixelRowInfo(2),
