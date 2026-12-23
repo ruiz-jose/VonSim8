@@ -259,9 +259,10 @@ export const useSteps = (): Step[] => {
         <>
           <p>Probá cambiar los valores de x e y, o la operación, y volvé a ejecutar.</p>
           <p>
-            En la barra de abajo del editor hay más <strong>ejemplos</strong>, y desde el botón de
-            ayuda <span className="font-bold text-mantis-400">?</span> podés repetir esta guía o
-            hacer un recorrido por toda la interfaz.
+            En la barra del editor hay más <strong>ejemplos</strong>, y desde el birrete{" "}
+            <span className="icon-[lucide--graduation-cap] inline-block size-4 align-text-bottom text-mantis-400" />{" "}
+            de arriba, en la pestaña <strong>Ayuda</strong>, podés repetir esta guía o hacer un
+            recorrido por toda la interfaz.
           </p>
         </>
       ),

@@ -40,7 +40,7 @@ const tourSteps: TourStep[] = [
     target: "header",
     title: "Barra de Navegación",
     content:
-      "Aquí encontrarás el logo, el estado de la simulación, los controles principales y acceso a notificaciones, tour de ayuda y configuración.",
+      "Aquí encontrarás el estado de la simulación, los controles para ejecutar el programa, el botón Aprender (misiones, tutoriales y ayuda), el modo claro u oscuro y la configuración.",
     icon: "icon-[lucide--navigation]",
     position: "bottom",
   },

@@ -58,7 +58,7 @@ export function RunBar({ landscape = false }: { landscape?: boolean }) {
           "flex items-center justify-center gap-2 rounded-xl text-base font-bold",
           landscape ? "col-span-2 min-h-14 flex-col px-1 leading-tight" : "col-span-3 h-12",
           // Colores fijos en los dos temas, con contraste AA
-          running ? "bg-amber-400 text-[#1c1917]" : "text-[#ffffff]",
+          running ? "bg-[#fbbf24] text-[#1c1917]" : "text-[#ffffff]",
         )}
         style={running ? undefined : { background: "#3b7a2a" }}
       >
