@@ -126,6 +126,7 @@ const definicion: (InfoGrupo & {
       ["control_leds.asm", "Prende una luz sí y una no"],
       ["display_7_segmentos.asm", "Cuenta de 0 a 9 en el display"],
       ["pixel_movil.asm", "Prende un píxel y lo corre hacia la izquierda"],
+      ["pixel_letra_a.asm", "Escribe las filas de la letra una por una"],
       ["pixel_carita.asm", "Copia un dibujo de la memoria a los píxeles"],
       ["pixel_corazon.asm", "Una animación: solo cambian dos filas"],
       ["leer_contrasena.asm", "Las luces se prenden si acertás las llaves"],

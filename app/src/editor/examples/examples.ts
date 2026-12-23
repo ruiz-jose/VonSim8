@@ -291,6 +291,37 @@ mover:  OUT 73h, AL      ; dibuja la fila 3
         HLT`,
   },
   {
+    nombre: "Dibujar la letra A",
+    filename: "pixel_letra_a.asm",
+    contenido: `; Ejemplo guiado: dibujar la letra A en la pantalla de píxeles
+;
+; La forma más directa: una fila por vez, de arriba hacia abajo. Cada
+; fila se pone en AL y se manda a su puerto (70h, 71h, 72h...).
+; Mirá los unos de la columna de números: ya se ve la letra.
+;
+; Ejecutalo con F8 (de a una instrucción): cada OUT dibuja una fila.
+; Probá cambiar los unos y ceros para dibujar la inicial de tu nombre.
+
+        MOV AL, 6          ; 2 verde + 4 azul = celeste
+        OUT 78h, AL        ; color de las filas que vienen
+
+        MOV AL, 00011000b
+        OUT 70h, AL        ; la punta de la letra
+        MOV AL, 00111100b
+        OUT 71h, AL
+        MOV AL, 01100110b
+        OUT 72h, AL
+        MOV AL, 01100110b
+        OUT 73h, AL
+        MOV AL, 01111110b
+        OUT 74h, AL        ; la barra del medio
+        MOV AL, 01100110b
+        OUT 75h, AL
+        MOV AL, 01100110b
+        OUT 76h, AL
+        HLT`,
+  },
+  {
     nombre: "Dibujar una carita",
     filename: "pixel_carita.asm",
     contenido: `; Ejemplo guiado: dibujar una carita en la pantalla de píxeles
