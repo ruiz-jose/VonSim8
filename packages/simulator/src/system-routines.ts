@@ -21,12 +21,12 @@ export const systemRoutines = {
     iret
   `,
   // INT 7: escritura en pantalla (D0h), usando la memoria de video, que
-  // empieza justo después de la rutina (E7h)
+  // empieza justo después de la rutina (E8h)
   7: `
     org 0D0h
     push DL
     push CL
-    mov DL, 0E7h
+    mov DL, 0E8h
     int7_loop:
     cmp AL, 0
     jz int7_end
@@ -37,7 +37,7 @@ export const systemRoutines = {
     pop BL
     add BL, 1
     add DL, 1
-    dec AL
+    sub AL, 1
     jmp int7_loop
     int7_end:
     pop CL

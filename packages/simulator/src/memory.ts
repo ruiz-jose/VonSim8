@@ -110,11 +110,11 @@ export class Memory extends Component {
         0xe7, // D0h: push DL
         0xe6, // D1h: push CL
         0x1e,
-        0xe7, // D2h: mov DL, 0E7h
+        0xe8, // D2h: mov DL, 0E8h
         0xa2,
         0x00, // D4h: cmp AL, 0 (int7_loop)
         0xc1,
-        0xe4, // D6h: jz int7_end
+        0xe5, // D6h: jz int7_end
         0x19, // D8h: mov CL, [BL]
         0xe5, // D9h: push BL
         0x07, // DAh: mov BL, DL
@@ -124,12 +124,13 @@ export class Memory extends Component {
         0x01, // DDh: add BL, 1
         0x4e,
         0x01, // DFh: add DL, 1
-        0x46, // E1h: dec AL
+        0x72,
+        0x01, // E1h: sub AL, 1
         0xc0,
-        0xd4, // E2h: jmp int7_loop
-        0xea, // E4h: pop CL
-        0xeb, // E5h: pop DL
-        0xd2, // E6h: iret
+        0xd4, // E3h: jmp int7_loop
+        0xea, // E5h: pop CL
+        0xeb, // E6h: pop DL
+        0xd2, // E7h: iret
       ];
 
       const int7Address = 0xd0;

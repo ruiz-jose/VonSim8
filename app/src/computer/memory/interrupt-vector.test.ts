@@ -32,7 +32,7 @@ describe("systemRoutineKindAt", () => {
   it("devuelve la rutina a la que pertenece cada dirección", () => {
     expect(systemRoutineKindAt(0xb0)).toBeNull();
     expect(systemRoutineKindAt(0xc5)).toBe("keyboard");
-    expect(systemRoutineKindAt(0xe6)).toBe("screen");
-    expect(systemRoutineKindAt(0xe7)).toBeNull();
+    expect(systemRoutineKindAt(0xe7)).toBe("screen");
+    expect(systemRoutineKindAt(0xe8)).toBeNull();
   });
 });
