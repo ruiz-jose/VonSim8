@@ -3,6 +3,8 @@
 
 type ImportMetaEnv = {
   readonly VITE_API_URL: string;
+  /** Dirección pública del simulador, terminada en "/" (ver app/site-url.js) */
+  readonly VITE_SITE_URL: string;
   // otras variables de entorno personalizadas...
 };
 

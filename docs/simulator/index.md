@@ -1,6 +1,6 @@
 # Usar el simulador
 
-VonSim8 funciona en el navegador, sin instalar nada: <https://ruiz-jose.github.io/VonSim8/>. En la computadora, el editor está a la izquierda y la CPU, la memoria y los dispositivos, a la derecha. En el celular cambia la distribución: mirá [Usar en el celular](./mobile).
+VonSim8 funciona en el navegador, sin instalar nada: <%SITE_URL%>. En la computadora, el editor está a la izquierda y la CPU, la memoria y los dispositivos, a la derecha. En el celular cambia la distribución: mirá [Usar en el celular](./mobile).
 
 Si es la primera vez, abrí el **Centro de aprendizaje** (el birrete de arriba a la derecha), pestaña **Ayuda**, y elegí **Primeros pasos**: es una guía que ejecuta un programa corto con vos.
 
