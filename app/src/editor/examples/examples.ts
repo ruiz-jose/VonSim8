@@ -291,6 +291,37 @@ mover:  OUT 73h, AL      ; dibuja la fila 3
         HLT`,
   },
   {
+    nombre: "Dibujar la letra A",
+    filename: "pixel_letra_a.asm",
+    contenido: `; Ejemplo guiado: dibujar la letra A en la pantalla de píxeles
+;
+; La forma más directa: una fila por vez, de arriba hacia abajo. Cada
+; fila se pone en AL y se manda a su puerto (70h, 71h, 72h...).
+; Mirá los unos de la columna de números: ya se ve la letra.
+;
+; Ejecutalo con F8 (de a una instrucción): cada OUT dibuja una fila.
+; Probá cambiar los unos y ceros para dibujar la inicial de tu nombre.
+
+        MOV AL, 6          ; 2 verde + 4 azul = celeste
+        OUT 78h, AL        ; color de las filas que vienen
+
+        MOV AL, 00011000b
+        OUT 70h, AL        ; la punta de la letra
+        MOV AL, 00111100b
+        OUT 71h, AL
+        MOV AL, 01100110b
+        OUT 72h, AL
+        MOV AL, 01100110b
+        OUT 73h, AL
+        MOV AL, 01111110b
+        OUT 74h, AL        ; la barra del medio
+        MOV AL, 01100110b
+        OUT 75h, AL
+        MOV AL, 01100110b
+        OUT 76h, AL
+        HLT`,
+  },
+  {
     nombre: "Dibujar una carita",
     filename: "pixel_carita.asm",
     contenido: `; Ejemplo guiado: dibujar una carita en la pantalla de píxeles
@@ -319,6 +350,40 @@ cara    DB 00111100b
         MOV DL, 70h      ; DL tiene el puerto de la primera fila
 fila:   MOV AL, [BL]     ; lee una fila del dibujo
         OUT DL, AL       ; ¡aparece en la pantalla!
+        ADD BL, 1        ; siguiente fila en la memoria
+        ADD DL, 1        ; siguiente puerto
+        CMP DL, 78h      ; ¿ya se dibujaron las 8 filas?
+        JNZ fila
+        HLT`,
+  },
+  {
+    nombre: "Dibujar a Super Mario",
+    filename: "pixel_mario.asm",
+    contenido: `; Ejemplo guiado: Super Mario, con un color distinto en cada parte
+;
+; El color del puerto 78h vale para las filas que se escriben después.
+; Por eso, antes de dibujar cada fila, el programa cambia el color.
+; La tabla "mario" guarda dos bytes por fila: el color y los píxeles.
+;
+; Ejecutalo con F4 y mirá cómo cambia COLOR antes de cada fila.
+; Probá cambiar el 1 de la gorra y la remera por un 2: ¿quién aparece?
+
+mario   DB 1, 00111100b  ; gorra: rojo
+        DB 1, 11111111b
+        DB 3, 01011010b  ; cara: amarillo, con dos huecos para los ojos
+        DB 3, 01111110b
+        DB 1, 01111110b  ; remera: rojo
+        DB 4, 01111110b  ; pantalón: azul
+        DB 4, 01100110b
+        DB 3, 11100111b  ; zapatos: amarillo
+
+        MOV BL, OFFSET mario ; BL apunta al color de la primera fila
+        MOV DL, 70h      ; DL tiene el puerto de la primera fila
+fila:   MOV AL, [BL]     ; lee el color
+        OUT 78h, AL      ; lo elige
+        ADD BL, 1        ; pasa a los píxeles de esa fila
+        MOV AL, [BL]     ; los lee
+        OUT DL, AL       ; ¡dibuja la fila con ese color!
         ADD BL, 1        ; siguiente fila en la memoria
         ADD DL, 1        ; siguiente puerto
         CMP DL, 78h      ; ¿ya se dibujaron las 8 filas?

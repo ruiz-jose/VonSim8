@@ -2,7 +2,7 @@
 
 ### 23 de diciembre de 2026
 
-- Nueva [pantalla de píxeles](./io/devices/pixel-display) de 8×8 en las direcciones `70h` a `78h`, para dibujar: cada fila es un puerto y cada bit, un píxel, con 7 colores. Tres ejemplos nuevos: «Un píxel que se mueve», «Dibujar una carita» y «Un corazón que late».
+- Nueva [pantalla de píxeles](./io/devices/pixel-display) de 8×8 en las direcciones `70h` a `78h`, para dibujar: cada fila es un puerto y cada bit, un píxel, con 7 colores. Cinco ejemplos nuevos: «Un píxel que se mueve», «Dibujar la letra A», «Dibujar una carita», «Dibujar a Super Mario» y «Un corazón que late».
 - Los programas que usan `OUT DL, AL` también muestran solos los dispositivos que necesitan.
 - La rutina de teclado (`INT 6`) y la de pantalla (`INT 7`), con su dirección en el vector de interrupciones, se cargan en memoria solo si el programa las usa.
 - Con el celular acostado, el diagrama completo ocupa casi toda la pantalla, con los botones de ejecución a la derecha. Se puede acercar a la CPU, la memoria o la E/S con un toque, y usar la pantalla completa donde el navegador lo permite.
