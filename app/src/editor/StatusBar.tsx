@@ -10,10 +10,12 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { joinSpanish } from "@/computer/simple-view";
 import { showDevicesForProgram } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
+import { store } from "@/lib/jotai";
 import { useSettings } from "@/lib/settings";
 import { inSyntax } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
 import { MissionsButton } from "@/missions/MissionsPanel";
+import { ShareButton } from "@/share/ShareButton";
 
 import { goToFirstError } from "./diagnostics";
 import { ExamplesPopover } from "./examples/ExamplesPopover";
@@ -40,6 +42,12 @@ const programAtom = atom(() => {
   return getSavedProgram() || "";
 });
 const dirtyAtom = atom(get => get(lastSavedProgramAtom) !== get(programAtom));
+
+/** Deja de editar el archivo abierto: el programa nuevo viene de otro lado. */
+export function forgetFile(program: string) {
+  store.set(fileHandleAtom, null);
+  store.set(lastSavedProgramAtom, program);
+}
 
 // Type declaration for File System Access API
 declare global {
@@ -217,10 +225,10 @@ export function StatusBar() {
   return (
     <div
       data-testid="status-bar"
-      className="flex items-center justify-between border-t border-stone-700 bg-gradient-to-r from-stone-800 to-stone-900 px-4 py-0.5 font-sans text-xs text-stone-300 shadow-inner max-sm:px-1"
+      className="flex flex-wrap items-center justify-between border-t border-stone-700 bg-gradient-to-r from-stone-800 to-stone-900 px-1 py-0.5 font-sans text-xs text-stone-300 shadow-inner 2xl:px-4"
     >
       {/* Sección izquierda - Nombre del archivo e iconos */}
-      <div className="flex items-center gap-4 max-sm:gap-1">
+      <div className="flex items-center gap-2 max-sm:gap-1">
         {/* Nombre del archivo */}
         {fileHandle && (
           <div className="flex items-center gap-2">
@@ -233,7 +241,7 @@ export function StatusBar() {
         {fileHandle && <div className="h-4 w-px bg-stone-600" />}
 
         {/* Iconos de archivo */}
-        <div className="flex items-center gap-2 max-sm:gap-0">
+        <div className="flex items-center">
           {/* Abrir un ejemplo o un archivo de la PC */}
           <ExamplesPopover onOpenExample={openExample} onOpenFile={openFileFromPC} />
 
@@ -243,7 +251,7 @@ export function StatusBar() {
               size="sm"
               onClick={saveFile}
               disabled={!fileHandle || !unsavedChanges}
-              className="hover-lift"
+              className={clsx("hover-lift", !fileHandle && "max-sm:hidden")}
               aria-label={translate("editor.files.save")}
             >
               <span className="icon-[lucide--save] size-4" />
@@ -263,10 +271,11 @@ export function StatusBar() {
           </Tooltip>
         </div>
         <MissionsButton />
+        <ShareButton />
       </div>
 
       {/* Sección derecha - Tamaño de fuente y Errores */}
-      <div className="flex items-center gap-6 max-sm:gap-1.5">
+      <div className="ml-auto flex items-center gap-1.5">
         {/* Tamaño de fuente del editor - rediseñado */}
         <Popover>
           <PopoverTrigger asChild>
@@ -321,7 +330,7 @@ export function StatusBar() {
           <span className="font-mono">
             {lintErrors > 0 ? `${lintErrors} error${lintErrors > 1 ? "es" : ""}` : "Sin errores"}
             {lintErrors > 0 && firstErrorLine > 0 && (
-              <span className="max-sm:hidden">{` · línea ${firstErrorLine}`}</span>
+              <span className="max-2xl:hidden">{` · línea ${firstErrorLine}`}</span>
             )}
           </span>
         </button>

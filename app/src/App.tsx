@@ -25,6 +25,7 @@ import { useVersionCheck } from "@/hooks/useVersionCheck";
 import { useTranslate } from "@/lib/i18n";
 import { MOBILE_TAB_EVENT, type MobileTab } from "@/lib/mobile-tab";
 import { useLanguage } from "@/lib/settings";
+import { SharedLinkOpener } from "@/share/SharedLinkOpener";
 
 // Componente principal optimizado con memo
 const App = memo(() => {
@@ -63,6 +64,7 @@ const App = memo(() => {
       <FirstStepsTour />
       <KeyboardShortcuts />
       <InlineNotificationProvider />
+      <SharedLinkOpener />
       {/* En el celular el popup se ve desde cualquier pestaña */}
       {isMobile && <KeyboardPopup className="fixed inset-x-2 bottom-2 z-50" />}
     </div>

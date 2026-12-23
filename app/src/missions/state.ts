@@ -87,6 +87,11 @@ export function leaveMissionCode(current: string) {
   if (previous !== null) setEditorText(previous);
 }
 
+/** Programa que vuelve al editor al salir de la misión abierta. */
+export function programOutsideMission(): string {
+  return read(PREVIOUS_KEY) ?? "";
+}
+
 export function currentCode(): string {
   return editorText();
 }
