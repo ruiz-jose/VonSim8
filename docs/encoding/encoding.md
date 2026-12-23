@@ -10,7 +10,7 @@ En este documento se describe la codificación binaria de cada instrucción del 
 | Procesamiento de datos   | ADD                                         | 3, 4, 5            |    2      | Suma: operando1 = operando1 + operando2                                                                 |
 |                          | SUB                                         | 6, 7, 8            |    2      | Resta: operando1 = operando1 - operando2                                                                |
 |                          | CMP                                         | 9, 10, 11          |    2      | Comparación: operando1 - operando2 (no modifica el destino)                                             |
-| Control de flujo         | JMP / Jxx / CALL / INT                      | 12                 |    1      | Saltos incondicionales JMP, condicionales Jxx, llamada a subrutina CALL, llamada de interrupción INT    |
+| Control de flujo         | JMP / Jxx / CALL / INT                      | 12 (INT: 1)        |    1      | Saltos incondicionales JMP, condicionales Jxx, llamada a subrutina CALL, llamada de interrupción INT    |
 | Gestión de flujo         | HLT / RET / IRET / CLI / STI                | 13                 |    0      | Detener CPU (HLT), retorno de subrutina (RET), retorno de interrupción (IRET), gestión de interrupciones (CLI/STI) |
 | Manejo de pila y E/S     | OUT / IN / PUSH / POP                       | 14                 |    2      | Enviar a puerto (OUT), recibir de puerto (IN), poner en la pila (PUSH), retirar de la pila (POP)        |
 | Miscelánea               | AND / OR / XOR / NOT / NEG / INC / DEC      | 15                 |    1-2    | Operaciones lógicas y aritméticas: AND, OR, XOR, NOT, NEG, incremento (INC), decremento (DEC)           |
@@ -87,15 +87,15 @@ A continuación se muestran las combinaciones posibles para cada instrucción bi
 | --- | ------------------ | ----------------------------------------------------------- | ---------------------- |
 | 12  | `JMP M`            | Salto incondicional: `IP` ← `Dirección`                     | `1100 0000 MMMMMMMM`   |
 | 12  | `JZ M`             | Salta si Z=1: `IP` ← `Dirección`                            | `1100 0001 MMMMMMMM`   |
-| 12  | `JC M`             | Salta si C=1: `IP` ← `Dirección`                            | `1100 0010 MMMMMMMM`   |
-| 12  | `JS M`             | Salta si S=1: `IP` ← `Dirección`                            | `1100 0011 MMMMMMMM`   |
-| 12  | `JO M`             | Salta si O=1: `IP` ← `Dirección`                            | `1100 0100 MMMMMMMM`   |
-| 12  | `JNC M`            | Salta si C=0: `IP` ← `Dirección`                            | `1100 0101 MMMMMMMM`   |
-| 12  | `JNZ M`            | Salta si Z=0: `IP` ← `Dirección`                            | `1100 0110 MMMMMMMM`   |
-| 12  | `JNS M`            | Salta si S=0: `IP` ← `Dirección`                            | `1100 0111 MMMMMMMM`   |
-| 12  | `JNO M`            | Salta si O=0: `IP` ← `Dirección`                            | `1100 1000 MMMMMMMM`   |
-| 12  | `CALL M`           | Llama a subrutina: apila IP y salta a `Dirección`           | `1100 1001 MMMMMMMM`   |
-| 12  | `INT M`            | Ejecuta interrupción: salta a rutina en `Dirección`         | `1100 1010 MMMMMMMM`   |
+| 12  | `JNZ M`            | Salta si Z=0: `IP` ← `Dirección`                            | `1100 0010 MMMMMMMM`   |
+| 12  | `JC M`             | Salta si C=1: `IP` ← `Dirección`                            | `1100 0011 MMMMMMMM`   |
+| 12  | `JNC M`            | Salta si C=0: `IP` ← `Dirección`                            | `1100 0100 MMMMMMMM`   |
+| 12  | `JS M`             | Salta si S=1: `IP` ← `Dirección`                            | `1100 0101 MMMMMMMM`   |
+| 12  | `JNS M`            | Salta si S=0: `IP` ← `Dirección`                            | `1100 0110 MMMMMMMM`   |
+| 12  | `JO M`             | Salta si O=1: `IP` ← `Dirección`                            | `1100 1000 MMMMMMMM`   |
+| 12  | `JNO M`            | Salta si O=0: `IP` ← `Dirección`                            | `1100 1001 MMMMMMMM`   |
+| 12  | `CALL M`           | Llama a subrutina: apila IP y salta a `Dirección`           | `1100 1010 MMMMMMMM`   |
+| 1   | `INT M`            | Ejecuta interrupción: salta a rutina en `Dirección`         | `0001 1010 MMMMMMMM`   |
 
 ## Instrucciones sin operandos
 

@@ -2,6 +2,7 @@
 
 ### 23 de diciembre de 2026
 
+- Se corrigió la [codificación binaria](./encoding/encoding) de los saltos condicionales y de `CALL` en la documentación, para que coincida con los bytes que genera el simulador.
 - La documentación tiene una sección nueva, [Usar el simulador](./simulator/), que incluye el uso [en el celular](./simulator/mobile), cómo [compartir programas](./simulator/share) y las [misiones](./simulator/missions).
 - Nueva [pantalla de píxeles](./io/devices/pixel-display) de 8×8 en las direcciones `70h` a `78h`, para dibujar: cada fila es un puerto y cada bit, un píxel, con 7 colores. Cuatro ejemplos nuevos: «Un píxel que se mueve», «Dibujar la letra A», «Dibujar una carita» y «Un corazón que late».
 - Los programas que usan `OUT DL, AL` también muestran solos los dispositivos que necesitan.
