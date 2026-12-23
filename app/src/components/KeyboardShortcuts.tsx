@@ -35,6 +35,7 @@ const keyboardShortcuts: Shortcut[] = [
 
   // Editor
   { key: "Ctrl+S", description: "Guardar archivo", category: "Editor" },
+  { key: "Ctrl+Shift+S", description: "Guardar como", category: "Editor" },
   { key: "Ctrl+O", description: "Abrir archivo", category: "Editor" },
   { key: "Ctrl+N", description: "Nuevo archivo", category: "Editor" },
   { key: "Ctrl+Z", description: "Deshacer", category: "Editor" },
