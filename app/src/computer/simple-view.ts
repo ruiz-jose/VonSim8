@@ -22,12 +22,16 @@ export type ProgramNeeds = {
   printer: boolean;
   trafficLight: boolean;
   sevenSegment: boolean;
+  pixelDisplay: boolean;
   dma: boolean;
 };
 
 /** Puertos de las salidas simples (sin PIO ni configuración previa). */
 export const TRAFFIC_LIGHT_PORT = 0x50;
 export const SEVEN_SEGMENT_PORT = 0x51;
+/** Puertos de la pantalla de píxeles: una fila en cada uno y, en el último, el color. */
+export const PIXEL_DISPLAY_FIRST_PORT = 0x70;
+export const PIXEL_DISPLAY_LAST_PORT = 0x78;
 /** Puertos del DMA: ORIG, DEST, CONT y CTRL. */
 export const DMA_FIRST_PORT = 0x60;
 export const DMA_LAST_PORT = 0x63;
@@ -47,9 +51,32 @@ function fixedPort(instruction: IOInstruction): number | null {
   }
 }
 
+/**
+ * Puertos que usa el programa. Con `OUT DL, AL` el puerto se conoce recién al
+ * ejecutar: se toman los números que el programa carga en DL (`MOV DL, 70h`).
+ */
+function usedPorts(instructions: readonly IOInstruction[]): number[] {
+  const fixed = instructions.map(fixedPort).filter(port => port !== null);
+  const usesDL = instructions.some(
+    i =>
+      (i.instruction === "IN" || i.instruction === "OUT") &&
+      (i as { operation?: { port: string } }).operation?.port === "variable",
+  );
+  return usesDL ? [...fixed, ...valuesLoadedInDL(instructions)] : fixed;
+}
+
+function valuesLoadedInDL(instructions: readonly IOInstruction[]): number[] {
+  return instructions.flatMap(i => {
+    if (i.instruction !== "MOV") return [];
+    const { operation } = i as { operation?: { mode: string; out: unknown; src: unknown } };
+    if (operation?.mode !== "reg<-imd") return [];
+    return operation.out === "DL" || operation.out === "DX" ? [Number(operation.src)] : [];
+  });
+}
+
 /** ¿Alguna instrucción IN/OUT del programa usa este puerto? */
 export function usesIOPort(instructions: readonly IOInstruction[], port: number): boolean {
-  return instructions.some(i => fixedPort(i) === port);
+  return usedPorts(instructions).includes(port);
 }
 
 /** ¿Alguna instrucción IN/OUT del programa usa un puerto entre `from` y `to`? */
@@ -58,10 +85,7 @@ export function usesIORange(
   from: number,
   to: number,
 ): boolean {
-  return instructions.some(i => {
-    const port = fixedPort(i);
-    return port !== null && port >= from && port <= to;
-  });
+  return usedPorts(instructions).some(port => port >= from && port <= to);
 }
 
 /** Número de una instrucción INT ya ensamblada (también con constantes EQU). */
@@ -115,6 +139,7 @@ export function detectProgramNeeds(
     printer: usesIORange(instructions, 0x40, 0x41),
     trafficLight: usesIOPort(instructions, TRAFFIC_LIGHT_PORT),
     sevenSegment: usesIOPort(instructions, SEVEN_SEGMENT_PORT),
+    pixelDisplay: usesIORange(instructions, PIXEL_DISPLAY_FIRST_PORT, PIXEL_DISPLAY_LAST_PORT),
     dma,
   };
 }
@@ -133,6 +158,7 @@ export function devicesForNeeds(needs: ProgramNeeds) {
     "switches-and-leds": needs.switchesAndLeds,
     trafficLight: needs.trafficLight,
     sevenSegment: needs.sevenSegment,
+    pixelDisplay: needs.pixelDisplay,
     dma: needs.dma,
   };
 }
@@ -149,6 +175,7 @@ export function describeExtras(needs: ProgramNeeds): string[] {
   if (needs.printer) extras.push("impresora (Handshake)");
   if (needs.trafficLight) extras.push("semáforo");
   if (needs.sevenSegment) extras.push("display de 7 segmentos");
+  if (needs.pixelDisplay) extras.push("pantalla de píxeles");
   if (needs.dma) extras.push("DMA");
   return extras;
 }

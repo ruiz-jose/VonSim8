@@ -9,3 +9,4 @@ VonSim8 cuenta con los siguientes dispositivos:
 - [Impresora Centronics](./printer)
 - [Semáforo](./traffic-light)
 - [Display de 7 segmentos](./seven-segment)
+- [Pantalla de píxeles](./pixel-display)

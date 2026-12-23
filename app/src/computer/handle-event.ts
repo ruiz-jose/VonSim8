@@ -16,6 +16,7 @@ import { recordVectorEvent } from "./memory/vector-lookup";
 import { handlePICEvent } from "./pic/events";
 import { recordPicJourneyEvent } from "./pic/journey";
 import { handlePIOEvent } from "./pio/events";
+import { handlePixelDisplayEvent } from "./pixel-display/events";
 import { handlePrinterEvent } from "./printer/events";
 import { handleScreenEvent } from "./screen/events";
 import { handleSevenSegmentEvent } from "./seven-segment/events";
@@ -168,6 +169,11 @@ export async function handleEvent(event: SimulatorEvent) {
         break;
       }
 
+      case "pixelDisplay": {
+        await handlePixelDisplayEvent(event as SimulatorEvent<"pixelDisplay:">);
+        break;
+      }
+
       default: {
         const _exhaustiveCheck: never = ns;
         return _exhaustiveCheck;
@@ -206,6 +212,7 @@ const debugColors = {
   timer: "#2563eb",
   trafficLight: "#65a30d",
   sevenSegment: "#65a30d",
+  pixelDisplay: "#65a30d",
 };
 
 function detailedLog(event: SimulatorEvent) {

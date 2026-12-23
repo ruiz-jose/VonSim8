@@ -91,6 +91,7 @@ export default defineConfig({
               { text: "Llaves y luces", link: "/io/devices/switches-and-leds" },
               { text: "Semáforo", link: "/io/devices/traffic-light" },
               { text: "Display de 7 segmentos", link: "/io/devices/seven-segment" },
+              { text: "Pantalla de píxeles", link: "/io/devices/pixel-display" },
             ],
           },
         ],

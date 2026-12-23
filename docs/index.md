@@ -11,7 +11,7 @@ Está [basado](./computer/cpu) en el procesador 8088 de Intel, y cuenta con:
 - interrupciones por software (como lectura del teclado y escritura en pantalla);
 - interrupciones por hardware con un [PIC](./io/modules/pic);
 - un [DMA](./io/modules/dma) que copia bloques de memoria sin pasar por la CPU;
-- múltiples [dispositivos](./io/devices/index): reloj, llaves, leds, impresora centronics, [semáforo](./io/devices/traffic-light) y [display de 7 segmentos](./io/devices/seven-segment).
+- múltiples [dispositivos](./io/devices/index): reloj, llaves, leds, impresora centronics, [semáforo](./io/devices/traffic-light), [display de 7 segmentos](./io/devices/seven-segment) y [pantalla de píxeles](./io/devices/pixel-display).
 
 > **Referencia:** Consulta la [hoja de especificaciones del Intel 8088](https://www.ceibo.com/eng/datasheets/Intel-8088-Data-Sheet.pdf) para más detalles sobre la arquitectura original.
 

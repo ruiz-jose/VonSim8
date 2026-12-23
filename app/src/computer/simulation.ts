@@ -55,6 +55,7 @@ import { resetLedsState } from "./leds/state";
 import { resetMemoryState } from "./memory/state";
 import { resetPICState } from "./pic/state";
 import { resetPIOState } from "./pio/state";
+import { resetPixelDisplayState } from "./pixel-display/state";
 import { resetPrinterState } from "./printer/state";
 import { resetScreenState } from "./screen/state";
 import { resetSevenSegmentState } from "./seven-segment/state";
@@ -788,6 +789,7 @@ function resetState(state: ComputerState, clearRegisters = false) {
   resetSwitchesState(state);
   resetTrafficLightState(state);
   resetSevenSegmentState(state);
+  resetPixelDisplayState(state);
 
   cycleCount = 0;
   instructionCount = 0;
@@ -4489,6 +4491,7 @@ async function startRun(until: RunUntil, replay = false) {
     printer: usesHandshake,
     trafficLight: usesTrafficLight,
     sevenSegment: usesSevenSegment,
+    pixelDisplay: needs.pixelDisplay,
     dma: usesDMA,
   });
   // Un solo aviso, y solo cuando cambia lo que se agrega (no en cada ejecución)
@@ -4514,6 +4517,7 @@ async function startRun(until: RunUntil, replay = false) {
         printer: usesHandshake,
         trafficLight: usesTrafficLight,
         sevenSegment: usesSevenSegment,
+        pixelDisplay: needs.pixelDisplay,
         dma: usesDMA,
       }),
     },
@@ -4594,6 +4598,7 @@ async function startRun(until: RunUntil, replay = false) {
         handshake: updatedSettings.devices.handshake ?? null,
         trafficLight: updatedSettings.devices.trafficLight ?? false,
         sevenSegment: updatedSettings.devices.sevenSegment ?? false,
+        pixelDisplay: updatedSettings.devices.pixelDisplay ?? false,
         dma: updatedSettings.devices.dma ?? false,
       },
       hasORG: result.hasORG, // Pass the hasORG flag
@@ -4947,6 +4952,7 @@ export function useSimulation() {
         settings.handshake !== null ||
         settings.trafficLight ||
         settings.sevenSegment ||
+        settings.pixelDisplay ||
         settings.dma,
 
       // El Timer y el reloj van con el PIC, salvo que el programa no los use (ver simple-view.ts)
@@ -4963,6 +4969,7 @@ export function useSimulation() {
       timer: settings.pic && (settings.timer ?? true),
       trafficLight: settings.trafficLight ?? false,
       sevenSegment: settings.sevenSegment ?? false,
+      pixelDisplay: settings.pixelDisplay ?? false,
       dma: settings.dma ?? false,
     }),
     [settings],

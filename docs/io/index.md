@@ -15,4 +15,5 @@ Estos se encuentran agrupados, y cada uno de estos grupos puede conectarse solo 
 - **Handshake**: Una [impresora Centronics](./devices/printer) conectada por un [Handshake](./modules/handshake).
 - **Semáforo**: un [semáforo](./devices/traffic-light) conectado directamente al bus, sin configuración.
 - **Display de 7 segmentos**: un [display de 7 segmentos](./devices/seven-segment) conectado directamente al bus, sin configuración.
+- **Pantalla de píxeles**: una [pantalla de 8×8 píxeles](./devices/pixel-display) conectada directamente al bus, sin configuración.
 - **DMA**: un módulo de [acceso directo a memoria](./modules/dma) que copia bloques de memoria sin la CPU y avisa al terminar por el [PIC](./modules/pic).

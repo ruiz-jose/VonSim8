@@ -36,3 +36,12 @@ Estos son las registros de entrada/salida disponibles en el simulador, todos de 
 |   `61h`   | `DEST`  | [DMA](./dma)                                       |
 |   `62h`   | `CONT`  | [DMA](./dma)                                       |
 |   `63h`   | `CTRL`  | [DMA](./dma)                                       |
+|   `70h`   | `FILA0` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `71h`   | `FILA1` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `72h`   | `FILA2` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `73h`   | `FILA3` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `74h`   | `FILA4` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `75h`   | `FILA5` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `76h`   | `FILA6` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `77h`   | `FILA7` | [Pantalla de píxeles](../devices/pixel-display)    |
+|   `78h`   | `COLOR` | [Pantalla de píxeles](../devices/pixel-display)    |

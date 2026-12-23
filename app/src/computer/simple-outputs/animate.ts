@@ -12,6 +12,7 @@ import {
   showWriteControlText,
 } from "@/computer/shared/animate";
 import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
+import type { RegisterKey } from "@/computer/shared/springs";
 import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
@@ -24,8 +25,13 @@ function duration() {
 }
 
 function layoutFor(device: OutputDevice) {
-  const { trafficLight, pio, handshake } = getSettings().devices;
-  return outputLayout(device, { trafficLight: trafficLight ?? false, pio, handshake });
+  const { trafficLight, sevenSegment, pio, handshake } = getSettings().devices;
+  return outputLayout(device, {
+    trafficLight: trafficLight ?? false,
+    sevenSegment: sevenSegment ?? false,
+    pio,
+    handshake,
+  });
 }
 
 function drawBus(bus: "address" | "data" | "rd" | "wr", path: string) {
@@ -43,8 +49,8 @@ function drawBus(bus: "address" | "data" | "rd" | "wr", path: string) {
 const FROM_MBR = "M 646 249 L 765 249";
 const TO_MBR = "L 765 249 L 646 249";
 
-/** OUT: MAR y MBR salen por los buses hacia el dispositivo, junto con wr. */
-export async function animateOutputWrite(device: OutputDevice) {
+/** OUT: MAR y MBR salen por los buses hacia el registro del dispositivo, junto con wr. */
+export async function animateOutputWrite(device: OutputDevice, register: RegisterKey) {
   const layout = layoutFor(device);
   const paths = outputPaths(layout);
 
@@ -58,7 +64,7 @@ export async function animateOutputWrite(device: OutputDevice) {
       "data",
       tagPathTarget(
         tagPathSource(`${FROM_MBR} V ${layout.data} H ${layout.left}`, "MBR"),
-        `${device}.PORT`,
+        register,
       ),
     ),
     drawBus("wr", `M 380 440 H 790 V ${layout.wr} H ${layout.left}`),

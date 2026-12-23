@@ -24,7 +24,7 @@ export async function handleSevenSegmentEvent(
     }
 
     case "sevenSegment:write": {
-      await animateOutputWrite("sevenSegment");
+      await animateOutputWrite("sevenSegment", "sevenSegment.PORT");
       return;
     }
 

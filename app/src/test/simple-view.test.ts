@@ -1,7 +1,12 @@
 import { assemble } from "@vonsim/assembler";
 import { describe, expect, it } from "vitest";
 
-import { describeExtras, joinSpanish, usesIOPort } from "@/computer/simple-view";
+import {
+  describeExtras,
+  detectProgramNeeds,
+  joinSpanish,
+  usesIOPort,
+} from "@/computer/simple-view";
 
 const none = {
   pic: false,
@@ -12,6 +17,7 @@ const none = {
   printer: false,
   trafficLight: false,
   sevenSegment: false,
+  pixelDisplay: false,
   dma: false,
 };
 
@@ -37,6 +43,17 @@ describe("vista simple", () => {
     expect(usesIOPort(program.instructions, 0x50)).toBe(true);
     expect(usesIOPort(program.instructions, 0x51)).toBe(true);
     expect(usesIOPort(program.instructions, 0x31)).toBe(false);
+  });
+
+  it("con OUT DL, AL toma los puertos que se cargan en DL", () => {
+    const needs = (source: string) => {
+      const program = assemble(source);
+      if (!program.success) throw new Error("No se pudo ensamblar");
+      return detectProgramNeeds(program.instructions);
+    };
+    expect(needs("FILA0 EQU 70h\nMOV DL, FILA0\nOUT DL, AL\nHLT").pixelDisplay).toBe(true);
+    expect(needs("MOV DL, 70h\nHLT").pixelDisplay).toBe(false);
+    expect(needs("OUT 78h, AL\nHLT").pixelDisplay).toBe(true);
   });
 
   it("une la lista en castellano", () => {

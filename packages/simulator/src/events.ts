@@ -11,6 +11,7 @@ import type { DMAOperation } from "./io/modules/dma";
 import type { HandshakeOperation } from "./io/modules/handshake";
 import type { PICOperation } from "./io/modules/pic";
 import type { PIOOperation } from "./io/modules/pio";
+import type { PixelDisplayOperation } from "./io/modules/pixel-display";
 import type { SevenSegmentOperation, TrafficLightOperation } from "./io/modules/simple-outputs";
 import type { TimerOperation } from "./io/modules/timer";
 import type { MemoryOperation } from "./memory";
@@ -34,6 +35,7 @@ export type SimulatorEvent =
   | PrinterEvent // printer:*
   | ScreenEvent // screen:*
   | SevenSegmentOperation // sevenSegment:*
+  | PixelDisplayOperation // pixelDisplay:*
   | SwitchesEvent // switches:*
   | TimerOperation // timer:*
   | TrafficLightOperation; // trafficLight:*

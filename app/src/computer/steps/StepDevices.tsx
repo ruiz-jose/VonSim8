@@ -2,6 +2,8 @@ import { atom } from "jotai";
 
 import { Leds } from "@/computer/leds/Leds";
 import { ledsAtom } from "@/computer/leds/state";
+import { PixelDisplay } from "@/computer/pixel-display/PixelDisplay";
+import { pixelDisplayOutputAtom } from "@/computer/pixel-display/state";
 import { Screen } from "@/computer/screen/Screen";
 import { screenAtom } from "@/computer/screen/state";
 import { SevenSegment } from "@/computer/seven-segment/SevenSegment";
@@ -18,6 +20,7 @@ export const deviceOutputAtom = atom(get =>
     get(ledsAtom).unsigned,
     get(trafficLightAtom).unsigned,
     get(sevenSegmentAtom).unsigned,
+    get(pixelDisplayOutputAtom),
   ].join("|"),
 );
 
@@ -47,6 +50,7 @@ export function StepDevices({ onShowDiagram }: { onShowDiagram: () => void }) {
         <Screen />
         <TrafficLight />
         <SevenSegment />
+        <PixelDisplay />
         <Switches />
         <Leds />
       </div>

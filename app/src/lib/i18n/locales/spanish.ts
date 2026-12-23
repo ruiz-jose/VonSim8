@@ -156,6 +156,7 @@ export const spanish: Locale = {
       handshake: "handshake",
       trafficLight: "semáforo",
       sevenSegment: "display",
+      pixelDisplay: "píxeles",
       dma: "dma",
       target: {
         mem: "Memoria",
@@ -165,6 +166,7 @@ export const spanish: Locale = {
         handshake: "Handshake",
         trafficLight: "Semáforo",
         sevenSegment: "Display",
+        pixelDisplay: "Píxeles",
         dma: "DMA",
       },
     },
@@ -200,6 +202,7 @@ export const spanish: Locale = {
     timer: "Timer",
     "traffic-light": { name: "Semáforo", red: "Rojo", yellow: "Amarillo", green: "Verde" },
     "seven-segment": { name: "Display 7 segmentos" },
+    "pixel-display": { name: "Pantalla de píxeles" },
     dma: { name: "DMA", subtitle: "Acceso directo a memoria" },
   },
 
