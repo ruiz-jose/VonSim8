@@ -1,6 +1,6 @@
 # Misiones y tutoriales
 
-El **Centro de aprendizaje** se abre con el birrete de arriba a la derecha. Tiene tres pestañas: **Misiones** para practicar, **Tutoriales** para repasar la teoría y **Ayuda** para aprender a usar el simulador.
+El **Centro de aprendizaje** se abre con el botón **Aprender**, el birrete de arriba a la derecha. Tiene tres pestañas: **Misiones** para practicar, **Tutoriales** para repasar la teoría y **Ayuda** para aprender a usar el simulador.
 
 ## Misiones
 

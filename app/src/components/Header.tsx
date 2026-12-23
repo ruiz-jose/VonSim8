@@ -2,16 +2,16 @@ import { faGraduationCap } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import clsx from "clsx";
 import { useAtom, useAtomValue } from "jotai";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback } from "react";
 
 import { Controls } from "@/components/Controls";
 import { firstStepsOpenAtom } from "@/components/FirstStepsTour";
-// Eliminada referencia a NotificationCenter
+import { Logo } from "@/components/Logo";
 import { settingsOpenAtom } from "@/components/Settings";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { IconButton } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { phaseOfCpu, phaseText } from "@/computer/cpu/cycle-phase";
+import { type PhaseLabel, phaseOfCpu } from "@/computer/cpu/cycle-phase";
 import { cycleAtom } from "@/computer/cpu/state";
 import { useSimulation } from "@/computer/simulation";
 import { usePhone } from "@/hooks/usePhone";
@@ -19,6 +19,8 @@ import { LearningCenter } from "@/learning/LearningCenter";
 import { learningOpenAtom } from "@/learning/state";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+
+type Status = ReturnType<typeof useSimulation>["status"]["type"];
 
 // Hook personalizado para manejar el tour
 const useTourControl = () => {
@@ -43,286 +45,85 @@ const useTourControl = () => {
   return { handleShowTour, handleShowFirstSteps };
 };
 
-// Componente de estado de simulación optimizado
-const SimulationStatus = memo(
-  ({
-    status,
-    isMobile,
-    isCompact,
-    showPhase = true,
-  }: {
-    status: any;
-    isMobile: boolean;
-    isCompact?: boolean;
-    showPhase?: boolean;
-  }) => {
-    const cycle = useAtomValue(cycleAtom);
-    const [settings] = useSettings();
-    const [previousPhase, setPreviousPhase] = useState<string | null>(null);
-    const [isAnimating, setIsAnimating] = useState(false);
+const STATUS_COLORS = {
+  running: { text: "text-mantis-300", dot: "bg-mantis-400 animate-pulse" },
+  paused: { text: "text-amber-300", dot: "bg-amber-400" },
+  stopped: { text: "text-stone-300", dot: "bg-stone-400" },
+};
 
-    const statusText = useMemo(() => {
-      switch (status.type) {
-        case "running":
-          return "Ejecutando";
-        case "paused":
-          return "Pausado";
-        default:
-          return "Detenido";
-      }
-    }, [status.type]);
-    const statusColor = useMemo(() => {
-      switch (status.type) {
-        // Combinaciones con contraste AA (≥ 4.5:1) para el texto
-        case "running":
-          return "bg-green-700 text-white";
-        case "paused":
-          return "bg-amber-400 text-stone-950";
-        default:
-          return "bg-stone-600 text-white";
-      }
-    }, [status.type]);
+/** Estado de la simulación y, mientras corre, la fase del ciclo de instrucción. */
+const SimulationStatus = memo(({ status, showPhase }: { status: Status; showPhase: boolean }) => {
+  const translate = useTranslate();
+  const cycle = useAtomValue(cycleAtom);
+  const [settings] = useSettings();
+  const colors = STATUS_COLORS[status];
 
-    // Detectar cambios de fase y activar animación
-    useEffect(() => {
-      if (cycle && cycle.phase && cycle.phase !== previousPhase) {
-        setPreviousPhase(cycle.phase);
-        setIsAnimating(true);
+  let phase: PhaseLabel | null = null;
+  // Sin animaciones las fases pasan demasiado rápido para leerlas
+  if (showPhase && settings.animations && status === "running") {
+    phase = phaseOfCpu(cycle?.phase);
+  }
 
-        // Detener la animación después de 0.8s
-        const timer = setTimeout(() => {
-          setIsAnimating(false);
-        }, 800);
-
-        return () => clearTimeout(timer);
-      }
-    }, [cycle, previousPhase]);
-
-    // Función para obtener el texto de la fase
-    const getPhaseText = useMemo(() => {
-      if (!cycle || (status.type !== "running" && cycle.phase !== "halting")) return "";
-
-      // Solo mostrar el texto de la fase si las animaciones están activadas
-      if (!settings.animations) return "";
-
-      if (cycle.phase === "halting") return "Detener CPU";
-      return phaseText(phaseOfCpu(cycle.phase));
-    }, [cycle, status.type, settings.animations]);
-
-    // Función para obtener el color de la fase (estilo distintivo con borde izquierdo)
-    const getPhaseColor = useMemo(() => {
-      if (!cycle || (status.type !== "running" && cycle.phase !== "halting")) return "";
-
-      switch (cycle.phase) {
-        case "fetching":
-          return "bg-slate-800/70 text-blue-300 border-l-blue-400";
-        case "fetching-operands":
-        case "fetching-operands-completed":
-        case "executing":
-        case "writeback":
-          return "bg-slate-800/70 text-green-300 border-l-green-400";
-        case "interrupt":
-          return "bg-slate-800/70 text-red-300 border-l-red-400";
-        case "int6":
-        case "int7":
-          return "bg-slate-800/70 text-orange-300 border-l-orange-400";
-        case "halting":
-          return "bg-slate-800/70 text-red-300 border-l-red-400";
-        default:
-          return "bg-slate-800/70 text-stone-300 border-l-stone-400";
-      }
-    }, [cycle, status.type]);
-
-    // Función para obtener la clase de animación según la fase
-    const getPhaseAnimation = useMemo(() => {
-      if (!isAnimating || !cycle) return "";
-
-      switch (cycle.phase) {
-        case "fetching":
-          return "animate-phase-pulse-blue";
-        case "fetching-operands":
-          return "animate-phase-pulse-yellow";
-        case "fetching-operands-completed":
-          return "animate-phase-pulse-yellow";
-        case "executing":
-          return "animate-phase-pulse-green";
-        case "writeback":
-          return "animate-phase-pulse-purple";
-        case "interrupt":
-          return "animate-phase-pulse-red";
-        case "int6":
-        case "int7":
-          return "animate-phase-pulse-orange";
-        case "halting":
-          return "animate-phase-pulse-red";
-        default:
-          return "animate-phase-pulse-stone";
-      }
-    }, [isAnimating, cycle]);
-
-    return (
-      <div className="flex min-w-0 items-center gap-2">
-        {/* Estado de ejecución */}
-        <div
-          role="status"
-          aria-live="polite"
-          title={statusText}
-          className={clsx(
-            "flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 font-medium",
-            statusColor,
-            status.type === "running" && "animate-pulse-glow",
-            isMobile && "px-1.5 py-0.5", // Más compacto en móvil
-            isCompact && "px-1 py-0.5", // Aún más compacto cuando el espacio es limitado
-          )}
-        >
-          <div
-            className={clsx(
-              "size-2 rounded-full",
-              status.type === "running"
-                ? "bg-green-300"
-                : status.type === "paused"
-                  ? "bg-amber-800"
-                  : "bg-stone-300",
-            )}
-            aria-hidden="true"
-          />
-          {/* En pantallas chicas el texto queda disponible para lectores de pantalla */}
-          {!isMobile && !isCompact ? statusText : <span className="sr-only">{statusText}</span>}
-        </div>
-
-        {/* Fase actual - con estilo distintivo y moderno */}
-        {showPhase &&
-          (status.type === "running" || (cycle && cycle.phase === "halting")) &&
-          getPhaseText && (
-            <div
-              className={clsx(
-                "truncate rounded-lg border-l-4 text-xs font-bold lowercase tracking-wide shadow-sm backdrop-blur-sm transition-all duration-300 ease-in-out",
-                getPhaseColor,
-                getPhaseAnimation, // Aplicar animación solo cuando cambia la fase
-                isMobile
-                  ? "flex min-h-[24px] items-center justify-center whitespace-nowrap px-3 py-1 text-[9px]" // Compacto pero adaptable en móvil
-                  : isCompact
-                    ? "flex min-h-[22px] items-center justify-center whitespace-nowrap px-2.5 py-1 text-[9px]" // Muy compacto
-                    : "px-3 py-1.5", // Tamaño normal en desktop
-              )}
-            >
-              {getPhaseText} {/* Mostrar texto completo en móvil y desktop */}
-            </div>
-          )}
+  return (
+    <div className="min-w-0 leading-tight" data-testid="simulation-status">
+      <div
+        role="status"
+        aria-live="polite"
+        title={translate(`control.status.${status}`)}
+        className={clsx("flex items-center gap-2 text-sm font-semibold", colors.text)}
+      >
+        <span className={clsx("size-2.5 shrink-0 rounded-full", colors.dot)} aria-hidden="true" />
+        {/* En tablets verticales no entra el texto: queda para lectores de pantalla */}
+        <span className="sm:max-lg:sr-only">{translate(`control.status.${status}`)}</span>
       </div>
-    );
-  },
-);
+      {phase && (
+        <div className="mt-0.5 hidden truncate pl-[18px] text-xs text-stone-300 lg:block">
+          {phase.phase}
+          {phase.detail && <span className="max-2xl:hidden"> · {phase.detail}</span>}
+        </div>
+      )}
+    </div>
+  );
+});
 
 SimulationStatus.displayName = "SimulationStatus";
 
 /**
- * Birrete del encabezado: abre el Centro de aprendizaje (misiones, tutoriales y
- * ayuda). Es el único botón de ayuda, y se ve en todos los tamaños de pantalla.
+ * Abre el Centro de aprendizaje (misiones, tutoriales y ayuda). Es el único
+ * botón de ayuda y se ve en todos los tamaños de pantalla; el nombre, cuando entra.
  */
-const LearningButton = memo(
-  ({
-    onToggle,
-    open,
-    compact = false,
-    showTooltip = !compact,
-  }: {
-    onToggle: () => void;
-    open: boolean;
-    compact?: boolean;
-    showTooltip?: boolean;
-  }) => (
-    <Tooltip content="Centro de aprendizaje y ayuda" position="bottom" disabled={!showTooltip}>
-      <IconButton
-        icon={<FontAwesomeIcon icon={faGraduationCap} className="size-4" />}
-        onClick={onToggle}
-        variant={open ? "secondary" : "ghost"}
-        size={compact ? "sm" : "md"}
-        aria-label="Centro de aprendizaje y ayuda"
-        className={clsx("hover-lift", open && "animate-pulse-glow")}
-        data-testid="educational-button"
-      />
-    </Tooltip>
-  ),
-);
+const LearningButton = memo(({ onToggle, open }: { onToggle: () => void; open: boolean }) => {
+  const translate = useTranslate();
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      title={translate("control.learn-hint")}
+      aria-label={translate("control.learn-hint")}
+      aria-expanded={open}
+      className={clsx(
+        "flex h-10 min-w-10 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-mantis-300 xl:px-3",
+        open ? "bg-stone-700 text-white" : "text-stone-100 hover:bg-stone-800",
+      )}
+      data-testid="educational-button"
+    >
+      <FontAwesomeIcon icon={faGraduationCap} className="size-5 text-mantis-400" />
+      <span className="hidden xl:inline">{translate("control.learn")}</span>
+    </button>
+  );
+});
 
 LearningButton.displayName = "LearningButton";
 
-// Componente de botones de acción optimizado
-const ActionButtons = memo(
-  ({
-    onToggleSettings,
-    settingsOpen,
-    onToggleEducational,
-    educationalOpen,
-  }: {
-    onToggleSettings: () => void;
-    settingsOpen: boolean;
-    onToggleEducational: () => void;
-    educationalOpen: boolean;
-  }) => {
-    const translate = useTranslate();
-
-    return (
-      <div className="flex items-center gap-1">
-        {/* Eliminado NotificationCenter */}
-
-        <LearningButton onToggle={onToggleEducational} open={educationalOpen} />
-
-        <ThemeToggle />
-
-        <Tooltip content={translate("settings.title")} position="bottom">
-          <IconButton
-            icon={<span className="icon-[lucide--settings] block size-5" />}
-            onClick={onToggleSettings}
-            variant={settingsOpen ? "secondary" : "ghost"}
-            size="md"
-            aria-label={translate("settings.title")}
-            className={clsx("hover-lift", settingsOpen && "animate-pulse-glow")}
-            data-testid="settings-button"
-          />
-        </Tooltip>
-      </div>
-    );
-  },
-);
-
-ActionButtons.displayName = "ActionButtons";
-
-// Componente principal optimizado
 export const Header = memo(() => {
+  const translate = useTranslate();
   const [settingsOpen, setSettingsOpen] = useAtom(settingsOpenAtom);
   const [educationalOpen, setEducationalOpen] = useAtom(learningOpenAtom);
-  const { status } = useSimulation();
+  const status = useSimulation().status.type;
   const { handleShowTour, handleShowFirstSteps } = useTourControl();
-  // En el celular los controles van abajo (RunBar, en App) y acá queda lugar para el estado
+  // En el celular los controles van abajo (RunBar, en App) y la configuración es una pestaña
   const isPhone = usePhone() !== null;
 
-  // Detectar diferentes tamaños de pantalla para mejor responsividad
-  const [screenSize, setScreenSize] = useState<"mobile" | "compact" | "tablet" | "desktop">(
-    "desktop",
-  );
-
-  useEffect(() => {
-    const checkScreenSize = () => {
-      const width = window.innerWidth;
-      if (width <= 480) {
-        setScreenSize("mobile");
-      } else if (width <= 768) {
-        setScreenSize("compact");
-      } else if (width <= 1024) {
-        setScreenSize("tablet");
-      } else {
-        setScreenSize("desktop");
-      }
-    };
-
-    checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
-
-  // Callbacks optimizados
   const handleToggleSettings = useCallback(() => {
     setSettingsOpen(prev => !prev);
   }, [setSettingsOpen]);
@@ -331,149 +132,45 @@ export const Header = memo(() => {
     setEducationalOpen(prev => !prev);
   }, [setEducationalOpen]);
 
-  // Memoizar el logo y título
-  const logoSection = useMemo(
-    () => (
-      <div className="hover-scale flex select-none items-center justify-center">
-        <div className="group relative flex size-10 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-mantis-500 to-mantis-600 shadow-lg hover:scale-105">
-          {/* Fondo con patrón de circuitos */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="size-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.1)_1px,transparent_1px),radial-gradient(circle_at_70%_70%,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[length:8px_8px]"></div>
-          </div>
-
-          {/* Logo principal */}
-          <div className="relative z-10 flex items-center justify-center">
-            <span className="text-lg font-bold tracking-tight text-white">V8</span>
-          </div>
-
-          {/* Efecto de brillo */}
-          <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-
-          {/* Indicador de actividad */}
-          <div className="absolute -right-0.5 -top-0.5 size-2 animate-pulse rounded-full bg-mantis-300"></div>
-        </div>
-        <div className="ml-3 flex flex-col">
-          <h1 className="text-lg font-bold max-sm:hidden">
-            Von<span className="text-mantis-400">Sim</span>8
-          </h1>
-          <span className="text-xs text-stone-400 max-sm:hidden">Simulador CPU 8-bit</span>
-        </div>
-      </div>
-    ),
-    [],
-  );
-
-  // Determinar el layout según el tamaño de pantalla
-  const getLayoutConfig = () => {
-    switch (screenSize) {
-      case "mobile":
-        return {
-          showStatusLeft: true,
-          showStatusCenter: false,
-          showActionButtons: false,
-          isCompact: false,
-          isMobile: false,
-        };
-      case "compact":
-        return {
-          showStatusLeft: false,
-          showStatusCenter: true,
-          showActionButtons: false,
-          isCompact: true,
-          isMobile: false,
-        };
-      case "tablet":
-        return {
-          showStatusLeft: false,
-          showStatusCenter: true,
-          showActionButtons: true,
-          isCompact: false,
-          isMobile: false,
-        };
-      case "desktop":
-        return {
-          showStatusLeft: false,
-          showStatusCenter: true,
-          showActionButtons: true,
-          isCompact: false,
-          isMobile: false,
-        };
-    }
-  };
-
-  const layout = getLayoutConfig();
-
   return (
     <>
       <header
         className={clsx(
-          "relative bg-black text-sm text-white",
-          screenSize === "mobile"
-            ? "header-mobile p-2"
-            : screenSize === "compact"
-              ? "header-compact p-2"
-              : screenSize === "tablet"
-                ? "header-tablet p-2"
-                : "p-2",
+          "items-center gap-3 bg-black px-3 py-2 text-sm text-white",
+          // Los costados se reparten el resto por igual, para que los controles queden al centro
+          isPhone ? "flex justify-between" : "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
         )}
         data-testid="header"
       >
-        <div className="flex items-center justify-between gap-3">
-          {/* Lado izquierdo: Logo y estado (cuando corresponde) */}
-          <div className="flex min-w-0 shrink-0 items-center gap-3 lg:w-56">
-            {logoSection}
-            {/* Mostrar estado en móvil a la izquierda */}
-            {layout.showStatusLeft && (
-              <SimulationStatus
-                status={status}
-                isMobile={layout.isMobile}
-                isCompact={layout.isCompact}
-                showPhase={!isPhone}
-              />
-            )}
+        <div className="flex min-w-0 items-center gap-3 lg:gap-5">
+          <div className="flex shrink-0 select-none items-center gap-2.5">
+            <Logo running={status === "running"} className="size-10" />
+            <h1 className="text-xl font-bold leading-none tracking-tight max-[359px]:sr-only sm:max-lg:sr-only">
+              Von<span className="text-mantis-400">Sim</span>8
+            </h1>
           </div>
+          <span className="h-7 w-px shrink-0 bg-stone-700 max-lg:hidden" aria-hidden="true" />
+          <SimulationStatus status={status} showPhase={!isPhone} />
+        </div>
 
-          {/* Centro: Estado del CPU (cuando corresponde) */}
-          {layout.showStatusCenter && (
-            <div className="flex min-w-0 flex-1 justify-center">
-              <SimulationStatus
-                status={status}
-                isMobile={layout.isMobile}
-                isCompact={layout.isCompact}
+        {!isPhone && <Controls />}
+
+        <div className="flex shrink-0 items-center justify-end gap-1">
+          <LearningButton onToggle={handleToggleEducational} open={educationalOpen} />
+          {/* Sin globo de ayuda en el celular: contra el borde ensancha la página */}
+          <ThemeToggle showTooltip={!isPhone} />
+          {!isPhone && (
+            <Tooltip content={translate("settings.title")} position="bottom">
+              <IconButton
+                icon={<span className="icon-[lucide--settings] block size-5" />}
+                onClick={handleToggleSettings}
+                variant={settingsOpen ? "secondary" : "ghost"}
+                size="md"
+                aria-label={translate("settings.title")}
+                data-testid="settings-button"
               />
-            </div>
+            </Tooltip>
           )}
-
-          {/* Lado derecho: Controles y botones de acción */}
-          <div className="flex shrink-0 items-center justify-end gap-3 lg:gap-6">
-            {/* Controles */}
-            {!isPhone && (
-              <div className="flex justify-end">
-                <Controls />
-              </div>
-            )}
-            {/* Sin globo de ayuda: contra el borde del celular ensancha la página */}
-            {isPhone && <ThemeToggle showTooltip={false} />}
-
-            {/* Botones de acción */}
-            {/* En pantallas chicas solo queda el birrete, para que la ayuda siempre esté a mano */}
-            {!layout.showActionButtons && (
-              <LearningButton
-                onToggle={handleToggleEducational}
-                open={educationalOpen}
-                compact={!isPhone}
-                showTooltip={false}
-              />
-            )}
-            {layout.showActionButtons && (
-              <ActionButtons
-                onToggleSettings={handleToggleSettings}
-                settingsOpen={settingsOpen}
-                onToggleEducational={handleToggleEducational}
-                educationalOpen={educationalOpen}
-              />
-            )}
-          </div>
         </div>
       </header>
 
