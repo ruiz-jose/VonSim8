@@ -14,7 +14,7 @@ import { stopAllAnimations } from "@/computer/shared/animate";
 import { useSimulation } from "@/computer/simulation";
 import { changeSyntax } from "@/editor/change-syntax";
 import { useTranslate } from "@/lib/i18n";
-import { HANDSHAKE_CONNECTIONS, PIO_CONNECTIONS, SYNTAXES, useSettings } from "@/lib/settings";
+import { SYNTAXES, useSettings } from "@/lib/settings";
 import { defaultSettings } from "@/lib/settings/schema";
 import { isLightTheme, setTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
@@ -333,67 +333,54 @@ export function Settings({ className }: { className?: string }) {
 
       <Setting>
         <SettingInfo>
-          <SettingTitle>{translate("settings.devices.pio.label")}</SettingTitle>
+          <SettingTitle>
+            {translate("settings.devices.pio.label")}
+            <SettingDetail>{translate("settings.devices.pio.connection")}</SettingDetail>
+          </SettingTitle>
         </SettingInfo>
 
-        <Select
-          value={settings.devices.pio ?? "null"}
-          onValueChange={value =>
+        <Switch
+          className="ml-8"
+          data-testid="device-pio"
+          aria-label={`${translate("settings.devices.pio.label")}: ${translate("settings.devices.pio.connection")}`}
+          checked={settings.devices.pio === "switches-and-leds"}
+          onCheckedChange={value =>
             setSettings(prev => ({
               ...prev,
               devices: {
                 ...prev.devices,
-                pio: value === "null" ? null : (value as any),
-                handshake: prev.devices.handshake === value ? null : prev.devices.handshake,
+                pio: value ? "switches-and-leds" : null,
               },
             }))
           }
-          // Comentando la línea disabled
-          // disabled={status.type !== "stopped"}
-        >
-          <SelectTrigger className="w-52 min-w-[theme(width.52)]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PIO_CONNECTIONS.filter(value => value !== "printer").map(value => (
-              <SelectItem key={value} value={value}>
-                {translate(`settings.devices.pio.${value}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        />
       </Setting>
 
       <Setting>
         <SettingInfo>
-          <SettingTitle>{translate("settings.devices.handshake.label")}</SettingTitle>
+          <SettingTitle>
+            {translate("settings.devices.handshake.label")}
+            <SettingDetail>{translate("settings.devices.handshake.connection")}</SettingDetail>
+          </SettingTitle>
         </SettingInfo>
 
-        <Select
-          value={settings.devices.handshake ?? "null"}
-          onValueChange={value =>
+        <Switch
+          className="ml-8"
+          data-testid="device-handshake"
+          aria-label={`${translate("settings.devices.handshake.label")}: ${translate("settings.devices.handshake.connection")}`}
+          checked={settings.devices.handshake === "printer"}
+          onCheckedChange={value =>
             setSettings(prev => ({
               ...prev,
               devices: {
                 ...prev.devices,
-                handshake: value === "null" ? null : (value as any),
-                pio: prev.devices.pio === value ? null : prev.devices.pio,
+                handshake: value ? "printer" : null,
+                // La impresora no puede estar en los dos módulos a la vez
+                pio: prev.devices.pio === "printer" ? null : prev.devices.pio,
               },
             }))
           }
-          //disabled={status.type !== "stopped"}
-        >
-          <SelectTrigger className="w-52 min-w-[theme(width.52)]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {HANDSHAKE_CONNECTIONS.map(value => (
-              <SelectItem key={value} value={value}>
-                {translate(`settings.devices.handshake.${value}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        />
       </Setting>
 
       {/* Velocidad de impresión - Solo visible si hay impresora seleccionada */}
@@ -596,6 +583,11 @@ function SettingInfo({ children }: { children?: React.ReactNode }) {
 
 function SettingTitle({ children }: { children?: React.ReactNode }) {
   return <p className="flex items-center gap-2 font-medium">{children}</p>;
+}
+
+/** Aclaración al lado del título: qué hay conectado al módulo. */
+function SettingDetail({ children }: { children?: React.ReactNode }) {
+  return <span className="text-sm font-normal text-stone-400">{children}</span>;
 }
 
 function SettingSubtitle({ children }: { children?: React.ReactNode }) {

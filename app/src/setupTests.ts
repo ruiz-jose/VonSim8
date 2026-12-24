@@ -90,8 +90,6 @@ vi.mock("@/lib/settings", () => ({
   useEditorFontSize: vi.fn(() => 14),
   getSettings: vi.fn(() => ({ language: "es", syntax: "masm" })),
   SYNTAXES: ["masm", "nasm"],
-  PIO_CONNECTIONS: ["PIO_A0", "PIO_A1", "PIO_B0", "PIO_B1"],
-  HANDSHAKE_CONNECTIONS: ["HANDSHAKE_1", "HANDSHAKE_2"],
   F10_CONNECTIONS: ["F10_1", "F10_2"],
 }));
 

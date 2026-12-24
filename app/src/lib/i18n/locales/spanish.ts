@@ -296,14 +296,11 @@ export const spanish: Locale = {
       },
       pio: {
         label: "PIO",
-        "switches-and-leds": "Llaves y Leds",
-        printer: "Impresora",
-        null: "Desconectado",
+        connection: "Llaves y luces",
       },
       handshake: {
         label: "Handshake",
-        printer: "Impresora",
-        null: "Desconectado",
+        connection: "Impresora",
       },
     },
 
