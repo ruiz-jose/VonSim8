@@ -7,7 +7,7 @@ import { useSettings } from "@/lib/settings";
 
 import { CycleStepList } from "./CycleStepList";
 import { PracticeToggle } from "./PracticeToggle";
-import { currentInstructionCycleCountAtom, instructionCompleteAtom, liveStepAtom } from "./state";
+import { instructionCompleteAtom, liveStepAtom } from "./state";
 import { useCycleHistory } from "./useCycleHistory";
 import { usePracticeMode } from "./usePracticeMode";
 
@@ -20,7 +20,8 @@ export function RegisterTransferMessages() {
   const messageHistory = useCycleHistory();
   const liveStep = useAtomValue(liveStepAtom);
   const instructionComplete = useAtomValue(instructionCompleteAtom);
-  const cycleCount = useAtomValue(currentInstructionCycleCountAtom);
+  // Contar los pasos que se ven, no los del simulador (en PUSH suma uno de más)
+  const cycleCount = messageHistory.at(-1)?.cycle ?? 0;
   const simulationStatus = useAtomValue(simulationAtom);
   const { devices } = useSimulation();
   const [settings] = useSettings();

@@ -122,7 +122,7 @@ export const english = {
       register: (register: string) => `${register} register`,
       "control-unit": "Control unit",
       decoder: "Decoder",
-      stats: "stats CPU",
+      stats: "CPU statistics",
       "instruction-cycle": "Ciclo de instrucción",
       status: {
         fetching: "Fetching instruction...",
@@ -137,13 +137,6 @@ export const english = {
         int6: "Running INT 6...",
         int7: "Running INT 7...",
       },
-      "total-cycles": "Total cycles",
-      "instruction-count": "Instruction count",
-      cpi: "Cycles per instruction (CPI)",
-      "cpi-help":
-        "Average clock cycles per executed instruction (CPI = total cycles / total instructions)",
-      "cpu-time": "CPU time",
-      "cpu-time-help": "Total CPU time = total cycles × cycle time (current: {cycleTime} ms)",
     },
 
     memory: {
@@ -261,7 +254,9 @@ export const english = {
     },
 
     statsCPU: {
-      label: "CPU Statistics",
+      label: "CPU statistics",
+      description:
+        "Shows how many cycles each instruction takes, the average (CPI) and the program time.",
     },
 
     flags: {

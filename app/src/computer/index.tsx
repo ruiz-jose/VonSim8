@@ -290,14 +290,17 @@ export function ComputerContainer() {
         onWheelStart={markUserAdjusted}
         onPinchingStart={markUserAdjusted}
       >
-        <TransformComponent wrapperClass="!w-full !h-full" contentClass="!p-[200px]">
+        {/* El margen abarca los paneles que van a la izquierda o arriba de la CPU: si uno
+            quedara afuera, al hacer clic la vista se correría y lo dejaría cortado */}
+        <TransformComponent wrapperClass="!w-full !h-full" contentClass="!px-[500px] !py-[340px]">
           <div ref={contentRef} className="relative h-[1450px] w-[1900px]">
             <SystemBus />
 
-            {/* CPUStats posicionado arriba a la izquierda del CPU (ubicación original) */}
-            <div className="absolute left-[120px] top-[-120px] z-20">
-              <CPUStats />
-            </div>
+            {/* Encima de la CPU y de su mismo ancho, sin tapar los registros. Crece hacia
+                arriba. Acostado no hay alto: está en «Paso a paso», como el ciclo. */}
+            {!landscape && (
+              <CPUStats large className="absolute bottom-[1462px] left-0 z-20 w-[650px]" />
+            )}
 
             <CPU />
             {/* Acostado no hay alto para el panel del ciclo: ese detalle está en «Paso a paso» */}

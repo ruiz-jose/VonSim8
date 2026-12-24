@@ -225,6 +225,7 @@ export function Settings({ className }: { className?: string }) {
       <Setting>
         <SettingInfo>
           <SettingTitle>{translate("settings.statsCPU.label")}</SettingTitle>
+          <SettingSubtitle>{translate("settings.statsCPU.description")}</SettingSubtitle>
         </SettingInfo>
 
         <Switch

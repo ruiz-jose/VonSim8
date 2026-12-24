@@ -35,20 +35,21 @@ Durante una [llamada al sistema](../computer/cpu#llamadas-al-sistema) (`INT 6` o
 - **Ciclo de instrucción**: este panel describe cada paso del [ciclo](../instructioncycle/). Con **Practicar**, antes de mostrar cada paso pregunta qué hizo la CPU y lleva la cuenta de los aciertos.
 - **CPU y memoria**: al hacer clic en un registro o en una celda se abre una ventana que dice para qué sirve o qué guarda, con su valor en binario, hexadecimal, decimal y ASCII. Más detalles en [CPU](../computer/cpu#como-leer-la-cpu-en-pantalla) y [Memoria principal](../computer/memory#como-leer-la-memoria-en-pantalla).
 - **Dispositivos**: aparecen solos cuando el programa los usa. No hace falta activarlos antes.
+- **Estadísticas de la CPU**: se activa en **Configuración**. Escribe la cuenta del CPI (ciclos ÷ instrucciones) y dibuja una columna por instrucción, con sus ciclos de búsqueda y de ejecución.
 
 ## Configuración
 
 Se abre con el engranaje de arriba a la derecha. Estas son las opciones que más se usan en clase:
 
-| Opción                     | Para qué sirve                                                                                             |
-| :------------------------- | :--------------------------------------------------------------------------------------------------------- |
-| Modo claro                 | Fondo blanco, para el proyector o una sala con mucha luz                                                   |
-| Sintaxis del ensamblador   | Elegir entre [MASM y NASM](../computer/masm-nasm)                                                          |
-| Animaciones y velocidad    | Ver viajar los datos por los buses, más lento o más rápido                                                 |
-| Panel Pila                 | Mostrar la [pila](../computer/cpu#pila) con el tope arriba, si el programa la usa. Está oculto al empezar  |
-| Interrupción paso a paso   | Seguir los pasos de una interrupción por hardware con el [PIC](../io/modules/pic#verlo-en-el-simulador)    |
-| Valores en los buses       | Mostrar el dato que viaja en cada animación                                                                |
-| Explicame esta línea       | Activar o desactivar la ficha del editor                                                                   |
-| Restablecer configuración  | Volver a los valores iniciales                                                                             |
+| Opción                    | Para qué sirve                                                                                            |
+| :------------------------ | :-------------------------------------------------------------------------------------------------------- |
+| Modo claro                | Fondo blanco, para el proyector o una sala con mucha luz                                                  |
+| Sintaxis del ensamblador  | Elegir entre [MASM y NASM](../computer/masm-nasm)                                                         |
+| Animaciones y velocidad   | Ver viajar los datos por los buses, más lento o más rápido                                                |
+| Panel Pila                | Mostrar la [pila](../computer/cpu#pila) con el tope arriba, si el programa la usa. Está oculto al empezar |
+| Interrupción paso a paso  | Seguir los pasos de una interrupción por hardware con el [PIC](../io/modules/pic#verlo-en-el-simulador)   |
+| Valores en los buses      | Mostrar el dato que viaja en cada animación                                                               |
+| Explicame esta línea      | Activar o desactivar la ficha del editor                                                                  |
+| Restablecer configuración | Volver a los valores iniciales                                                                            |
 
 La configuración, el programa del editor y el avance en las misiones se guardan en el navegador. Si cambiás de computadora o de navegador, empezás de nuevo.

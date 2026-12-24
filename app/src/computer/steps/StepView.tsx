@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 
+import { CPUStats } from "@/computer/cpu/CPUStats";
 import { phaseOfStage, phaseText } from "@/computer/cpu/cycle-phase";
 import { CycleStepList } from "@/computer/cpu/CycleStepList";
 import { groupByInstruction } from "@/computer/cpu/instruction-summary";
@@ -190,6 +191,7 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
         <StepRegisters />
         <StepMemory focus={memoryFocus(messages)} />
         <StepDevices onShowDiagram={onShowDiagram} />
+        <CPUStats />
 
         <div className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-stone-700 bg-stone-900 px-3">
           <span className="text-sm text-stone-200">Adiviná el próximo paso</span>
