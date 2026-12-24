@@ -123,7 +123,7 @@ export const spanish: Locale = {
       register: (register: string) => `Registro ${register}`,
       "control-unit": "Unidad de control",
       decoder: "Decodificador",
-      stats: "Estadísticas CPU",
+      stats: "Estadísticas de la CPU",
       "instruction-cycle": "Ciclo de instrucción",
       status: {
         fetching: "Buscando instrucción...",
@@ -138,14 +138,6 @@ export const spanish: Locale = {
         int6: "Ejecutando INT 6...",
         int7: "Ejecutando INT 7...",
       },
-      "total-cycles": "Total de ciclos",
-      "instruction-count": "Recuento de instrucciones",
-      cpi: "Ciclos por instrucción (CPI)",
-      "cpi-help":
-        "Promedio de ciclos de reloj por instrucción ejecutada (CPI = ciclos totales / instrucciones totales)",
-      "cpu-time": "Tiempo de CPU",
-      "cpu-time-help":
-        "Tiempo total de CPU = ciclos totales × tiempo de ciclo (actual: {cycleTime} ms)",
     },
 
     memory: {
@@ -263,7 +255,9 @@ export const spanish: Locale = {
     },
 
     statsCPU: {
-      label: "Estadísticas CPU",
+      label: "Estadísticas de la CPU",
+      description:
+        "Muestra cuántos ciclos usa cada instrucción, el promedio (CPI) y el tiempo del programa.",
     },
 
     flags: {
