@@ -4980,7 +4980,6 @@ export function useSimulation() {
 
       // El Timer y el reloj van con el PIC, salvo que el programa no los use (ver simple-view.ts)
       clock: settings.pic && (settings.timer ?? true),
-      f10: false,
       keyboard: settings.keyboard,
       handshake: settings.handshake,
       leds: settings.pio === "switches-and-leds",

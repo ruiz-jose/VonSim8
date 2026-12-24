@@ -184,7 +184,6 @@ export const spanish: Locale = {
       "write-memory": "ESCRIBIR MEMORIA",
     },
 
-    f10: "Tecla F10",
     keyboard: "Teclado",
     "keyboard-popup": {
       idle: "Se abre solo cuando la CPU lee el puerto (con INT 6 o IN).",
@@ -292,7 +291,7 @@ export const spanish: Locale = {
       screen: "Pantalla",
       pic: {
         label: "PIC",
-        description: "También agrega un timer y la tecla F10.",
+        description: "También agrega un timer.",
       },
       pio: {
         label: "PIO",
