@@ -295,14 +295,11 @@ export const english = {
       },
       pio: {
         label: "PIO",
-        "switches-and-leds": "Switches and LEDs",
-        printer: "Printer",
-        null: "Disconnected",
+        connection: "Switches and lights",
       },
       handshake: {
         label: "Handshake",
-        printer: "Printer",
-        null: "Disconnected",
+        connection: "Printer",
       },
     },
 

@@ -1,5 +1,9 @@
 # Notas de versión
 
+### 24 de diciembre de 2026
+
+- En la Configuración, el [PIO](./io/modules/pio) (llaves y luces) y el [Handshake](./io/modules/handshake) (impresora) se habilitan con el mismo interruptor que los demás dispositivos.
+
 ### 23 de diciembre de 2026
 
 - El simulador y la documentación se pueden publicar en más de una dirección. El código QR y los enlaces de [Compartir](./simulator/share) usan siempre la dirección donde está abierto.
