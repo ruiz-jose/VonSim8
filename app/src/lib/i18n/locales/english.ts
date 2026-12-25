@@ -343,7 +343,10 @@ export const english = {
 
   footer: {
     documentation: "Documentation",
-    copyright: "III-LIDI, FI, UNLP",
+    shortcuts: "Keyboard shortcuts",
+    copyright: "UNLP · UNER",
+    changelog: "See what's new in this version",
+    source: "Source code on GitHub",
 
     issue: {
       report: "Report an issue",

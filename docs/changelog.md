@@ -2,6 +2,7 @@
 
 ### 25 de diciembre de 2026
 
+- Nueva barra inferior: la documentación, los atajos de teclado y «Reportar un error» tienen su nombre a la vista. Al tocar la versión se abren estas notas. El reporte de errores lleva siempre el programa que está escrito en el editor.
 - La Configuración tiene una lista única con los 10 [dispositivos](./simulator/#dispositivos), agrupados y con su dirección. Los que usa el programa aparecen solos, con la marca «Lo usa tu programa». El interruptor deja cualquier otro siempre a la vista, y ahora se respeta al ejecutar y al abrir un ejemplo.
 
 ### 24 de diciembre de 2026

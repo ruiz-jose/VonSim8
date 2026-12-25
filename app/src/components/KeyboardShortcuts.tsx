@@ -1,8 +1,12 @@
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { atom, useAtom } from "jotai";
+import { memo, useCallback, useEffect, useMemo } from "react";
 
 import { Button } from "@/components/ui/Button";
+
+/** Si la lista de atajos está abierta (con F1 o desde la barra inferior). */
+export const keyboardShortcutsOpenAtom = atom(false);
 
 type Shortcut = {
   key: string;
@@ -65,15 +69,15 @@ const keyboardShortcuts: Shortcut[] = [
 
 // Hook personalizado para manejar el estado del modal
 const useKeyboardShortcutsModal = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useAtom(keyboardShortcutsOpenAtom);
 
   const openModal = useCallback(() => {
     setIsOpen(true);
-  }, []);
+  }, [setIsOpen]);
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
-  }, []);
+  }, [setIsOpen]);
 
   // Manejar tecla F1
   useEffect(() => {
