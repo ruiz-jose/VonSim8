@@ -102,7 +102,7 @@ function intNumber(instruction: IOInstruction): number | null {
   }
 }
 
-/** Puerto del PIC donde se configura la línea IRQ1 (la tecla F10 o cualquier tecla del teclado). */
+/** Puerto del PIC donde se configura la línea IRQ1 (cualquier tecla del teclado). */
 const PIC_IRQ1_PORT = 0x25;
 
 /**

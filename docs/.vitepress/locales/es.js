@@ -88,7 +88,6 @@ export const es = {
             collapsed: false,
             items: [
               { text: "Reloj", link: "/io/devices/clock" },
-              { text: "Tecla F10", link: "/io/devices/f10" },
               { text: "Teclado", link: "/io/devices/keyboard" },
               { text: "Impresora", link: "/io/devices/printer" },
               { text: "Pantalla", link: "/io/devices/screen" },
