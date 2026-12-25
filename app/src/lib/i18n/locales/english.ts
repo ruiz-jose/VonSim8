@@ -183,7 +183,6 @@ export const english = {
       "write-memory": "WRITE MEMORY",
     },
 
-    f10: "F10 key",
     keyboard: "Keyboard",
     "keyboard-popup": {
       idle: "It opens by itself when the CPU reads the port (with INT 6 or IN).",

@@ -184,7 +184,6 @@ export const spanish: Locale = {
       "write-memory": "ESCRIBIR MEMORIA",
     },
 
-    f10: "Tecla F10",
     keyboard: "Teclado",
     "keyboard-popup": {
       idle: "Se abre solo cuando la CPU lee el puerto (con INT 6 o IN).",

@@ -7,6 +7,7 @@
 ### 24 de diciembre de 2026
 
 - En la Configuración, el [PIO](./io/modules/pio) (llaves y luces) y el [Handshake](./io/modules/handshake) (impresora) se habilitan con el mismo interruptor que los demás dispositivos.
+- La Configuración y el menú de la documentación ya no nombran la tecla F10, que no está en el simulador. La línea `IRQ1` del [PIC](./io/modules/pic) se activa con [cualquier tecla del teclado](./io/devices/keyboard#interrumpir-con-el-teclado).
 
 ### 23 de diciembre de 2026
 
