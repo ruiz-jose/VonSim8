@@ -50,6 +50,13 @@ Se abre con el engranaje de arriba a la derecha. Estas son las opciones que más
 | Interrupción paso a paso  | Seguir los pasos de una interrupción por hardware con el [PIC](../io/modules/pic#verlo-en-el-simulador)   |
 | Valores en los buses      | Mostrar el dato que viaja en cada animación                                                               |
 | Explicame esta línea      | Activar o desactivar la ficha del editor                                                                  |
+| Dispositivos              | Ver qué dispositivos usa el programa y dejar otros siempre a la vista                                     |
 | Restablecer configuración | Volver a los valores iniciales                                                                            |
+
+### Dispositivos
+
+La lista muestra todos los [dispositivos de E/S](../io/index) con su dirección. Los que usa el programa aparecen solos en la computadora y tienen la marca **Lo usa tu programa**: no hace falta configurar nada.
+
+El interruptor de los demás sirve para dejar un dispositivo siempre a la vista, aunque el programa no lo use, por ejemplo para mostrarlo en clase. El [timer](../io/modules/timer) necesita el [PIC](../io/modules/pic): al prender el timer se prende también el PIC. Para cambiar los interruptores, la ejecución tiene que estar detenida.
 
 La configuración, el programa del editor y el avance en las misiones se guardan en el navegador. Si cambiás de computadora o de navegador, empezás de nuevo.

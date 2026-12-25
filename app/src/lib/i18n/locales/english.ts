@@ -284,21 +284,29 @@ export const english = {
 
     devices: {
       label: "Devices",
-      description: "Which devices should be enabled.",
-
-      keyboard: "Keyboard",
-      screen: "Screen",
-      pic: {
-        label: "PIC",
-        description: "Also adds a timer.",
+      description:
+        "The simulator only shows the ones your program uses. Turn on a switch to keep another one always visible.",
+      stopFirst: "Stop the execution to change them.",
+      used: "Used by your program",
+      alwaysShow: (name: string) => `${name}: always show`,
+      needsPIC: "needs the PIC",
+      groups: {
+        text: "Text input and output",
+        lights: "Lights and drawings",
+        modules: "Connected through a module",
+        interrupts: "Interrupts and data copy",
       },
-      pio: {
-        label: "PIO",
-        connection: "Switches and lights",
-      },
-      handshake: {
-        label: "Handshake",
-        connection: "Printer",
+      names: {
+        keyboard: "Keyboard",
+        screen: "Screen",
+        trafficLight: "Traffic light",
+        sevenSegment: "7-segment display",
+        pixelDisplay: "Pixel display",
+        switchesAndLeds: "Switches and lights",
+        printer: "Printer",
+        pic: "PIC",
+        timer: "Timer and clock",
+        dma: "DMA",
       },
     },
 

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { atom } from "jotai";
 
+import { DeviceSettings } from "@/components/DeviceSettings";
 import {
   Select,
   SelectContent,
@@ -260,128 +261,7 @@ export function Settings({ className }: { className?: string }) {
 
       <hr className="border-stone-600" />
 
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>
-            <span className="icon-[lucide--monitor-smartphone] size-6" />
-            {translate("settings.devices.label")}
-          </SettingTitle>
-          <SettingSubtitle>
-            {translate("settings.devices.description")}
-            {" En cada ejecución se conectan solo los que usa el programa."}
-          </SettingSubtitle>
-        </SettingInfo>
-      </Setting>
-
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>{translate("settings.devices.keyboard")}</SettingTitle>
-        </SettingInfo>
-
-        <Switch
-          className="ml-8"
-          checked={settings.devices.keyboard}
-          onCheckedChange={value =>
-            setSettings(prev => ({
-              ...prev,
-              devices: { ...prev.devices, keyboard: value },
-            }))
-          }
-          // Comentando la línea disabled
-          // disabled={status.type !== "stopped"}
-        />
-      </Setting>
-
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>{translate("settings.devices.screen")}</SettingTitle>
-        </SettingInfo>
-
-        <Switch
-          className="ml-8"
-          checked={settings.devices.screen}
-          onCheckedChange={value =>
-            setSettings(prev => ({
-              ...prev,
-              devices: { ...prev.devices, screen: value },
-            }))
-          }
-          // Comentando la línea disabled
-          // disabled={status.type !== "stopped"}
-        />
-      </Setting>
-
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>{translate("settings.devices.pic.label")}</SettingTitle>
-          <SettingSubtitle>{translate("settings.devices.pic.description")}</SettingSubtitle>
-        </SettingInfo>
-
-        <Switch
-          className="ml-8"
-          checked={settings.devices.pic}
-          onCheckedChange={value =>
-            setSettings(prev => ({
-              ...prev,
-              devices: { ...prev.devices, pic: value, timer: true },
-            }))
-          }
-          // Comentando la línea disabled
-          // disabled={status.type !== "stopped"}
-        />
-      </Setting>
-
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>
-            {translate("settings.devices.pio.label")}
-            <SettingDetail>{translate("settings.devices.pio.connection")}</SettingDetail>
-          </SettingTitle>
-        </SettingInfo>
-
-        <Switch
-          className="ml-8"
-          data-testid="device-pio"
-          aria-label={`${translate("settings.devices.pio.label")}: ${translate("settings.devices.pio.connection")}`}
-          checked={settings.devices.pio === "switches-and-leds"}
-          onCheckedChange={value =>
-            setSettings(prev => ({
-              ...prev,
-              devices: {
-                ...prev.devices,
-                pio: value ? "switches-and-leds" : null,
-              },
-            }))
-          }
-        />
-      </Setting>
-
-      <Setting>
-        <SettingInfo>
-          <SettingTitle>
-            {translate("settings.devices.handshake.label")}
-            <SettingDetail>{translate("settings.devices.handshake.connection")}</SettingDetail>
-          </SettingTitle>
-        </SettingInfo>
-
-        <Switch
-          className="ml-8"
-          data-testid="device-handshake"
-          aria-label={`${translate("settings.devices.handshake.label")}: ${translate("settings.devices.handshake.connection")}`}
-          checked={settings.devices.handshake === "printer"}
-          onCheckedChange={value =>
-            setSettings(prev => ({
-              ...prev,
-              devices: {
-                ...prev.devices,
-                handshake: value ? "printer" : null,
-                // La impresora no puede estar en los dos módulos a la vez
-                pio: prev.devices.pio === "printer" ? null : prev.devices.pio,
-              },
-            }))
-          }
-        />
-      </Setting>
+      <DeviceSettings />
 
       {/* Velocidad de impresión - Solo visible si hay impresora seleccionada */}
       {settings.devices.handshake === "printer" && (
@@ -418,8 +298,8 @@ export function Settings({ className }: { className?: string }) {
         </Setting>
       )}
 
-      {/* Frecuencia del Timer - Solo visible si hay PIC seleccionado */}
-      {settings.devices.pic && (
+      {/* Frecuencia del Timer - Solo visible si se muestra el Timer */}
+      {settings.devices.pic && settings.devices.timer && (
         <Setting>
           <SettingInfo>
             <SettingTitle>
@@ -562,6 +442,8 @@ export function Settings({ className }: { className?: string }) {
               syntax: prev.syntax,
               // Keep devices because it could break the simulation
               devices: prev.devices,
+              programDevices: prev.programDevices,
+              pinnedDevices: prev.pinnedDevices,
             }))
           }
         >
@@ -583,11 +465,6 @@ function SettingInfo({ children }: { children?: React.ReactNode }) {
 
 function SettingTitle({ children }: { children?: React.ReactNode }) {
   return <p className="flex items-center gap-2 font-medium">{children}</p>;
-}
-
-/** Aclaración al lado del título: qué hay conectado al módulo. */
-function SettingDetail({ children }: { children?: React.ReactNode }) {
-  return <span className="text-sm font-normal text-stone-400">{children}</span>;
 }
 
 function SettingSubtitle({ children }: { children?: React.ReactNode }) {

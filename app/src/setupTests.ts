@@ -81,6 +81,8 @@ vi.mock("@/lib/settings", () => ({
       showSwitches: true,
       showConnectScreenAndKeyboard: true,
       devices: { keyboard: true, screen: true },
+      programDevices: ["keyboard"],
+      pinnedDevices: ["screen"],
     },
     vi.fn(),
   ]),
@@ -118,6 +120,7 @@ vi.mock("@/computer/simulation", () => ({
     },
   })),
   dispatch: vi.fn(),
+  refreshProgramDevices: vi.fn(),
   simulationAtom: { init: "stopped", read: vi.fn(() => "stopped"), write: vi.fn() },
 }));
 

@@ -7,6 +7,7 @@ import { isReplaying } from "@/lib/replay-mode";
 import { defaultSettings, Settings, settingsSchema } from "./schema";
 
 export * from "./consts";
+export type { Settings } from "./schema";
 
 export const settingsAtom = atomWithStorage<Settings>(
   "vonsim-settings",
