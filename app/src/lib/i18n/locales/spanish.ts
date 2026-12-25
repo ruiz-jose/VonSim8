@@ -344,7 +344,10 @@ export const spanish: Locale = {
 
   footer: {
     documentation: "Documentación",
-    copyright: "III-LIDI, FI, UNLP, UNER",
+    shortcuts: "Atajos de teclado",
+    copyright: "UNLP · UNER",
+    changelog: "Ver las novedades de esta versión",
+    source: "Código fuente en GitHub",
 
     issue: {
       report: "Reportar un error",

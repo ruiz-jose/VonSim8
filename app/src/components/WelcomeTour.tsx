@@ -113,7 +113,7 @@ const tourSteps: TourStep[] = [
     target: "footer-links",
     title: "Recursos y Soporte",
     content:
-      "Encuentra documentación completa, código fuente en GitHub, reporta bugs y accede a recursos de aprendizaje para dominar la programación en ensamblador.",
+      "Desde la barra de abajo abres la documentación y la lista de atajos de teclado, y puedes avisar si algo no funciona. El reporte incluye tu programa.",
     icon: "icon-[lucide--help-circle]",
     position: "top",
   },
