@@ -1,3 +1,5 @@
+// Primero, antes de que se lea lo guardado en el navegador
+import "@/lib/import-old-site.run";
 import "@/styles/fonts.css";
 import "@/styles/main.css";
 
