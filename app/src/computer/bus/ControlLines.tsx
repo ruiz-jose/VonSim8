@@ -13,6 +13,7 @@ import { animated, getSpring } from "@/computer/shared/springs";
 import { keyboardIRQPath, outputLayout } from "@/computer/simple-outputs/layout";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
+import { TIMER_TOP } from "@/computer/timer/layout";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -40,7 +41,7 @@ export function ControlLines() {
     "M 380 420 H 800", // CPU -> Memory (recto)
     devices.pic && "M 780 420 V 805 H 450",
     devices.pio && "M 780 420 V 805 H 900",
-    devices.timer && "M 780 420 V 805 H 583 V 875",
+    devices.timer && `M 780 420 V 805 H 583 V ${TIMER_TOP}`,
     devices.handshake && "M 780 420 V 1015 H 900",
     devices.dma && dma.rd,
     ...outputs.map(paths => paths.rd),
@@ -52,7 +53,7 @@ export function ControlLines() {
     "M 380 440 H 800", // CPU -> Memory
     devices.pic && "M 790 440 V 815 H 450",
     devices.pio && "M 790 440 V 815 H 900",
-    devices.timer && "M 790 440 V 815 H 573 V 875",
+    devices.timer && `M 790 440 V 815 H 573 V ${TIMER_TOP}`,
     devices.handshake && "M 790 440 V 1025 H 900",
     devices.dma && dma.wr,
     ...outputs.map(paths => paths.wr),
@@ -281,7 +282,7 @@ const INTA_PATH = "M 160 482 V 700";
 
 const CHIP_SELECT_PATHS = {
   pic: "M 521 569 V 730 H 450",
-  timer: "M 563 569 V 875",
+  timer: `M 563 569 V ${TIMER_TOP}`,
   pio: "M 612 569 V 730 H 900",
   handshake: "M 710 569 V 950 H 900",
 };

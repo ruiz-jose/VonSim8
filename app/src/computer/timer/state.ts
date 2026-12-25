@@ -6,8 +6,11 @@ import { store } from "@/lib/jotai";
 
 export const CONTAtom = atom(Byte.zero(8));
 export const COMPAtom = atom(Byte.zero(8));
+/** ¿El último tic hizo que el Timer pidiera la interrupción (IRQ0)? */
+export const timerRequestAtom = atom(false);
 
 export function resetTimerState(computer: ComputerState) {
+  store.set(timerRequestAtom, false);
   if (!computer.io.timer) return;
 
   store.set(CONTAtom, Byte.fromUnsigned(computer.io.timer.CONT, 8));

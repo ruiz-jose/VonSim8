@@ -4,6 +4,7 @@ import { dmaPaths } from "@/computer/dma/layout";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
 import { useSimulation } from "@/computer/simulation";
+import { TIMER_TOP } from "@/computer/timer/layout";
 
 export function DataLines() {
   const { devices } = useSimulation();
@@ -16,7 +17,7 @@ export function DataLines() {
     "M 650 349 H 800", // Sigue al tramo que sale del MAR dentro de la CPU
     devices.pic && "M 725 349 V 770 H 450",
     devices.pio && "M 725 349 V 770 H 900",
-    devices.timer && "M 725 349 V 770 H 618 V 875",
+    devices.timer && `M 725 349 V 770 H 618 V ${TIMER_TOP}`,
     devices.handshake && "M 725 349 V 980 H 900",
     devices.dma && dma.address,
     ...outputs.map(paths => paths.address),
@@ -29,7 +30,7 @@ export function DataLines() {
 
     devices.pic && "M 765 249 V 790 H 450",
     devices.pio && "M 765 249 V 790 H 900",
-    devices.timer && "M 765 249 V 790 H 598 V 875",
+    devices.timer && `M 765 249 V 790 H 598 V ${TIMER_TOP}`,
     devices.handshake && "M 765 249 V 1000 H 900",
     devices.dma && dma.data,
     ...outputs.map(paths => paths.data),
