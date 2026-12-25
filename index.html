@@ -1,44 +1,62 @@
 <!doctype html>
-<html lang="en" dir="ltr" translate="no">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
-    />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VonSim8</title>
-    <meta name="description" content="VonSim 8 bits." />
-
-    <link rel="icon" href="/VonSim8/favicon.ico" sizes="any" />
-    <link rel="icon" href="/VonSim8/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/VonSim8/apple-touch-icon.png" />
-    <meta name="theme-color" content="#1c1917" />
+    <meta name="description" content="VonSim8 ahora está en vonsim8.github.io" />
+    <link rel="canonical" href="https://vonsim8.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vonsim8.github.io/" />
+    <meta property="og:title" content="VonSim8" />
+    <meta property="og:image" content="https://vonsim8.github.io/icon-512.png" />
+    <noscript><meta http-equiv="refresh" content="0; url=https://vonsim8.github.io/" /></noscript>
     <script>
-      // Tema claro u oscuro antes de pintar (ver src/lib/theme.ts).
+      // Lleva a la misma página en la dirección nueva. deploy.yml copia este
+      // archivo como 404.html, así que también atiende las páginas de /docs/.
       (function () {
-        var t = null;
-        try {
-          t = localStorage.getItem("vonsim8-theme");
-        } catch (e) {}
-        if (t !== "light" && t !== "dark") {
-          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var OLD_BASE = "/VonSim8/";
+        var path = location.pathname;
+        path = path.indexOf(OLD_BASE) === 0 ? path.slice(OLD_BASE.length) : "";
+        if (path === "index.html" || path === "404.html") path = "";
+        var hash = location.hash;
+
+        // Lo que el alumno tenía guardado viaja después del "#", que no se envía
+        // a ningún servidor. Lo recibe app/src/lib/import-old-site.ts.
+        if (path === "") {
+          try {
+            var saved = {};
+            for (var i = 0; i < localStorage.length; i++) {
+              var key = localStorage.key(i);
+              if (/^vonsim(8)?-/.test(key) && !/-(commit-hash|usage-stats)$/.test(key)) {
+                saved[key] = localStorage.getItem(key);
+              }
+            }
+            if (Object.keys(saved).length > 0) {
+              hash += (hash.length > 1 ? "&" : "#") + "v=" + encodeURIComponent(JSON.stringify(saved));
+            }
+          } catch (e) {
+            // Sin localStorage (modo privado) no hay nada para llevar
+          }
         }
-        if (t === "light") {
-          document.documentElement.classList.add("light");
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#fafaf9");
-        }
+        location.replace("https://vonsim8.github.io/" + path + location.search + hash);
       })();
     </script>
-
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ruiz-jose.github.io/VonSim8/" />
-    <meta property="og:title" content="VonSim8" />
-    <meta property="og:image" content="https://ruiz-jose.github.io/VonSim8/icon-512.png" />
-    <script type="module" crossorigin src="/VonSim8/assets/index-6roJye7r.js"></script>
-    <link rel="stylesheet" crossorigin href="/VonSim8/assets/index-CFZUTHeA.css">
-  <link rel="manifest" href="/VonSim8/manifest.webmanifest"></head>
+    <style>
+      body {
+        display: grid;
+        min-height: 90vh;
+        place-items: center;
+        background: #1c1917;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+      }
+      a {
+        color: #86efac;
+      }
+    </style>
+  </head>
   <body>
-    <div id="root"></div>
+    <p>VonSim8 ahora está en <a href="https://vonsim8.github.io/">vonsim8.github.io</a></p>
   </body>
 </html>

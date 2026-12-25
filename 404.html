@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VonSim8</title>
+    <meta name="description" content="VonSim8 ahora está en vonsim8.github.io" />
+    <link rel="canonical" href="https://vonsim8.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vonsim8.github.io/" />
+    <meta property="og:title" content="VonSim8" />
+    <meta property="og:image" content="https://vonsim8.github.io/icon-512.png" />
+    <noscript><meta http-equiv="refresh" content="0; url=https://vonsim8.github.io/" /></noscript>
+    <script>
+      // Lleva a la misma página en la dirección nueva. deploy.yml copia este
+      // archivo como 404.html, así que también atiende las páginas de /docs/.
+      (function () {
+        var OLD_BASE = "/VonSim8/";
+        var path = location.pathname;
+        path = path.indexOf(OLD_BASE) === 0 ? path.slice(OLD_BASE.length) : "";
+        if (path === "index.html" || path === "404.html") path = "";
+        var hash = location.hash;
+
+        // Lo que el alumno tenía guardado viaja después del "#", que no se envía
+        // a ningún servidor. Lo recibe app/src/lib/import-old-site.ts.
+        if (path === "") {
+          try {
+            var saved = {};
+            for (var i = 0; i < localStorage.length; i++) {
+              var key = localStorage.key(i);
+              if (/^vonsim(8)?-/.test(key) && !/-(commit-hash|usage-stats)$/.test(key)) {
+                saved[key] = localStorage.getItem(key);
+              }
+            }
+            if (Object.keys(saved).length > 0) {
+              hash += (hash.length > 1 ? "&" : "#") + "v=" + encodeURIComponent(JSON.stringify(saved));
+            }
+          } catch (e) {
+            // Sin localStorage (modo privado) no hay nada para llevar
+          }
+        }
+        location.replace("https://vonsim8.github.io/" + path + location.search + hash);
+      })();
+    </script>
+    <style>
+      body {
+        display: grid;
+        min-height: 90vh;
+        place-items: center;
+        background: #1c1917;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+      }
+      a {
+        color: #86efac;
+      }
+    </style>
+  </head>
+  <body>
+    <p>VonSim8 ahora está en <a href="https://vonsim8.github.io/">vonsim8.github.io</a></p>
+  </body>
+</html>
