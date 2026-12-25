@@ -1,5 +1,9 @@
 # Notas de versión
 
+### 25 de diciembre de 2026
+
+- La Configuración tiene una lista única con los 10 [dispositivos](./simulator/#dispositivos), agrupados y con su dirección. Los que usa el programa aparecen solos, con la marca «Lo usa tu programa». El interruptor deja cualquier otro siempre a la vista, y ahora se respeta al ejecutar y al abrir un ejemplo.
+
 ### 24 de diciembre de 2026
 
 - En la Configuración, el [PIO](./io/modules/pio) (llaves y luces) y el [Handshake](./io/modules/handshake) (impresora) se habilitan con el mismo interruptor que los demás dispositivos.

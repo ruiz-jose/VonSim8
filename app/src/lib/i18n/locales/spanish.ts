@@ -286,21 +286,29 @@ export const spanish: Locale = {
 
     devices: {
       label: "Dispositivos",
-      description: "Qué dispositivos deben estar habilitados.",
-
-      keyboard: "Teclado",
-      screen: "Pantalla",
-      pic: {
-        label: "PIC",
-        description: "También agrega un timer y la tecla F10.",
+      description:
+        "El simulador muestra solo los que usa tu programa. Prendé un interruptor para dejar otro siempre a la vista.",
+      stopFirst: "Detené la ejecución para poder cambiarlos.",
+      used: "Lo usa tu programa",
+      alwaysShow: (name: string) => `${name}: dejar siempre a la vista`,
+      needsPIC: "necesita el PIC",
+      groups: {
+        text: "Entrada y salida de texto",
+        lights: "Luces y dibujos",
+        modules: "Conectados con un módulo",
+        interrupts: "Interrupciones y copia de datos",
       },
-      pio: {
-        label: "PIO",
-        connection: "Llaves y luces",
-      },
-      handshake: {
-        label: "Handshake",
-        connection: "Impresora",
+      names: {
+        keyboard: "Teclado",
+        screen: "Pantalla",
+        trafficLight: "Semáforo",
+        sevenSegment: "Display de 7 segmentos",
+        pixelDisplay: "Pantalla de píxeles",
+        switchesAndLeds: "Llaves y luces",
+        printer: "Impresora",
+        pic: "PIC",
+        timer: "Timer y reloj",
+        dma: "DMA",
       },
     },
 

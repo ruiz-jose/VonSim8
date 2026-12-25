@@ -1,7 +1,7 @@
 ﻿import type { Language } from "@vonsim/common/i18n";
 import { z } from "zod";
 
-import { DATA_ON_LOAD_VALUES, LANGUAGES, SYNTAXES } from "./consts";
+import { DATA_ON_LOAD_VALUES, DEVICE_IDS, LANGUAGES, SYNTAXES } from "./consts";
 
 export const settingsSchema = z.object({
   /**
@@ -70,8 +70,15 @@ export const settingsSchema = z.object({
    */
   dataOnLoad: z.enum(DATA_ON_LOAD_VALUES).catch("clean"),
 
+  /** Dispositivos que usa el programa: se muestran solos. */
+  programDevices: z.array(z.enum(DEVICE_IDS)).catch([]),
+
+  /** Dispositivos que se dejaron siempre a la vista desde la Configuración. */
+  pinnedDevices: z.array(z.enum(DEVICE_IDS)).catch([]),
+
   /**
    * Value of {@link ComputerOptions.devices}.
+   * Se calcula a partir de las dos listas de arriba (ver computer/device-settings.ts).
    */
   devices: z
     .object({

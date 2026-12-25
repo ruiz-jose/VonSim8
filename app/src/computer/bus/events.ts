@@ -1,4 +1,5 @@
 import { chipSelectTargetAtom } from "@/computer/bus/state";
+import { withPinnedDevice } from "@/computer/device-settings";
 import { anim, turnLineOff, turnLineOn } from "@/computer/shared/animate";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { finishSimulation, notifyWarning } from "@/computer/simulation";
@@ -67,14 +68,7 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
             );
 
             // Actualizar la configuración para activar el PIO
-            store.set(settingsAtom, (prev: any) => ({
-              ...prev,
-              devices: {
-                ...prev.devices,
-                pio: "switches-and-leds",
-                "switches-and-leds": true,
-              },
-            }));
+            store.set(settingsAtom, prev => withPinnedDevice(prev, "switchesAndLeds", true));
 
             // Enviar un evento personalizado para recargar el programa
             const reloadEvent = new CustomEvent("pioActivated", {
@@ -114,13 +108,7 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
             );
 
             // Actualizar la configuración para activar el Handshake con impresora
-            store.set(settingsAtom, (prev: any) => ({
-              ...prev,
-              devices: {
-                ...prev.devices,
-                handshake: "printer",
-              },
-            }));
+            store.set(settingsAtom, prev => withPinnedDevice(prev, "printer", true));
 
             // Enviar un evento personalizado para recargar el programa
             const reloadEvent = new CustomEvent("handshakeActivated", {
@@ -171,13 +159,7 @@ export async function handleBusEvent(event: SimulatorEvent<"bus:">): Promise<voi
             );
 
             // Actualizar la configuración para activar el PIC
-            store.set(settingsAtom, (prev: any) => ({
-              ...prev,
-              devices: {
-                ...prev.devices,
-                pic: true,
-              },
-            }));
+            store.set(settingsAtom, prev => withPinnedDevice(prev, "pic", true));
 
             // Enviar un evento personalizado para recargar el programa
             const reloadEvent = new CustomEvent("picActivated", {

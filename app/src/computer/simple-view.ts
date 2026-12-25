@@ -163,7 +163,6 @@ export function devicesForNeeds(needs: ProgramNeeds) {
     handshake: needs.printer ? ("printer" as const) : null,
     pic: needs.pic,
     timer: needs.pic && needs.timer,
-    "switches-and-leds": needs.switchesAndLeds,
     trafficLight: needs.trafficLight,
     sevenSegment: needs.sevenSegment,
     pixelDisplay: needs.pixelDisplay,

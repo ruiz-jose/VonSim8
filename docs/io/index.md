@@ -1,6 +1,6 @@
 # E/S: Conceptos generales
 
-Por defecto, los únicos componentes conectados al bus son la [CPU](../computer/cpu) y la [memoria principal](../computer/memory). Los [módulos](./modules/index) de entrada/salida y los otros [dispositivos](./devices/index) se conectan solos cuando el programa los usa: al abrir un ejemplo o al ejecutar, el simulador mira qué puertos usa el programa con `IN` y `OUT` y qué interrupciones llama con `INT`.
+Por defecto, los únicos componentes conectados al bus son la [CPU](../computer/cpu) y la [memoria principal](../computer/memory). Los [módulos](./modules/index) de entrada/salida y los otros [dispositivos](./devices/index) se conectan solos cuando el programa los usa: al abrir un ejemplo o al ejecutar, el simulador mira qué puertos usa el programa con `IN` y `OUT` y qué interrupciones llama con `INT`. Para ver un dispositivo que el programa no usa, se lo deja a la vista desde la [Configuración](../simulator/#dispositivos).
 
 Estos son los grupos:
 

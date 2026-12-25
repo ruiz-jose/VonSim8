@@ -48,6 +48,7 @@ import {
   showSPAtom,
   totalCycleCountAtom,
 } from "./cpu/state";
+import { withDevices, withProgramNeeds } from "./device-settings";
 import { resetDMAState } from "./dma/state";
 import { eventIsRunning, handleEvent } from "./handle-event";
 import { resetHandshakeState } from "./handshake/state";
@@ -64,9 +65,7 @@ import { anim, pauseAllAnimations, resumeAllAnimations, stopAllAnimations } from
 import {
   describeExtras,
   detectProgramNeeds,
-  devicesForNeeds,
   joinSpanish,
-  needsTimer,
   programUsesInterruptsAtom,
   usesIORange,
 } from "./simple-view";
@@ -4402,14 +4401,25 @@ export function showDevicesForProgram(code: string): string[] {
   const result = assembleProgram(code);
   if (!result.success) return [];
   const needs = detectProgramNeeds(result.instructions, result.mayUsePIC ?? false);
-  store.set(settingsAtom, (prev: any) => ({
-    ...prev,
-    devices: { ...prev.devices, ...devicesForNeeds(needs) },
-  }));
+  store.set(settingsAtom, prev => withProgramNeeds(prev, needs));
   const extras = describeExtras(needs);
   // Ya se avisó al abrirlo: al ejecutarlo no se repite el aviso.
   lastProgramExtras = extras.join("|");
   return extras;
+}
+
+/**
+ * Actualiza, sin avisar, los dispositivos que usa el programa del editor. Si
+ * tiene errores quedan los de la última vez.
+ */
+export function refreshProgramDevices(): void {
+  const code = window.codemirror?.state.doc.toString();
+  const result = code === undefined ? null : assembleProgram(code);
+  store.set(settingsAtom, prev =>
+    result?.success
+      ? withProgramNeeds(prev, detectProgramNeeds(result.instructions, result.mayUsePIC ?? false))
+      : withDevices(prev),
+  );
 }
 
 async function startRun(until: RunUntil, replay = false) {
@@ -4480,14 +4490,10 @@ async function startRun(until: RunUntil, replay = false) {
 
   // Dispositivos que usa el programa (puertos con número o constantes EQU, INT 6/7):
   // ver detectProgramNeeds en ./simple-view.ts, que también se usa al abrir un ejemplo.
-  const needs = detectProgramNeeds(result.instructions);
-  const usesPIO = needs.switchesAndLeds;
+  const needs = detectProgramNeeds(result.instructions, result.mayUsePIC ?? false);
   const usesPIC = usesIORange(result.instructions, 0x20, 0x2b);
   const usesHandshake = needs.printer;
   const usesTimer = usesIORange(result.instructions, 0x10, 0x11);
-  const usesTrafficLight = needs.trafficLight;
-  const usesSevenSegment = needs.sevenSegment;
-  const usesDMA = needs.dma;
 
   // Configurar dispositivos basado en detección
   const currentSettings = getSettings();
@@ -4499,24 +4505,11 @@ async function startRun(until: RunUntil, replay = false) {
   // Combinar las detecciones: usesPIC (análisis de instrucciones) y result.mayUsePIC (análisis del ensamblador)
   const shouldActivatePIC = usesPIC || (result.mayUsePIC ?? false);
 
-  // La computadora muestra solo lo que este programa usa (ver ./simple-view.ts):
-  // los dispositivos que no usa se desconectan en cada ejecución.
-  const needsPIC = shouldActivatePIC || usesTimer;
-  const needsTimerAndClock = needsTimer(usesTimer, needsPIC, usesDMA);
-  store.set(programUsesInterruptsAtom, hasInterruptFlagInstructions || needsPIC);
+  // La computadora muestra solo lo que este programa usa (ver ./simple-view.ts) y
+  // lo que se dejó a la vista desde la Configuración (ver ./device-settings.ts).
+  store.set(programUsesInterruptsAtom, hasInterruptFlagInstructions || needs.pic);
 
-  const extras = describeExtras({
-    pic: needsPIC,
-    timer: needsTimerAndClock,
-    keyboard: needs.keyboard,
-    screen: needs.screen,
-    switchesAndLeds: usesPIO,
-    printer: usesHandshake,
-    trafficLight: usesTrafficLight,
-    sevenSegment: usesSevenSegment,
-    pixelDisplay: needs.pixelDisplay,
-    dma: usesDMA,
-  });
+  const extras = describeExtras(needs);
   // Un solo aviso, y solo cuando cambia lo que se agrega (no en cada ejecución)
   const extrasKey = extras.join("|");
   if (extrasKey !== lastProgramExtras && extras.length > 0 && !replay) {
@@ -4527,24 +4520,7 @@ async function startRun(until: RunUntil, replay = false) {
   }
   lastProgramExtras = extrasKey;
 
-  store.set(settingsAtom, (prev: any) => ({
-    ...prev,
-    devices: {
-      ...prev.devices,
-      ...devicesForNeeds({
-        pic: needsPIC,
-        timer: needsTimerAndClock,
-        keyboard: needs.keyboard,
-        screen: needs.screen,
-        switchesAndLeds: usesPIO,
-        printer: usesHandshake,
-        trafficLight: usesTrafficLight,
-        sevenSegment: usesSevenSegment,
-        pixelDisplay: needs.pixelDisplay,
-        dma: usesDMA,
-      }),
-    },
-  }));
+  store.set(settingsAtom, prev => withProgramNeeds(prev, needs));
 
   // Determinar si se necesita mostrar el vector de interrupciones
   // Se muestra SOLO si hay INT o si se usa PIC (no otros dispositivos como Handshake, Timer)
