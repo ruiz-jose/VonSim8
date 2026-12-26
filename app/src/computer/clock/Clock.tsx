@@ -1,29 +1,42 @@
 import { animated, getSpring } from "@/computer/shared/springs";
 import { useSimulation } from "@/computer/simulation";
 
+const HOURS = Array.from({ length: 12 }, (_, i) => i * 30);
+
+/** Reloj del Timer: la aguja da una vuelta completa por cada tic. */
 export function Clock() {
   const { devices } = useSimulation();
 
   if (!devices.clock) return null;
 
-  const angle = getSpring("clock.angle");
-
   return (
-    <div className="absolute left-[520px] top-[930px] z-10 size-12 rounded-full border border-stone-600 bg-stone-800 p-1 [&_*]:z-20">
-      <svg
-        viewBox="0 0 24 24"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-full fill-none stroke-white stroke-2"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <animated.line
-          x1={angle.to(w => 12 + 6 * Math.sin((w * Math.PI) / 180))}
-          y1={angle.to(w => 12 - 6 * Math.cos((w * Math.PI) / 180))}
-          x2={12}
-          y2={12}
+    <svg
+      viewBox="0 0 40 40"
+      strokeLinecap="round"
+      aria-hidden="true"
+      className="size-9 shrink-0 fill-none"
+    >
+      <circle cx="20" cy="20" r="18" className="fill-stone-800 stroke-stone-400 stroke-2" />
+      {HOURS.map(hour => (
+        <line
+          key={hour}
+          x1="20"
+          y1="5"
+          x2="20"
+          y2={hour % 90 === 0 ? "8.5" : "6.5"}
+          transform={`rotate(${hour} 20 20)`}
+          className="stroke-stone-500 stroke-[1.5]"
         />
-      </svg>
-    </div>
+      ))}
+      <animated.line
+        x1="20"
+        y1="20"
+        x2="20"
+        y2="9"
+        transform={getSpring("clock.angle").to(angle => `rotate(${angle} 20 20)`)}
+        className="stroke-mantis-400 stroke-[2.5]"
+      />
+      <circle cx="20" cy="20" r="2.5" className="fill-mantis-400" />
+    </svg>
   );
 }

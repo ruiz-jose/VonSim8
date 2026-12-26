@@ -25,6 +25,7 @@ import {
   showWriteControlText,
 } from "@/computer/shared/animate";
 import { tagPathSource, tagPathTarget } from "@/computer/shared/bus-values";
+import { TIMER_TOP } from "@/computer/timer/layout";
 import { store } from "@/lib/jotai";
 import { getSettings } from "@/lib/settings";
 import { colors } from "@/lib/tailwind";
@@ -49,10 +50,10 @@ const BRANCHES: Record<
     wr: "M 380 440 H 790 V 815 H 900",
   },
   timer: {
-    address: "M 725 349 V 770 H 618 V 875",
-    data: "V 790 H 598 V 875",
-    rd: "M 380 420 H 780 V 805 H 583 V 875",
-    wr: "M 380 440 H 790 V 815 H 573 V 875",
+    address: `M 725 349 V 770 H 618 V ${TIMER_TOP}`,
+    data: `V 790 H 598 V ${TIMER_TOP}`,
+    rd: `M 380 420 H 780 V 805 H 583 V ${TIMER_TOP}`,
+    wr: `M 380 440 H 790 V 815 H 573 V ${TIMER_TOP}`,
   },
   handshake: {
     address: "M 725 349 V 980 H 900",

@@ -8,7 +8,7 @@ import {
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { store } from "@/lib/jotai";
 
-import { COMPAtom, CONTAtom } from "./state";
+import { COMPAtom, CONTAtom, timerRequestAtom } from "./state";
 
 export async function handleTimerEvent(event: SimulatorEvent<"timer:">): Promise<void> {
   switch (event.type) {
@@ -55,11 +55,13 @@ export async function handleTimerEvent(event: SimulatorEvent<"timer:">): Promise
       return;
 
     case "timer:int.off": {
+      store.set(timerRequestAtom, false);
       await turnLineOff("bus.int0");
       return;
     }
 
     case "timer:int.on": {
+      store.set(timerRequestAtom, true);
       await turnLineOn("bus.int0", 10);
       return;
     }

@@ -210,6 +210,17 @@ export const spanish: Locale = {
     pic: "PIC",
     pio: { name: "PIO", port: (port: string) => `Puerto ${port}` },
     timer: "Timer",
+    "timer-tick": (ms: number) => `1 tic = ${String(ms / 1000).replace(".", ",")} s`,
+    "timer-count": (n: number) => `va por ${n}`,
+    "timer-goal": (n: number) => `avisa en ${n}`,
+    "timer-status": {
+      idle: "Falta cargar COMP con OUT",
+      counting: (n: number) =>
+        n === 1 ? "Falta 1 tic para avisar" : `Faltan ${n} tics para avisar`,
+      equal: "CONT llegó a COMP",
+      passed: "Pasó COMP: sigue hasta FFh",
+      request: "¡Llegó! Avisa por IRQ0",
+    },
     "traffic-light": { name: "Semáforo", red: "Rojo", yellow: "Amarillo", green: "Verde" },
     "seven-segment": { name: "Display 7 segmentos" },
     "pixel-display": { name: "Pantalla de píxeles" },

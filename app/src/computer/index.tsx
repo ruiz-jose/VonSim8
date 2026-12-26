@@ -9,7 +9,6 @@ import { usePhone } from "@/hooks/usePhone";
 import { store } from "@/lib/jotai";
 
 import { SystemBus } from "./bus/SystemBus";
-import { Clock } from "./clock/Clock";
 import { CPU } from "./cpu/CPU";
 import { CPUStats } from "./cpu/CPUStats";
 import { DMA } from "./dma/DMA";
@@ -316,7 +315,6 @@ export function ComputerContainer() {
               <Timer />
               <DMA />
 
-              <Clock />
               <Keyboard />
               <Leds />
               <Printer />
