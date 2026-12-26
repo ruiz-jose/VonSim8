@@ -1,5 +1,9 @@
 # Notas de versión
 
+### 26 de diciembre de 2026
+
+- En el celular, el [Timer](./io/modules/timer) también se ve en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso), sin tener que abrir el diagrama.
+
 ### 25 de diciembre de 2026
 
 - Nuevo diseño del [Timer](./io/modules/timer): compara `CONT` con `COMP`, los muestra también en decimal, y una barra indica cuántos tics faltan para que avise por `IRQ0`. La aguja del reloj da una vuelta por cada tic.

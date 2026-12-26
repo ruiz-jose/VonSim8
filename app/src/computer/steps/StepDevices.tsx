@@ -11,6 +11,7 @@ import { SevenSegment } from "@/computer/seven-segment/SevenSegment";
 import { sevenSegmentAtom } from "@/computer/seven-segment/state";
 import { useSimulation } from "@/computer/simulation";
 import { Switches } from "@/computer/switches/Switches";
+import { Timer } from "@/computer/timer/Timer";
 import { trafficLightAtom } from "@/computer/traffic-light/state";
 import { TrafficLight } from "@/computer/traffic-light/TrafficLight";
 
@@ -34,7 +35,6 @@ export function StepDevices({ onShowDiagram }: { onShowDiagram: () => void }) {
 
   const inDiagram = [
     devices.pic && "PIC",
-    devices.timer && "Timer",
     devices.pio && "PIO",
     devices.handshake && "Handshake",
     devices.printer && "impresora",
@@ -45,9 +45,11 @@ export function StepDevices({ onShowDiagram }: { onShowDiagram: () => void }) {
     <>
       <div
         data-testid="step-devices"
-        // En el diagrama cada dispositivo tiene su posición fija; acá van uno debajo del otro
-        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=keyboard-device]]:!w-full [&_[data-testid=screen-device]]:!w-full"
+        // En el diagrama cada dispositivo tiene su posición fija; acá van uno debajo del otro.
+        // El Timer se agranda porque su letra está pensada para el diagrama.
+        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=keyboard-device]]:!w-full [&_[data-testid=screen-device]]:!w-full [&_[data-testid=timer]]:[zoom:1.3]"
       >
+        <Timer />
         <Keyboard />
         <Screen />
         <TrafficLight />
