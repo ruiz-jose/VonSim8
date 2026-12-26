@@ -1,60 +1,89 @@
-/* Based on https://www.joshwcomeau.com/animation/3d-button/#mobile-enhancements-8 */
-.printer {
-  position: relative;
-  margin: 0.5rem;
-}
-
-.shadow {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.75rem;
-  background-color: rgba(0, 0, 0, 0.25);
-  transform: translateY(2px);
-}
-
-.sides {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.75rem;
-  background: linear-gradient(to left, #71717a 0%, #a1a1aa 8%, #a1a1aa 92%, #71717a 100%);
-}
-
-.front {
-  position: relative;
-  display: block;
-  border-radius: 0.75rem;
-  background-color: #d4d4d8;
-  padding: 1.5rem 1rem;
-  transform: translateY(-30px);
-}
-
-.trailContainer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1rem;
-}
-
-.trail {
-  margin: 0 auto;
+/* La impresora es clara en los dos temas, como el papel: colores fijos. */
+.machine {
   display: flex;
-  height: 4rem;
-  width: 10rem;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Hueco por el que asoma el papel: crece hacia arriba desde la ranura */
+.outlet {
+  display: flex;
+  height: 104px;
   align-items: flex-end;
-  background-color: rgb(var(--c-gray-900));
-  padding: 0.5rem 0.5rem 0.25rem 0.5rem;
+  padding: 0 14px;
 }
 
 .paper {
   width: 100%;
+  min-height: 34px;
+  max-height: 100%;
+  overflow: hidden;
   white-space: pre-wrap;
   word-break: break-all;
-  background-color: rgb(var(--c-neutral-50));
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, #d4d4d8 0, #fafafa 10px);
+  box-shadow: 0 0 0 1px #a1a1aa;
+  padding: 6px 8px 4px;
+  color: #18181b;
   font-family:
     ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-  padding: 0.25rem;
-  color: #18181b;
-  text-shadow: 0 0 2px #71717a;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.hint {
+  display: block;
+  word-break: normal;
+  color: #52525b;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+}
+
+.body {
+  position: relative;
+  height: 46px;
+  border-radius: 8px 8px 10px 10px;
+  background: linear-gradient(to bottom, #e4e4e7, #a1a1aa);
+  box-shadow: 0 3px 0 #71717a;
+}
+
+/* Ranura de donde sale el papel */
+.slot {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: 6px;
+  border-radius: 0 0 4px 4px;
+  background-color: #3f3f46;
+}
+
+.progress {
+  position: absolute;
+  left: 12px;
+  right: 34px;
+  bottom: 13px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: #52525b;
+}
+
+.led {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.led[data-status="full"] {
+  background-color: #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
 }

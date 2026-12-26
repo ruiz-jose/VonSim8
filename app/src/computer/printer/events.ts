@@ -2,7 +2,7 @@ import { turnLineOff, turnLineOn } from "@/computer/shared/animate";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { store } from "@/lib/jotai";
 
-import { bufferAtom, paperAtom } from "./state";
+import { bufferAtom, paperAtom, printerBusyAtom, sentCharAtom } from "./state";
 
 export async function handlePrinterEvent(event: SimulatorEvent<"printer:">): Promise<void> {
   switch (event.type) {
@@ -17,16 +17,19 @@ export async function handlePrinterEvent(event: SimulatorEvent<"printer:">): Pro
     }
 
     case "printer:busy.off": {
+      store.set(printerBusyAtom, false);
       await turnLineOff("bus.printer.busy");
       return;
     }
 
     case "printer:busy.on": {
+      store.set(printerBusyAtom, true);
       await turnLineOn("bus.printer.busy", 15);
       return;
     }
 
     case "printer:data.read": {
+      store.set(sentCharAtom, event.char.unsigned);
       await turnLineOn("bus.printer.data", 15);
       await turnLineOff("bus.printer.data");
       return;

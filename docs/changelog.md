@@ -2,6 +2,7 @@
 
 ### 26 de diciembre de 2026
 
+- Nuevo diseño del [Handshake](./io/modules/handshake) y de la [impresora](./io/devices/printer): se lee qué significa cada bit de `STATE`, qué lleva cada cable y qué caracteres esperan en el _buffer_. Cada carácter viaja por el cable y se va marcando en el papel. En el celular, los dos se ven también en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso).
 - En el celular, el [Timer](./io/modules/timer) también se ve en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso), sin tener que abrir el diagrama.
 
 ### 25 de diciembre de 2026

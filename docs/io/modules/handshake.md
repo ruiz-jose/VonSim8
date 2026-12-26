@@ -21,6 +21,12 @@ En el registro de estado, los dos bits menos significativos son el _strobe_ y _b
 Además, el bit más significativo del registro de estado habilita/inhabilita las interrupciones. Si este bit es `1`, mientras la impresora no esté ocupada (`B=0`), el Handshake disparará una interrupción por hardware. Está conectado al puerto `IRQ2` del [PIC](./pic).
 
 
+En el diagrama, al lado de `DATA` se ve el carácter que tiene guardado, y al lado de `STATE`, qué significa cada bit. Los bits _strobe_ y _busy_ están a la altura de su cable. Abajo, un texto resume el estado:
+
+- **Libre: mandá un carácter a 40h**: hay lugar en el _buffer_ de la impresora.
+- **Ocupado: buffer lleno, esperá**: _busy_ está en `1`. Si se manda otro carácter, se pierde.
+- **Hay lugar: avisa por IRQ2**: igual que «Libre», pero con las interrupciones habilitadas y el PIC conectado.
+
 ```vonsim
 ; Imprime el string "hola" en la impresora usando Handshake
 

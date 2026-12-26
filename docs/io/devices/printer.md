@@ -10,6 +10,7 @@ Si el _buffer_ se encuentra lleno y aún así se envía un carácter, este se pi
 
 Cada vez que se envía un carácter, si el _buffer_ no está lleno, el flag _busy_ se pone en `1`. Luego, si el _buffer_ se llenó, este quedará en `1` hasta que se imprima algún carácter. De lo contrario, ni bien se agrege el carácter al _buffer_, el flag _busy_ volverá a `0`.
 
+En el diagrama, los cinco casilleros son el _buffer_: cada uno muestra un carácter y su código ASCII. El primero, en verde, es el que se está imprimiendo: aparece de a poco en el papel mientras avanza la barra. Con los cinco ocupados, la luz de la impresora pasa de verde a naranja.
 
 ## Imprimir con Handshake
 
