@@ -21,7 +21,7 @@ Los botones están abajo:
 - **Fase** e **Instrucción** avanzan hasta el final de la fase o de la instrucción.
 - **Final** ejecuta todo el programa y **Reiniciar** vuelve al principio.
 
-La pantalla, el semáforo, el display, la pantalla de píxeles, las llaves y las luces se ven en esta misma vista. El PIC, el timer, el DMA y la impresora se ven en el **Diagrama**.
+El timer, la pantalla, el semáforo, el display, la pantalla de píxeles, las llaves y las luces se ven en esta misma vista. El PIC, el DMA y la impresora se ven en el **Diagrama**.
 
 Si el programa espera una tecla (`INT 6` o `IN AL, 53h`), se abre el [teclado](../io/devices/keyboard) del simulador.
 
