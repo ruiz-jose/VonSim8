@@ -1,6 +1,6 @@
 # `@vonsim/simulator`
 
-This package contains all the logic of the simulator. Given an assembled program (see `@vonsim/assembler`), it executes it. The computer simulated has a [CPU](./src/cpu/index.ts), [memory](./src/memory.ts) and [I/O devices](./src/io/configurations/index.ts) (specs [here](https://vonsim.github.io/docs/)).
+This package contains all the logic of the simulator. Given an assembled program (see `@vonsim/assembler`), it executes it. The computer simulated has a [CPU](./src/cpu/index.ts), [memory](./src/memory.ts) and [I/O devices](./src/io/index.ts) (specs [here](https://vonsim8.github.io/docs/)).
 
 ## Simulation and events
 
@@ -27,7 +27,7 @@ Now, the simulation can be _advanced_ from multiple sources. The main one is giv
 
 As you can see, the full sequence of events will be returned by each consecutive `next()` call. When `next()` is called is up to the UI. This lets the app set the speed of the simulation and (even better) set a custom speed for each operation. For example, the UI can set the speed of the `cpu:register.copy` event to 1, followed by a quick animation and then set the speed of the `cpu:memory.read` event to 10, so the user can see the instruction being fetched from memory slowly, experiencing the delay of the memory.
 
-In a similar fashion, there are other way to trigger events. There are the ones exposed by `Simulator#devices`. For example, `Simulator#devices.f10.press()` should be triggered when the user presses the F10 key. This will trigger a `f10:press` event, followed by others events, like the update of the PIC. The same goes for the other devices.
+In a similar fashion, there are other way to trigger events. There are the ones exposed by `Simulator#devices`. For example, `Simulator#devices.clock.tick()` should be called each time the clock ticks. This will trigger a `clock:tick` event, followed by other events, like the update of the timer and the PIC. The same goes for the other devices.
 
 One caveat is that the simulation should stop when the generator given by `Simulator#startCPU()` finished. That's not the case for the other generators. After a generator created by `Simulator#devices` finishes, it should be descarted and the simulation should continue. If the user want to trigger the same event again, a new generator should be created.
 

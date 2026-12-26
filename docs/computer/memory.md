@@ -5,7 +5,7 @@ El simulador cuenta con una memoria principal de almacenamiento. Esta memoria cu
 - **Vector de interrupciones** (`00h` hasta `07h`): guarda las direcciones de las rutinas de [interrupción](./cpu#interrupciones). Solo se reserva si el programa usa interrupciones (`INT`, `DIV` o el PIC).
 - **Programa**: empieza en `00h`, o en `08h` si el programa usa interrupciones. Los datos se guardan a continuación del código. Con `ORG` se puede ubicar una rutina en otra dirección.
 - **Rutinas del sistema**: la del teclado está en `C0h` y la de la pantalla, en `D0h`. Cada una se carga solo si el programa la usa (ver [llamadas al sistema](./cpu#llamadas-al-sistema)).
-- **Pila**: empieza en `FFh` y crece hacia las direcciones más bajas.
+- **Pila**: ocupa el final de la memoria, desde `FEh`, y crece hacia las direcciones más bajas (ver [pila](./cpu#pila)).
 
 Nótese que, al contrario que en el procesador Intel 8088, la memoria principal no está dividida en segmentos. Por eso, el programador debe tener cuidado de no sobrepasar los límites de la memoria ni que otros programas sobreescriban su código o datos.
 

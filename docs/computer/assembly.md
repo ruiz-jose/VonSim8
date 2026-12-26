@@ -95,7 +95,7 @@ Estos valores inmediatos son números, que se pueden escribir de la siguiente fo
 11000b  ; Binario
 '0'     ; Carácter ASCII
 
-F0h    ; Si el número empieza con una letra,
+0F0h    ; Si el número hexadecimal empieza con una letra,
         ; se debe escribir un 0 antes.
 
 13 + 8h       ; Operaciones aritméticas
@@ -106,5 +106,5 @@ cinco   ; Constantes definidas con la directiva EQU y etiquetas a instrucciones
 offset etq ; Dirección de memoria de la etiqueta 'etq'
 ```
 
-Tantos los caracteres (`'a'`) como las cadenas de texto (`"texto"`) se convierten a su valor ASCII según la [tabla ASCII utilizada por VonSim8](../reference/ascii).
+Tanto los caracteres (`'a'`) como las cadenas de texto (`"texto"`) se convierten a su valor ASCII según la [tabla ASCII utilizada por VonSim8](../reference/ascii).
 

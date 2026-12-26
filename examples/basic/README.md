@@ -31,7 +31,7 @@ Estos ejemplos están diseñados para:
 ## 💡 Conceptos clave
 
 - **Instrucciones básicas**: MOV, ADD, SUB, etc.
-- **Registros**: AX, BX, CX, DX
+- **Registros**: AL, BL, CL, DL
 - **Memoria**: Direccionamiento y acceso
 - **Comentarios**: Documentación del código
 - **Estructura del programa**: Inicio, desarrollo y fin

@@ -14,7 +14,9 @@ destino ← origen
 
 El ciclo se divide en dos etapas principales: **búsqueda (fetch)** y **ejecución**.
 
-Para una explicación detallada de todo el proceso, consulta la [introducción completa](./instructioncycle).
+El [ciclo completo](./instructioncycle) detalla los pasos de cada instrucción.
+
+En el simulador, el panel **Ciclo de instrucción** muestra y explica cada paso mientras el programa corre. Con el botón **Practicar**, pregunta qué hizo la CPU antes de mostrarlo.
 
 
 

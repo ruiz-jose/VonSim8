@@ -1,11 +1,11 @@
 # Timer
 
-El _timer_ es un módulo que cuenta con dos registos internos:
+El _timer_ es un módulo que cuenta con dos registros internos:
 
 - el registro `CONT` (dirección `10h` de la [memoria E/S](./index)),
 - y el registro `COMP` (dirección `11h` de la [memoria E/S](./index)).
 
-Cuando el [reloj](../devices/clock) hace tic, se incrementa el registro `CONT` en uno. Empieza a contar luego de la primera escrita al registro `CONT`. Cuando el registro `CONT` coincide con el registro `COMP`, se dispara una interrupción por la línea `IRQ0` del [PIC](./pic).
+Cuando el [reloj](../devices/clock) hace tic, se incrementa el registro `CONT` en uno. Empieza a contar luego de la primera escritura en el registro `CONT`. Cuando el registro `CONT` coincide con el registro `COMP`, se dispara una interrupción por la línea `IRQ0` del [PIC](./pic).
 
 En el diagrama, debajo de cada registro está su valor en decimal. Más abajo, una barra y un texto muestran qué está haciendo el _timer_:
 

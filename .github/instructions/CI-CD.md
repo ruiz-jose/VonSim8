@@ -26,16 +26,21 @@ Este documento describe el sistema de CI/CD completamente automatizado de VonSim
 - 🏗️ **Build Check**: Validación de build
 - 🤖 **Auto Review**: Revisión automática con comentarios
 
-### 3. 🚀 Deploy to Production (`deploy.yml`)
+### 3. 🚀 Publicar el simulador (`publish-organization.yml`)
 
-**Triggers:** Push a `main`, Manual
-**Jobs:**
+El simulador está en <https://vonsim8.github.io/>, un repositorio aparte (`vonsim8/vonsim8.github.io`). Su workflow **Publicar VonSim8** llama a este, compila `main` y sube el resultado.
 
-- ✅ **Pre-deploy Validation**: Tests críticos y build
-- 🌐 **Deploy to GitHub Pages**: Deploy automático
-- 📢 **Deploy Notification**: Notificaciones de deploy
+**Triggers:** programado desde ese repositorio, o a mano con **Run workflow**. Un merge a `main` no publica al instante.
 
-### 4. 🏷️ Release (`release.yml`)
+La versión publicada se ve en <https://vonsim8.github.io/version.txt>.
+
+### 4. ↪️ Redirigir la dirección anterior (`deploy.yml`)
+
+**Triggers:** Push a `main` que cambie `redirect/`, Manual
+
+Publica en `ruiz-jose.github.io/VonSim8/` solo una página que lleva a la dirección nueva.
+
+### 5. 🏷️ Release (`release.yml`)
 
 **Triggers:** Push de tags `v*` (ej: `v1.0.0`)
 **Jobs:**
@@ -99,9 +104,9 @@ Los workflows usan las siguientes variables:
 
 ### Bundle Size
 
-- Monitoreado con Bundlewatch
+- Monitoreado con `scripts/check-bundle-size.mjs`
 - Alertas en PRs si aumenta significativamente
-- Límites configurados en `.bundlewatch.json`
+- Límites configurados en `bundle-size.json`
 
 ### Performance
 
@@ -139,7 +144,7 @@ git push origin feature/nueva-funcionalidad
 ### 3. Merge a Main
 
 - Tests completos se ejecutan
-- Deploy automático a GitHub Pages
+- El simulador se publica en la próxima corrida programada (ver `publish-organization.yml`)
 - Notificaciones de estado
 
 ### 4. Release

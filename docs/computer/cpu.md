@@ -19,19 +19,21 @@ El procesador cuenta con los siguientes puertos:
 - 1 bit para indicar si la escritura es a [memoria principal](./memory) o a un módulo de [entrada/salida](../io/modules/index) (`IO/M`, siendo `1` para E/S)
 - 1 bit para la petición de interrupción (`INTR`)
 - 1 bit para la señal de _acknowledge_ de interrupción (`INTA`)
+- 1 bit para el pedido del bus que hace el [DMA](../io/modules/dma) (`HOLD`)
+- 1 bit para avisarle al DMA que el bus está libre (`HLDA`)
 
 ## Registros
 
 - Cuatro registros multipropósito de 8 bits (`AL`, `BL`, `CL`, `DL`).
 - Registro de pila (`SP`) y registros internos (`FLAGS`, `IP`, `IR`, `MAR`, `MBR`, `id`, `ri`).
 
-Los registros de proposito general pueden ser accedidos y modificados por el programador. Los internos son gestionados por la CPU.
+Los registros de propósito general pueden ser accedidos y modificados por el programador. Los internos son gestionados por la CPU.
 
 El procesador cuenta con cuatro registros de propósito general de 8 bits: `AL`, `BL`, `CL` y `DL`. Además, para el funcionamiento de la [pila](#pila), cuenta con un registro `SP` (_stack pointer_) de 8 bits. Estos registros pueden ser accedidos por el usuario.
 
 Dentro de los registros internos que no pueden ser accedidos por el usuario, se encuentra el registro [`FLAGS`](#flags) (_flags register_, 8 bits), el `IP` (_instruction pointer_, 8 bits) que almacena la dirección de la próxima instrucción a ejecutar, el `IR` (_instruction register_, 8 bits) que almacena el byte de la instrucción que se está analizando/decodificando en un instante dado, y el `MAR` (_memory address register_, 8 bits) que almacena la dirección de memoria que se quiere propagar por el bus de direcciones, y el `MBR` (_memory buffer register_, 8 bits) que almacena el byte que se quiere propagar o se ha recibido por el bus de datos.
 
-Hay además algunos registros internos que sirven de intermediarios para realizar ejecutar instrucciones, como pueden ser el `ri` para almacenar una dirección temporal, el `id` para almacenar un dato temporal.
+Hay además algunos registros internos que sirven de intermediarios para ejecutar instrucciones, como pueden ser el `ri` para almacenar una dirección temporal, el `id` para almacenar un dato temporal.
 
 ## Unidad de Control
 
@@ -72,11 +74,11 @@ El resto de bits están reservados / no se utilizan.
 - **Registros**: el color indica para qué se usan. Verde para los datos (`AL` a `DL` y `MBR`), azul para `MAR`, rojo para `IP` y amarillo para `SP`. `SP` y el flag `I` se ven solo si el programa los usa. Al hacer clic en un registro se abre una ventana con su función y su valor en binario, hexadecimal, decimal y ASCII.
 - **Buses**: cada bus tiene su color (direcciones, datos y control), que figura en la leyenda de arriba a la derecha, y flechas que marcan el sentido.
 - **ALU**: entran los dos datos, en el centro aparece la operación y sale el resultado. Debajo se ve la misma cuenta en decimal, o en bits si es una operación lógica. En `FLAGS` quedan marcados los que cambiaron.
-- **Unidad de control**: indica si la CPU está en la fase de búsqueda o en la de ejecución. El botón **memoria de control** muestra las [microinstrucciones](./cpu/control-memory).
+- **Unidad de control**: indica si la CPU está en la fase de búsqueda o en la de ejecución. Al terminar cada instrucción, si el programa usa interrupciones, el panel **Ciclo de instrucción** dice si hay alguna pendiente. El botón **memoria de control** muestra las [microinstrucciones](./cpu/control-memory).
 
 ## Pila
 
-El procesador implementa la pila como método de almacenamiento accesible por el usuario y por la misma CPU para su correcto funcionamiento. Esta es del estilo _Last In, First Out_ (LIFO), es decir, el último elemento en entrar es el primero en salir. La pila se encuentra en la memoria principal, comenzando en la dirección más alta de la misma (`FFh`) y creciendo hacia las direcciones más bajas (`FEh`, `FCh`, etc.). El tope de la pila se guarda en el registro `SP`. Todos los elementos de la pila son de 8 bits.
+El procesador implementa la pila como método de almacenamiento accesible por el usuario y por la misma CPU para su correcto funcionamiento. Esta es del estilo _Last In, First Out_ (LIFO), es decir, el último elemento en entrar es el primero en salir. La pila se encuentra en la memoria principal, y crece hacia las direcciones más bajas. `SP` empieza en `FFh` y baja una posición antes de guardar: el primer elemento queda en `FEh`, el segundo en `FDh`, y así. El tope de la pila se guarda en el registro `SP`. Todos los elementos de la pila son de 8 bits.
 
 ## Subrutinas
 
@@ -89,7 +91,7 @@ Ejemplo de subrutina:
       mov bl, 2
       mov cl, 3
       call sum3
-      ; ax = 6
+      ; al = 6
       hlt
 
       ; suma al, bl y cl
@@ -100,9 +102,9 @@ Ejemplo de subrutina:
 
 ## Interrupciones
 
-El procesador admite interrupciones por hardware y por software, que pueden ser emitidas por el [PIC](../io/modules/pic) o por la instrucción [`INT`](./instructions/int) respectivamente. Para ejecutar interrupciones por hardware, el procesador debe estar habilitado para recibir interrupciones. Esto es, `IF=1` (la _flag_ de interrupciones activada).
+El procesador admite interrupciones por hardware y por software, que pueden ser emitidas por el [PIC](../io/modules/pic) o por la instrucción [`INT`](./instructions/int) respectivamente. Para ejecutar interrupciones por hardware, el procesador debe estar habilitado para recibir interrupciones. Esto es, `I=1` (la _flag_ de interrupciones activada).
 
-Ambas interrupciones deben propocionar un número de interrupción. En el caso de las interrupciones por software, esta es dada por el operando de la instrucción `INT` ([ver más](./instructions/int)). En el caso de las interrupciones por hardware, esta es dada por el PIC ([ver cómo se obtiene](../io/modules/pic#funcionamiento)). El número de interrupción debe ser un número entre `0` y `7`.
+Ambas interrupciones deben proporcionar un número de interrupción. En el caso de las interrupciones por software, esta es dada por el operando de la instrucción `INT` ([ver más](./instructions/int)). En el caso de las interrupciones por hardware, esta es dada por el PIC ([ver cómo se obtiene](../io/modules/pic#funcionamiento)). El número de interrupción debe ser un número entre `0` y `7`.
 
 Una vez interrumpido, el procesador ejecutará la rutina de interrupción asociada a ese número de interrupción. La dirección de comienzo de esta rutina estará almacenada en el vector de interrupciones. Este vector ocupa las celdas `00h` hasta `07h` de la memoria principal, y cada elemento del vector tiene 1 byte de largo -- el primer elemento se encuentra en `0h`, el segundo en `1h`, el tercero en `2h`, y así. Cada elemento corresponde con la dirección de inicio de la rutina de interrupción.
 
@@ -110,7 +112,7 @@ Específicamente, el procesador:
 
 1. obtiene el número de la interrupción (0-7),
 2. apila el registro [`FLAGS`](#flags),
-3. inhabilita las interrupciones (`IF=0`),
+3. inhabilita las interrupciones (`I=0`),
 4. apila el registro `IP`,
 5. obtiene la dirección de la rutina de interrupción del vector de interrupciones,
 6. modifica el `IP` para que apunte a la dirección de la rutina de interrupción.
@@ -128,6 +130,6 @@ El simulador permite realizar llamadas al sistema o _syscalls_. En el simulador,
 
 Las direcciones del vector de interrupciones asociadas a estos números están protegidas por el sistema, impidiendo que el usuario las modifique.
 
-El contenido de estas rutinas se encuentran almacenadas en el [monitor del sistema](./memory) en las direcciones `C0h` y `D0h` respectivamente. Cada rutina, y su dirección en el vector de interrupciones, se carga solo si el programa la usa: un programa con `INT 6` y sin `INT 7` no tiene en memoria la rutina de pantalla.
+Estas rutinas están en la [memoria principal](./memory), en las direcciones `C0h` y `D0h` respectivamente. Cada rutina, y su dirección en el vector de interrupciones, se carga solo si el programa la usa: un programa con `INT 6` y sin `INT 7` no tiene en memoria la rutina de pantalla.
 
 Para terminar un programa se usa la instrucción [`HLT`](./instructions/hlt).

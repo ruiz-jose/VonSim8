@@ -10,7 +10,7 @@ Esta instrucción primero lee el valor apuntado por `SP` y lo guarda en el opera
 POP dest
 ```
 
-_dest_ solo puede ser un registro de 16 bits (ver [tipos de operandos](../assembly#operandos)).
+_dest_ solo puede ser un registro: `AL`, `BL`, `CL` o `DL` (ver [tipos de operandos](../assembly#operandos)).
 
 ## Codificación
 

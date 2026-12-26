@@ -5,9 +5,9 @@ Esta instrucción suma uno al operando destino y almacena el resultado en el mis
 Los [_flags_](../cpu#flags) se modifican de la siguiente manera:
 
 - Si el resultado es cero, entonces `Z=1`. De lo contrario, `Z=0`.
-- Si la suma no entra en el operando destino, entonces `C=1`. De lo contrario, `C=0`.
 - Si el el bit más significativo del resultado es `1`, entonces `S=1`. De lo contrario, `S=0`.
 - Si el operando es positivo y el resultado negativo, entonces `O=1`. De lo contrario, `O=0`.
+- `C` no se modifica.
 
 ## Uso
 
@@ -15,7 +15,7 @@ Los [_flags_](../cpu#flags) se modifican de la siguiente manera:
 INC dest
 ```
 
-_dest_ puede ser un registro o una dirección de memoria (ver [tipos de operandos](../assembly#operandos)).
+_dest_ puede ser un registro o una dirección de memoria (ver [tipos de operandos](../assembly#operandos)). Con direccionamiento indirecto hay que aclarar el tamaño: `INC BYTE PTR [BL]`.
 
 ## Codificación
 

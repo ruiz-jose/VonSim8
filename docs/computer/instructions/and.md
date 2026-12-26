@@ -7,7 +7,7 @@ Los [_flags_](../cpu#flags) se modifican de la siguiente manera:
 - `C=0`.
 - Si el resultado es cero, entonces `Z=1`. De lo contrario, `Z=0`.
 - Si el el bit más significativo del resultado es `1`, entonces `S=1`. De lo contrario, `S=0`.
-- `OF=0`.
+- `O=0`.
 
 ## Uso
 

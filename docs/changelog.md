@@ -2,6 +2,7 @@
 
 ### 26 de diciembre de 2026
 
+- La documentación describe el [ciclo](./instructioncycle/instructioncycle) de todas las instrucciones, con los pasos de `IN`, `OUT`, la pila, las subrutinas y las interrupciones. El [set de instrucciones en PDF](./computer/instructions/) ahora es el de VonSim8: antes era el de VonSim, de 16 bits. El buscador y los menús de la documentación están en español.
 - Nuevo diseño del [PIO](./io/modules/pio) y de las [llaves y luces](./io/devices/switches-and-leds): se ven los 8 bits de cada puerto y una flecha indica si cada uno entra o sale. Si las llaves no llegan a `PA` o las luces no se prenden por la configuración de `CA` o `CB`, el PIO lo avisa. Las llaves y las luces muestran su valor también en hexadecimal y en decimal. En el celular, el PIO se ve en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso).
 - Las llaves que se mueven con la simulación en pausa, entre un paso y otro, ahora llegan al programa. También las que se dejan puestas antes de ejecutar. En los dos casos la llave se movía en la pantalla, pero el programa leía el valor anterior.
 - Nuevo diseño del [Handshake](./io/modules/handshake) y de la [impresora](./io/devices/printer): se lee qué significa cada bit de `STATE`, qué lleva cada cable y qué caracteres esperan en el _buffer_. Cada carácter viaja por el cable y se va marcando en el papel. En el celular, los dos se ven también en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso).
@@ -16,11 +17,13 @@
 
 ### 24 de diciembre de 2026
 
+- Nuevo diseño de las [estadísticas de la CPU](./simulator/#que-se-ve-mientras-corre): la cuenta del CPI con sus números y un gráfico con los ciclos de cada instrucción. También en el celular.
 - En la Configuración, el [PIO](./io/modules/pio) (llaves y luces) y el [Handshake](./io/modules/handshake) (impresora) se habilitan con el mismo interruptor que los demás dispositivos.
 - La Configuración y el menú de la documentación ya no nombran la tecla F10, que no está en el simulador. La línea `IRQ1` del [PIC](./io/modules/pic) se activa con [cualquier tecla del teclado](./io/devices/keyboard#interrumpir-con-el-teclado).
 
 ### 23 de diciembre de 2026
 
+- Nuevo logo, un chip con 8 patas, y nueva barra superior: los botones de ejecución están agrupados y el estado del programa se ve al lado del logo.
 - El simulador y la documentación se pueden publicar en más de una dirección. El código QR y los enlaces de [Compartir](./simulator/share) usan siempre la dirección donde está abierto.
 - Nuevo diseño del [editor](./simulator/#escribir-un-programa): los comentarios se leen completos, sin correr de costado; cada palabra tiene el color de su tipo, el mismo que en la memoria; y los botones están arriba, con su nombre.
 - Funcionan los atajos `Ctrl+S` (guardar), `Ctrl+Shift+S` (guardar como) y `Ctrl+O` (abrir un archivo de la computadora). La lista de atajos (`F1`) ya no incluye los que no hacían nada.

@@ -1,6 +1,6 @@
 # `@vonsim/assembler`
 
-This package contains the assembler: a tool that converts a program written in plain text to a list of instructions that can be executed by the simulator. You can read more about the assembly language [here](https://vonsim.github.io/docs/cpu/assembly/).
+This package contains the assembler: a tool that converts a program written in plain text to a list of instructions that can be executed by the simulator. You can read more about the assembly language [here](https://vonsim8.github.io/docs/computer/assembly.html).
 
 ## Usage
 
@@ -10,11 +10,9 @@ To assemble a program, just call `assemble`:
 import { assemble } from "@vonsim/assembler";
 
 const program = `
-  org 2000h
   mov al, 1
   add al, 2
   hlt
-  end
 `;
 
 const result = assemble(program);
