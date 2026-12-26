@@ -13,6 +13,12 @@ Ejemplos de operaciones aritméticas y lógicas con la Unidad Aritmética y Lóg
 ### [🔔 Interrupts](./interrupts/)
 Ejemplos del Controlador de Interrupciones Programable (PIC) y manejo de interrupciones. Desde configuración básica hasta implementaciones avanzadas.
 
+### [⌨️ Keyboard](./keyboard/)
+Leer una tecla con `INT 6` o directamente del puerto `53h` con `IN`.
+
+### [🖥️ Screen](./screen/)
+Escribir en la pantalla letra por letra, con `OUT` en el puerto `52h`.
+
 ### [💾 Memory](./memory/)
 Ejemplos de organización de memoria y directivas ORG. Aprende a controlar dónde se ubica tu código en memoria.
 
@@ -60,6 +66,7 @@ Los ejemplos también sirven para:
 
 ## 📚 Recursos Adicionales
 
+- **Ejemplos del simulador**: los que se abren con el botón **Ejemplos** están en `app/src/editor/examples/`
 - **Documentación**: Ver `docs/` para guías detalladas
 - **Tests**: Ver `tests/` para tests automatizados
-- **Contribuir**: Sigue las convenciones para agregar nuevos ejemplos 
+- **Contribuir**: Sigue las convenciones para agregar nuevos ejemplos

@@ -4,10 +4,10 @@ Esta instrucción resta uno al operando destino y almacena el resultado en el mi
 
 Los [_flags_](../cpu#flags) se modifican de la siguiente manera:
 
-- Si la resta no entra en el operando destino, entonces `CF=1`. De lo contrario, `CF=0`.
-- Si el resultado es cero, entonces `ZF=1`. De lo contrario, `ZF=0`.
-- Si el el bit más significativo del resultado es `1`, entonces `SF=1`. De lo contrario, `SF=0`.
-- Si el operando es negativo y el resultado positivo, entonces `OF=1`. De lo contrario, `OF=0`.
+- Si el resultado es cero, entonces `Z=1`. De lo contrario, `Z=0`.
+- Si el el bit más significativo del resultado es `1`, entonces `S=1`. De lo contrario, `S=0`.
+- Si el operando es negativo y el resultado positivo, entonces `O=1`. De lo contrario, `O=0`.
+- `C` no se modifica.
 
 ## Uso
 
@@ -15,7 +15,7 @@ Los [_flags_](../cpu#flags) se modifican de la siguiente manera:
 DEC dest
 ```
 
-_dest_ puede ser un registro o una dirección de memoria (ver [tipos de operandos](../assembly#operandos)).
+_dest_ puede ser un registro o una dirección de memoria (ver [tipos de operandos](../assembly#operandos)). Con direccionamiento indirecto hay que aclarar el tamaño: `DEC BYTE PTR [BL]`.
 
 ## Codificación
 

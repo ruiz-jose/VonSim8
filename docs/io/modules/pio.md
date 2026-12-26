@@ -9,8 +9,8 @@ Cuenta con dos puertos de 8 bits (A y B) programables. Los registros disponibles
 - `CA` (dirección `32h` de la [memoria E/S](./index)),
 - y `CB` (dirección `33h` de la [memoria E/S](./index)).
 
-El valor del puerto A se encuentra en el registro `PA` y su configuración en el registro `CA`. El registro `CA` también es de 8 bits y le indica al PIO el modo cada bit: un `0` si es de salida y un `1` si es de entrada. Por ejemplo, para `CA = 00001111b`, los cuatro bits más significativos son de salida y los cuatro menos significativos son de entrada. El puerto B funciona idénticamente.
+El valor del puerto A se encuentra en el registro `PA` y su configuración en el registro `CA`. El registro `CA` también es de 8 bits y le indica al PIO el modo de cada bit: un `0` si es de salida y un `1` si es de entrada. Por ejemplo, para `CA = 00001111b`, los cuatro bits más significativos son de salida y los cuatro menos significativos son de entrada. El puerto B funciona idénticamente.
 
 En el simulador, al lado de `PA` y `PB` se ven sus 8 bits, y al lado de `CA` y `CB` hay una flecha por bit: `←` si es de entrada y `→` si es de salida. Debajo, una línea dice cuántos bits pasan. Se pone en amarillo cuando un `1` se pierde por la configuración, por ejemplo si hay una llave en `1` y su bit de `CA` está en `0`.
 
-El PIO puede estar conectado a [llaves y luces](../devices/switches-and-leds).
+El PIO conecta las [llaves y luces](../devices/switches-and-leds): las llaves en el puerto A y las luces en el puerto B. La [impresora](../devices/printer) se conecta por el [Handshake](./handshake).

@@ -1,14 +1,14 @@
 # PIC
 
-El _programmable interrupt controller_ (PIC) es un módulo que se encuentra entre los dispositvos que emiten [interrupciones](../../computer/cpu#interrupciones) y la CPU. Como la CPU tiene solo una línea de entrada, este dispositivo se encarga de recibir interrupciones de múltiples dispositivos y multiplexar sus pedidos en esta única línea.
+El _programmable interrupt controller_ (PIC) es un módulo que se encuentra entre los dispositivos que emiten [interrupciones](../../computer/cpu#interrupciones) y la CPU. Como la CPU tiene solo una línea de entrada, este dispositivo se encarga de recibir interrupciones de múltiples dispositivos y multiplexar sus pedidos en esta única línea.
 
 Está basado en el PIC 8259A de Intel, pero con algunas modificaciones para simplificar su funcionamiento.
 
 ## Líneas
 
-El PIC cuenta con 8 líneas: de la `IRQ0` a la `IRQ7` (no todas son utilizadas). Cada línea tiene un registro de 8 bits en la memoria E/S relacionado. La línea `IRQ0` tiene la dirección `24h`, la línea `IRQ1` tiene la dirección `25h`, y así hasta la línea `IRQ7`, con la dirección `2Bh`. En cada uno de estos registros se almacena el número de interrupción corresponde a cada línea.
+El PIC cuenta con 8 líneas: de la `IRQ0` a la `IRQ7` (no todas son utilizadas). Cada línea tiene un registro de 8 bits en la memoria E/S relacionado. La línea `IRQ0` tiene la dirección `24h`, la línea `IRQ1` tiene la dirección `25h`, y así hasta la línea `IRQ7`, con la dirección `2Bh`. En cada uno de estos registros se almacena el número de interrupción que corresponde a cada línea.
 
-Cuando uno de los módulos/dispositvos quiera interrumpir a la CPU, el número de interrupción que PIC enviará será el almacenado en el registro correspondiente a la línea que se interrumpió, independizando así el número de interrupción del número de línea.
+Cuando uno de los módulos o dispositivos quiera interrumpir a la CPU, el número de interrupción que el PIC enviará será el almacenado en el registro correspondiente a la línea que se interrumpió, independizando así el número de interrupción del número de línea.
 
 Las líneas están conectadas a los siguientes dispositivos:
 
@@ -25,7 +25,7 @@ Las líneas están conectadas a los siguientes dispositivos:
 
 ## Control
 
-El PIC cuenta con tres registros adiciones de control. En los siguientes registros, cada bit corresponde con una línea de interrupción: el bit menos significativo corresponde a la línea `IRQ0` y el más significativo a la línea `IRQ7`.
+El PIC cuenta con tres registros adicionales de control. En los siguientes registros, cada bit corresponde con una línea de interrupción: el bit menos significativo corresponde a la línea `IRQ0` y el más significativo a la línea `IRQ7`.
 
 El registro `IMR` o _interrupt mask register_ (dirección `21h` de la [memoria E/S](./index)) es el que se utiliza para enmascarar (o "inhabilitar") líneas de interrupción. Si el bit correspondiente a una línea es `1`, esta línea está enmascarada y no se emitirá la interrupción a la CPU. Si el bit es `0`, la línea está habilitada y se emitirá la interrupción a la CPU. Este puede ser modificado por la CPU.
 

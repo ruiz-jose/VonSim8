@@ -1,6 +1,6 @@
 // @ts-check
 
-import { localSearch, sidebarInstructions } from "../shared.js";
+import { localSearch } from "../shared.js";
 
 /** @type {import("vitepress").LocaleSpecificConfig<import("vitepress").DefaultTheme.Config>} */
 export const es = {
@@ -8,7 +8,7 @@ export const es = {
   description:
     "Un simulador de ensamblador 8088 con múltiples dispositivos y funcionalidades. Funciona en escritorio y móvil.",
   themeConfig: {
-    darkModeSwitchLabel: "Aparencia",
+    darkModeSwitchLabel: "Apariencia",
     darkModeSwitchTitle: "Cambiar a modo oscuro",
     docFooter: { prev: "Anterior", next: "Siguiente" },
     editLink: {
@@ -20,7 +20,6 @@ export const es = {
     },
     langMenuLabel: "Idioma",
     lastUpdated: { text: "Última actualización" },
-    nav: [{ text: "Simulador", link: "/" }],
     notFound: {
       code: "404",
       title: "PÁGINA NO ENCONTRADA",
@@ -51,63 +50,6 @@ export const es = {
         resetButtonTitle: "Limpiar búsqueda",
       },
     }),
-    sidebar: [
-      {
-        text: "Computadora",
-        items: [
-          { text: "CPU", link: "/computer/cpu" },
-          { text: "Memoria principal", link: "/computer/memory" },
-          { text: "Lenguaje ensamblador", link: "/computer/assembly" },
-          {
-            text: "Instrucciones",
-            link: "/computer/instructions/",
-            collapsed: true,
-            items: sidebarInstructions(),
-          },
-        ],
-      },
-      {
-        text: "Entrada/Salida",
-        items: [
-          { text: "Conceptos generales", link: "/io/" },
-          {
-            text: "Módulos E/S",
-            link: "/io/modules/",
-            collapsed: false,
-            items: [
-              { text: "DMA", link: "/io/modules/dma" },
-              { text: "Handshake", link: "/io/modules/handshake" },
-              { text: "PIC", link: "/io/modules/pic" },
-              { text: "PIO", link: "/io/modules/pio" },
-              { text: "Timer", link: "/io/modules/timer" },
-            ],
-          },
-          {
-            text: "Dispositivos",
-            link: "/io/devices/",
-            collapsed: false,
-            items: [
-              { text: "Reloj", link: "/io/devices/clock" },
-              { text: "Teclado", link: "/io/devices/keyboard" },
-              { text: "Impresora", link: "/io/devices/printer" },
-              { text: "Pantalla", link: "/io/devices/screen" },
-              { text: "Llaves y luces", link: "/io/devices/switches-and-leds" },
-              { text: "Semáforo", link: "/io/devices/traffic-light" },
-              { text: "Display de 7 segmentos", link: "/io/devices/seven-segment" },
-              { text: "Pantalla de píxeles", link: "/io/devices/pixel-display" },
-            ],
-          },
-        ],
-      },
-      {
-        text: "Referencia",
-        items: [
-          { text: "Tabla ASCII", link: "/reference/ascii" },
-          { text: "Codificación", link: "/reference/encoding" },
-          { text: "Notas de versión", link: "/changelog" },
-        ],
-      },
-    ],
     sidebarMenuLabel: "Menú",
   },
 };

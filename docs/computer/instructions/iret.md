@@ -2,7 +2,7 @@
 
 Esta instrucción retorna de una [rutina de interrupción](../cpu#interrupciones).
 
-Primero, se desapila el tope de la [pila](../cpu#pila) (que debería contener la dirección de retorno dada por un [`CALL`](./call)). Luego, se salta a la dirección obtenida, es decir, copia la dirección de salto en `IP`.
+Primero, se desapila el tope de la [pila](../cpu#pila) (que debería contener la dirección de retorno que se guardó al atender la interrupción). Luego, se salta a la dirección obtenida, es decir, copia la dirección de salto en `IP`.
 
 Después, desapila nuevamente, pero esta vez el tope de la pila es el valor de `FLAGS`. Luego, se copia el valor obtenido en `FLAGS`. Así, las [_flags_](../cpu#flags) se modificarán según lo que se desapile.
 

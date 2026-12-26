@@ -5,7 +5,7 @@ import { createMarkdownRenderer, defineConfig } from "vitepress";
 import { basePath, siteUrl } from "../../app/site-url.js";
 import { generateOpenGraphs } from "./opengraph.js";
 import { es } from "./locales/es.js";
-import { localSearch, sidebarInstructions } from "./shared.js";
+import { sidebarInstructions } from "./shared.js";
 import vonsimLang from "./vonsim.tmLanguage.json";
 
 // https://vitepress.dev/reference/site-config
@@ -13,25 +13,14 @@ export default defineConfig({
   base: `${basePath}docs/`,
   title: "VonSim8",
   titleTemplate: ":title | VonSim8",
-  description:
-    "A 8088-like Assembly Simulator with multiple devices and functionality. Works on desktop and mobile.",
+  lang: es.lang,
+  description: es.description,
   lastUpdated: true,
   themeConfig: {
-    editLink: { pattern: "https://github.com/ruiz-jose/VonSim8/edit/main/docs/:path" },
+    ...es.themeConfig,
     externalLinkIcon: true,
-    footer: {
-      message: `This work is licensed under <a target="_blank" rel="license noopener noreferrer" href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.`,
-    },
     logo: "/logo.svg",
-    nav: [{ text: "Simulator", link: "/" }],
-    notFound: {
-      code: "404",
-      title: "PAGE NOT FOUND",
-      quote: "Page not in cache. Or memory. Or anywhere, really.",
-      linkLabel: "go to home",
-      linkText: "JMP home",
-    },
-    search: localSearch(),
+    nav: [{ text: "Simulador", link: siteUrl }],
     socialLinks: [{ icon: "github", link: "https://github.com/ruiz-jose/VonSim8" }],
     sidebar: [
       {
@@ -114,7 +103,6 @@ export default defineConfig({
         ],
       },
     ],
-    sidebarMenuLabel: "Menú",
   },
   markdown: {
     // @ts-ignore
@@ -127,7 +115,7 @@ export default defineConfig({
     },
   },
   head: [
-    ["link", { rel: "icon", href: "/logo.svg" }],
+    ["link", { rel: "icon", href: `${basePath}docs/logo.svg` }],
     // Scripts de analytics eliminados
   ],
 

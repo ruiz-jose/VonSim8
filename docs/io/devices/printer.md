@@ -4,32 +4,22 @@ El simulador cuenta con una impresora con un puerto paralelo tipo _Centronics_. 
 
 Esta impresora recibe un carácter por vez, y lo imprime en el papel. Como la impresora es lenta, el carácter no se imprime inmediatamente, sino que se almacena en un _buffer_ interno. Cuando la impresora termina de imprimir un carácter, imprime el siguiente, y así sucesivamente hasta que el _buffer_ se vacíe.
 
-El tiempo que tarda la impresora en imprimir un carácter es configurable.
+El tiempo que tarda la impresora en imprimir un carácter se cambia en **Configuración → Velocidad de impresión**.
 
 Si el _buffer_ se encuentra lleno y aún así se envía un carácter, este se pierde. Para evitar eso, la impresora provee el flag _busy_: cuando es `1`, el _buffer_ está lleno.
 
-Cada vez que se envía un carácter, si el _buffer_ no está lleno, el flag _busy_ se pone en `1`. Luego, si el _buffer_ se llenó, este quedará en `1` hasta que se imprima algún carácter. De lo contrario, ni bien se agrege el carácter al _buffer_, el flag _busy_ volverá a `0`.
+Cada vez que se envía un carácter, si el _buffer_ no está lleno, el flag _busy_ se pone en `1`. Luego, si el _buffer_ se llenó, este quedará en `1` hasta que se imprima algún carácter. De lo contrario, ni bien se agregue el carácter al _buffer_, el flag _busy_ volverá a `0`.
 
 En el diagrama, los cinco casilleros son el _buffer_: cada uno muestra un carácter y su código ASCII. El primero, en verde, es el que se está imprimiendo: aparece de a poco en el papel mientras avanza la barra. Con los cinco ocupados, la luz de la impresora pasa de verde a naranja.
 
 ## Imprimir con Handshake
 
-A diferencia del PIO, el [Handshake](../modules/handshake) es un módulo diseñado específicamente para las impresoras Centronics.
+La impresora se conecta por el [Handshake](../modules/handshake), un módulo diseñado específicamente para las impresoras Centronics.
 
-Con el Handshake no hay que preocuparse por el _strobe_, ya que este automatiza el flanco ascendente. Así, para imprimir basta con
+Para que la impresora tome un carácter hay que avisarle con la señal _strobe_, que pasa de `0` a `1`. El Handshake lo hace solo. Así, para imprimir basta con
 
 1. verificar que el _buffer_ no esté lleno (flag _busy_),
 2. escribir el carácter en el registro de datos.
-
-Más información sobre el Handshake y sus funcionalidades [aquí](../modules/handshake).
-
-## Caracteres especiales
-
-Además de los caracteres ASCII comunes, hay otros dos que pueden resultar útiles:
-
-- el carácter de salto de línea (`LF`, 10 en decimal) imprime, en efecto, un salto de línea — útil para no imprimir todo en una sola línea;
-- el carácter de _form feed_ (`FF`, 12 en decimal) limpia la impresora (dicho de otra forma, arranca la hoja).
-
 
 ```vonsim
 ; Imprime el string "hola" en la impresora usando Handshake

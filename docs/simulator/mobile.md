@@ -15,6 +15,8 @@ Al tocar el editor aparece una fila de teclas arriba del teclado:
 
 La pestaña **Ejecutar** abre en **Paso a paso**. Muestra la instrucción, qué hace el paso actual, los registros y la parte de la memoria que se está usando. **Ver toda** muestra la memoria completa.
 
+<img src="/images/simulador-celular.png" alt="Vista Paso a paso en el celular" width="280" />
+
 Los botones están abajo:
 
 - **Siguiente paso** avanza un paso y **Atrás** vuelve al anterior.

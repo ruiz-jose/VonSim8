@@ -15,7 +15,7 @@ Los [_flags_](../cpu#flags) se modifican de la siguiente manera:
 NOT dest
 ```
 
-_dest_ puede ser un registro o una dirección de memoria (ver [tipos de operandos](../assembly#operandos)).
+_dest_ puede ser un registro o una dirección de memoria (ver [tipos de operandos](../assembly#operandos)). Con direccionamiento indirecto hay que aclarar el tamaño: `NOT BYTE PTR [BL]`.
 
 ## Codificación
 - Registro  

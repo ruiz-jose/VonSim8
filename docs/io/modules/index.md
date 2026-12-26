@@ -1,12 +1,12 @@
 # Memoria E/S
 
-La memoria de entrada/salida se encuentra aislada de la memoria principal. Es decir, para acceder a ella se utilizan exclusivamente las instrucciones [`IN`](../../computer/instructions/in) y [`OUT`](../../computer/instructions/out). Cuando se quiere acceder a un módulo de entrada/salida, la [CPU](../../computer/cpu) activa la señal `IO/M`, lo que causa que un selector de chips (_chip select_) lea la dirección del bus del direcciones y envíe la señal de lectura/escritura al módulo correspondiente.
+La memoria de entrada/salida se encuentra aislada de la memoria principal. Es decir, para acceder a ella se utilizan exclusivamente las instrucciones [`IN`](../../computer/instructions/in) y [`OUT`](../../computer/instructions/out). Cuando se quiere acceder a un módulo de entrada/salida, la [CPU](../../computer/cpu) activa la señal `IO/M`, lo que causa que un selector de chips (_chip select_) lea la dirección del bus de direcciones y envíe la señal de lectura/escritura al módulo correspondiente.
 
 El rango de direcciones de la memoria de entrada/salida es de `00h` hasta `FFh` (256 direcciones).
 
 ## Registros de E/S
 
-Estos son las registros de entrada/salida disponibles en el simulador, todos de 8 bits:
+Estos son los registros de entrada/salida disponibles en el simulador, todos de 8 bits:
 
 | Dirección | Nombre  | Módulo                                             |
 | :-------: | :-----: | :------------------------------------------------- |

@@ -15,7 +15,7 @@ DIV BL        ; AL ← 3 (cociente), DL ← 2 (resto)
 Dividir por cero no tiene resultado. Si el divisor vale `0`, la ALU no divide y la CPU dispara una **excepción**: la [interrupción](../cpu#interrupciones) número `0`. Es igual que ejecutar `INT 0`:
 
 1. guarda los _flags_ en la pila,
-2. inhabilita las interrupciones (`IF=0`),
+2. inhabilita las interrupciones (`I=0`),
 3. guarda `IP` en la pila (la dirección de la instrucción que sigue al `DIV`),
 4. lee la celda `00h` del vector de interrupciones,
 5. salta a la rutina que está en esa dirección.

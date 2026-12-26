@@ -1,6 +1,6 @@
 # Reloj
 
-El reloj es un dispositivo que hace tic cada segundo. Al hacer tic, incrementa el registro `CONT` del [_timer_](../modules/timer) en uno.
+El reloj es un dispositivo que hace tic cada segundo. Se puede acelerar en **Configuración → Frecuencia del Timer**. Al hacer tic, incrementa el registro `CONT` del [_timer_](../modules/timer) en uno, y su aguja da una vuelta completa.
 
 ```vonsim
 ; Programa: Muestra "hola" en la pantalla a los 3 segundos de iniciado y luego termina.

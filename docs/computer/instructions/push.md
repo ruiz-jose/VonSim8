@@ -10,7 +10,7 @@ Esta instrucción primero decrementa el registro `SP` en 1 y luego almacena el o
 PUSH fuente
 ```
 
-_fuente_ solo puede ser un registro de 16 bits (ver [tipos de operandos](../assembly#operandos)).
+_fuente_ solo puede ser un registro: `AL`, `BL`, `CL` o `DL` (ver [tipos de operandos](../assembly#operandos)).
 
 ## Codificación
 

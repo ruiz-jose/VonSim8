@@ -70,7 +70,7 @@ En este caso, el resultado de la operación se almacena en una dirección de mem
 
   **MOV**:
 
-  7. **`Ry` ← `MBR`** — Copiar `Ry` al `MBR`.
+  7. **`MBR` ← `Ry`** — Copiar `Ry` al `MBR`.
 
   8. **write(Memoria[`MAR`]) ← `MBR`**  — Escribir en memoria.
 
@@ -160,12 +160,35 @@ En este caso, el resultado de la operación se almacena en una dirección de mem
 
 ---
 
-### Instrucciones con un operando: **JMP**, **Jxx**
+### Instrucciones con un operando: **INC**, **DEC**, **NEG**, **NOT**
+
+- **Registro (`Rx`)**
+
+  4. La ejecución se realiza en un solo paso:
+     - **INC**: `Rx` ← `Rx` + 1 | update(Flags)
+     - **DEC**: `Rx` ← `Rx` - 1 | update(Flags)
+     - **NEG**: `Rx` ← NEG `Rx` | update(Flags)
+     - **NOT**: `Rx` ← NOT `Rx` | update(Flags)
+
+- **Memoria (`[Dirección]`)**
+
+  4. **`MAR` ← `IP`** — Obtener la dirección del operando.
+  5. **`MBR` ← read(Memoria[`MAR`])** | **`IP` ← `IP` + 1** — Leer la dirección e incrementar `IP`.
+  6. **`MAR` ← `MBR`** — Transferir la dirección al `MAR`.
+  7. **`MBR` ← read(Memoria[`MAR`])** — Obtener el dato.
+  8. Ejecutar la operación sobre `MBR`. Por ejemplo, **INC**: `MBR` ← `MBR` + 1 | update(Flags).
+  9. **write(Memoria[`MAR`]) ← `MBR`** — Escribir en memoria.
+
+Las instrucciones [`MUL`](../computer/instructions/mul#ciclo-de-instruccion) y [`DIV`](../computer/instructions/div#ciclo-de-instruccion) tienen su ciclo en su propia página.
+
+---
+
+### Saltos: **JMP**, **Jxx**
 
 - **Salto a (`Dirección`)**
 
   4. **`MAR` ← `IP`** — Obtener la dirección del salto.
-  5. **`MBR` ← read(Memoria[MAR])** | **`IP` ← `IP` + 1** — Leer la dirección de destino e incrementar `IP`.
+  5. **`MBR` ← read(Memoria[`MAR`])** | **`IP` ← `IP` + 1** — Leer la dirección de destino e incrementar `IP`.
 
   Según la instrucción:
 
@@ -175,12 +198,125 @@ En este caso, el resultado de la operación se almacena en una dirección de mem
 
   **Jxx**:
 
-  6. **`IP` ← `MBR`** si se cumple la condición del flag `xx`; en caso contrario, continúa con la siguiente instrucción.
+  6. **`IP` ← `MBR`** si se cumple la condición del flag `xx`; en caso contrario, este paso no se hace y continúa con la siguiente instrucción.
 
 ---
 
-### Instrucciones sin operandos
+### Entrada/salida: **IN**, **OUT**
+
+El número de puerto va en `MAR`, igual que una dirección de memoria. La señal `IO/M` indica que la lectura o la escritura es en la [memoria E/S](../io/modules/).
+
+- **Puerto fijo (`IN AL, Puerto` y `OUT Puerto, AL`)**
+
+  4. **`MAR` ← `IP`** — Obtener la dirección del número de puerto.
+  5. **`MBR` ← read(Memoria[`MAR`])** | **`IP` ← `IP` + 1** — Leer el número de puerto e incrementar `IP`.
+  6. **`MAR` ← `MBR`** — Transferir el número de puerto al `MAR`.
+
+  Según la instrucción:
+
+  **IN**:
+
+  7. **`MBR` ← read(E/S[`MAR`])** — Leer el puerto.
+  8. **`AL` ← `MBR`** — Copiar el dato en `AL`.
+
+  **OUT**:
+
+  7. **`MBR` ← `AL`** — Copiar `AL` al `MBR`.
+  8. **write(E/S[`MAR`]) ← `MBR`** — Escribir en el puerto.
+
+- **Puerto variable (`IN AL, DL` y `OUT DL, AL`)**
+
+  4. **`MAR` ← `DL`** — El número de puerto está en `DL`: no hace falta leerlo de la memoria.
+
+  **IN**:
+
+  5. **`MBR` ← read(E/S[`MAR`])** — Leer el puerto.
+  6. **`AL` ← `MBR`** — Copiar el dato en `AL`.
+
+  **OUT**:
+
+  5. **`MBR` ← `AL`** — Copiar `AL` al `MBR`.
+  6. **write(E/S[`MAR`]) ← `MBR`** — Escribir en el puerto.
+
+---
+
+### Pila: **PUSH**, **POP**
+
+- **PUSH `Ry`**
+
+  4. **`MBR` ← `Ry`** | **`SP` ← `SP` - 1** — Copiar el dato al `MBR` y reservar un lugar en la pila.
+  5. **`MAR` ← `SP`** — Transferir la dirección del tope.
+  6. **write(Memoria[`MAR`]) ← `MBR`** — Escribir en la pila.
+
+- **POP `Rx`**
+
+  4. **`MAR` ← `SP`** — Transferir la dirección del tope.
+  5. **`MBR` ← read(Memoria[`MAR`])** — Leer el dato.
+  6. **`Rx` ← `MBR`** | **`SP` ← `SP` + 1** — Copiarlo en el registro y liberar el lugar.
+
+---
+
+### Subrutinas: **CALL**, **RET**
+
+- **CALL `Dirección`**
+
+  4. **`MAR` ← `IP`** — Obtener la dirección de la subrutina.
+  5. **`MBR` ← read(Memoria[`MAR`])** | **`IP` ← `IP` + 1** — Leerla e incrementar `IP`, que queda con la dirección de retorno.
+  6. **`ri` ← `MBR`** | **`SP` ← `SP` - 1** — Guardar la dirección de la subrutina en `ri` y reservar un lugar en la pila.
+  7. **`MAR` ← `SP`** | **`MBR` ← `IP`** — Preparar la dirección de retorno.
+  8. **write(Memoria[`MAR`]) ← `MBR`** | **`IP` ← `ri`** — Guardarla en la pila y saltar a la subrutina.
+
+- **RET**
+
+  4. **`MAR` ← `SP`** — Transferir la dirección del tope.
+  5. **`MBR` ← read(Memoria[`MAR`])** — Leer la dirección de retorno.
+  6. **`IP` ← `MBR`** | **`SP` ← `SP` + 1** — Volver y liberar el lugar.
+
+---
+
+### Interrupciones: **INT** e **IRET**
+
+- **INT `N`**
+
+  4. **`MAR` ← `IP`** — Obtener la dirección del número de interrupción.
+  5. **`MBR` ← read(Memoria[`MAR`])** | **`IP` ← `IP` + 1** — Leer el número e incrementar `IP`.
+  6. **`ri` ← `MBR`** | **`SP` ← `SP` - 1** — Guardar el número en `ri` y reservar un lugar en la pila.
+  7. **`MBR` ← `FLAGS`** | **`MAR` ← `SP`** — Preparar los flags.
+  8. **write(Memoria[`MAR`]) ← `MBR`** | **update(Flags I=0)** — Guardarlos en la pila e inhabilitar las interrupciones.
+  9. **`MBR` ← `IP`** | **`SP` ← `SP` - 1** — Preparar la dirección de retorno.
+  10. **`MAR` ← `SP`** — Transferir la dirección del tope.
+  11. **write(Memoria[`MAR`]) ← `MBR`** — Guardar la dirección de retorno en la pila.
+  12. **`MAR` ← `ri`** — El número de interrupción es la dirección de su entrada en el [vector de interrupciones](../computer/cpu#interrupciones).
+  13. **`MBR` ← read(Memoria[`MAR`])** — Leer la dirección de la rutina.
+  14. **`IP` ← `MBR`** — Saltar a la rutina.
+
+- **IRET**
+
+  4. **`MAR` ← `SP`** — Transferir la dirección del tope.
+  5. **`MBR` ← read(Memoria[`MAR`])** — Leer la dirección de retorno.
+  6. **`IP` ← `MBR`** | **`SP` ← `SP` + 1** — Recuperar `IP` y liberar el lugar.
+  7. **`MAR` ← `SP`** — Transferir la dirección del nuevo tope.
+  8. **`MBR` ← read(Memoria[`MAR`])** — Leer los flags guardados.
+  9. **`Flags` ← `MBR`** | **`SP` ← `SP` + 1** — Recuperar los flags y liberar el lugar.
+
+---
+
+### Instrucciones de control
+
+- **CLI**
+
+  4. **update(Flags I=0)** — Inhabilitar las interrupciones.
+
+- **STI**
+
+  4. **update(Flags I=1)** — Habilitar las interrupciones.
 
 - **HLT**
 
   4. Detiene la ejecución de la CPU.
+
+## Chequeo de interrupciones
+
+Al final de la ejecución de cada instrucción, la CPU se fija si hay una interrupción por hardware pendiente. La atiende si el [PIC](../io/modules/pic) la pide (`INTR = 1`) y las interrupciones están habilitadas (`I = 1`). Si no, sigue con la búsqueda de la próxima instrucción.
+
+El panel **Ciclo de instrucción** muestra esa pregunta con su respuesta en los programas que usan interrupciones.
