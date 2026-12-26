@@ -56,7 +56,7 @@ import { resetKeyboardState, showKeyPressed } from "./keyboard/state";
 import { resetLedsState } from "./leds/state";
 import { resetMemoryState } from "./memory/state";
 import { resetPICState } from "./pic/state";
-import { resetPIOState } from "./pio/state";
+import { PAAtom, resetPIOState } from "./pio/state";
 import { resetPixelDisplayState } from "./pixel-display/state";
 import { resetPrinterState } from "./printer/state";
 import { resetScreenState } from "./screen/state";
@@ -268,7 +268,8 @@ export const simulationAtom = atom<SimulationStatus>({ type: "stopped" });
 
 type ReplayInput = { at: number; steps: number[] } & (
   | { kind: "tick" | "f10" | "print" | "screen.clean" | "printer.clean" }
-  | { kind: "switch"; index: number }
+  // "switch.paused": una llave movida con la simulación en pausa
+  | { kind: "switch" | "switch.paused"; index: number }
   // "key": la tecla que el programa esperaba; "press": una apretada antes de que la pida
   | { kind: "key" | "press"; char: string }
 );
@@ -393,6 +394,10 @@ async function applyReplayInputs(until: number) {
       case "switch":
         startReplayThread(simulator.devices.switches.toggle(input.index), input);
         break;
+      case "switch.paused":
+        recordInput({ ...input, steps: [] });
+        toggleSwitchNow(input.index);
+        break;
       case "screen.clean":
         startReplayThread(simulator.devices.screen.clear(), input);
         break;
@@ -435,6 +440,33 @@ async function replayUpToNextCpuEvent() {
   applyReplayResumes();
   await applyReplayInputs(cpuEventCount + 0.5);
   await waitForReplayThreads(cpuEventCount + 0.5);
+}
+
+/** Mueve una llave sin animación: el PIO la recibe en el momento. */
+function toggleSwitchNow(index: number) {
+  for (const event of simulator.devices.switches.toggle(index) ?? []) {
+    if (event.type === "switches:toggle") {
+      store.set(switchesAtom, switches => switches.withBit(index, !switches.bit(index)));
+    } else if (event.type === "pio:register.update" && event.register === "PA") {
+      store.set(PAAtom, event.value);
+    }
+  }
+}
+
+/** Llaves con las que empezó la ejecución: las que el alumno dejó puestas. */
+let switchesOnStart: Byte<8> | null = null;
+
+/** Las llaves no se mueven solas: el programa arranca con ellas como estaban. */
+function applySwitchesOnStart() {
+  const current = simulator.getComputerState()?.io.switches ?? null;
+  if (switchesOnStart === null || current === null) return;
+  const state = Byte.fromUnsigned(current, 8);
+  for (let index = 0; index < 8; index++) {
+    if (state.bit(index) !== switchesOnStart.bit(index)) {
+      // Recorrer el generador completo: es lo que aplica el cambio
+      Array.from(simulator.devices.switches.toggle(index) ?? []);
+    }
+  }
 }
 
 /** La tecla llega al puerto del teclado, donde la CPU la lee con IN. */
@@ -4585,7 +4617,9 @@ async function startRun(until: RunUntil, replay = false) {
   if (replay) {
     // Mismos datos iniciales que la ejecución que se está rehaciendo
     simulator.reloadProgram();
-  } else
+  } else {
+    // Con datos al azar, las llaves también se sortean
+    switchesOnStart = dataOnLoadConfig === "randomize" ? null : store.get(switchesAtom);
     simulator.loadProgram({
       program: result,
       data: dataOnLoadConfig,
@@ -4605,6 +4639,8 @@ async function startRun(until: RunUntil, replay = false) {
       hasINTOrInterruptDevices, // Pass interrupt vector information
       mayUsePIC: result.mayUsePIC, // Pass the mayUsePIC flag
     });
+  }
+  applySwitchesOnStart();
   console.log("result:", result);
 
   // Las rutinas del sistema van después: si el alumno escribe código en las
@@ -4774,29 +4810,28 @@ async function dispatch(...args: Action) {
     }
 
     case "switch.toggle": {
-      /*if (
-        (status.type !== "running" && status.type !== "paused") ||
-        !simulator.devices.switches.connected()
-      ) {
-        return invalidAction();
-      }*/
-      if (!simulator.devices.switches.connected()) {
-        return invalidAction();
+      const index = args[1];
+
+      // Detenida: la llave queda puesta y el programa arranca con ella así
+      if (status.type === "stopped") {
+        store.set(switchesAtom, switches => switches.withBit(index, !switches.bit(index)));
+        return;
       }
+
+      if (!simulator.devices.switches.connected()) return invalidAction();
+
+      // En pausa (paso a paso) no hay animación: el PIO la recibe en el momento
+      if (status.type === "paused") {
+        recordInput({ at: replayClock(), steps: [], kind: "switch.paused", index });
+        toggleSwitchNow(index);
+        return;
+      }
+
       // Prevent simultaneous presses
       if (eventIsRunning("switches:toggle")) return;
 
-      const index = args[1];
-
-      if (status.type === "running") {
-        // Solo ejecuta el toggle en el simulador, el evento actualizará el átomo
-        const record = recordInput({ at: replayClock(), steps: [], kind: "switch", index });
-        startThread(simulator.devices.switches.toggle(index)!, false, false, record);
-      } else {
-        // Si NO está corriendo, actualiza el átomo directamente
-        store.set(switchesAtom, switches => switches.withBit(index, !switches.bit(index)));
-      }
-
+      const record = recordInput({ at: replayClock(), steps: [], kind: "switch", index });
+      startThread(simulator.devices.switches.toggle(index)!, false, false, record);
       return;
     }
 

@@ -198,7 +198,12 @@ export const spanish: Locale = {
       show: "Mostrar",
       hide: "Ocultar",
     },
-    leds: "Leds",
+    leds: {
+      name: "Luces LED",
+      hint: "Se prende la que recibe un 1",
+      on: (n: number) => `Luz ${n}: prendida`,
+      off: (n: number) => `Luz ${n}: apagada`,
+    },
     printer: {
       name: "Impresora",
       buffer: "Buffer (esperan turno)",
@@ -221,7 +226,11 @@ export const spanish: Locale = {
     "screen-characters": (n: number) => (n === 1 ? "1 carácter" : `${n} caracteres`),
     "screen-empty": "Acá se ve lo que el programa escribe con INT 7 u OUT.",
     "screen-video-memory": "Memoria de video",
-    switches: "Llaves",
+    switches: {
+      name: "Llaves",
+      hint: "Tocá una: arriba 1, abajo 0",
+      switch: (n: number) => `Llave ${n}`,
+    },
 
     handshake: {
       name: "Handshake",
@@ -240,7 +249,25 @@ export const spanish: Locale = {
       },
     },
     pic: "PIC",
-    pio: { name: "PIO", port: (port: string) => `Puerto ${port}` },
+    pio: {
+      name: "PIO",
+      subtitle: "Une la CPU con las llaves y las luces",
+      "bit-input": (n: number) => `Bit ${n}: entrada (configurado en 1)`,
+      "bit-output": (n: number) => `Bit ${n}: salida (configurado en 0)`,
+      "status-A": (n: number) =>
+        n === 8
+          ? "Entran las 8 llaves"
+          : n === 0
+            ? "Las llaves no entran: CA en 0"
+            : `Entran ${n} de las 8 llaves`,
+      "status-B": (n: number) =>
+        n === 8
+          ? "Los 8 bits salen a las luces"
+          : n === 0
+            ? "No sale nada: CB en FFh"
+            : `Salen ${n} de los 8 bits`,
+      wires: { switches: "entran a PA", leds: "salen de PB" },
+    },
     timer: "Timer",
     "timer-tick": (ms: number) => `1 tic = ${String(ms / 1000).replace(".", ",")} s`,
     "timer-count": (n: number) => `va por ${n}`,

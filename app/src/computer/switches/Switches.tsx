@@ -1,48 +1,70 @@
+import * as SwitchPrimitives from "@radix-ui/react-switch";
+import clsx from "clsx";
 import { useAtomValue } from "jotai";
 
-import { Switch } from "@/components/ui/Switch";
+import { BitPanel } from "@/computer/pio/BitPanel";
+import { SWITCHES_TOP } from "@/computer/pio/layout";
 import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
 
 import { switchesAtom } from "./state";
 
+/** Las 8 llaves del puerto A del PIO: arriba vale 1, abajo vale 0. */
 export function Switches() {
   const translate = useTranslate();
-  //const { status, dispatch, devices } = useSimulation();
   const { dispatch, devices } = useSimulation();
-  const state = useAtomValue(switchesAtom).toArray();
+  const value = useAtomValue(switchesAtom);
 
   if (!devices.switches) return null;
 
-  /**
-   * We do `flex-row-reverse` to show this order:
-   * 7 6 5 4 3 2 1 0
-   *
-   * Because the array is:
-   * 0 1 2 3 4 5 6 7
-   *
-   * This way, we can use the index as the switch number
-   * and the user will the switches as shown on the PIO.
-   */
-
   return (
-    <div className="absolute left-[1300px] top-[680px] z-10 size-min rounded-lg border border-stone-600 bg-stone-900 [&_*]:z-20">
-      <span className="block size-min rounded-br-lg rounded-tl-lg border-b border-r border-stone-600 bg-mantis-700 px-2 py-1 text-2xl text-white">
-        {translate("computer.switches")}
-      </span>
-
-      <div className="flex flex-row-reverse gap-3 p-4">
-        {state.map((on: boolean, i: number) => (
-          <div key={i} className="flex w-8 flex-col items-center">
-            <span className="mb-1 w-full text-center text-xs text-white">{i}</span>
-            <Switch
-              checked={on}
-              onCheckedChange={() => dispatch("switch.toggle", i)}
-              className="-translate-x-3 -rotate-90 data-[state=unchecked]:!bg-stone-800"
+    <BitPanel
+      name={translate("computer.switches.name")}
+      hint={translate("computer.switches.hint")}
+      value={value}
+      top={SWITCHES_TOP}
+      testId="switches"
+    >
+      {(bit, on) => (
+        // Se toca toda la columna, no solo la palanca
+        <SwitchPrimitives.Root
+          checked={on}
+          onCheckedChange={() => dispatch("switch.toggle", bit)}
+          aria-label={translate("computer.switches.switch", bit)}
+          className="group flex w-full max-w-11 cursor-pointer touch-manipulation flex-col items-center rounded-md pb-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-mantis-300"
+        >
+          <span className="text-xs leading-4 text-stone-400">{bit}</span>
+          <span
+            className={clsx(
+              "relative block h-10 w-6 rounded-full border transition-colors",
+              on
+                ? "border-mantis-400 bg-mantis-600"
+                : "border-stone-600 bg-stone-800 group-hover:border-stone-400",
+            )}
+          >
+            <span
+              className={clsx(
+                "absolute left-0.5 block size-[18px] rounded-full bg-[#fff] shadow-md ring-1 ring-stone-600/50 transition-[top] duration-150",
+                on ? "top-0.5" : "top-[18px]",
+              )}
             />
-          </div>
-        ))}
-      </div>
-    </div>
+          </span>
+          <BitValue on={on} />
+        </SwitchPrimitives.Root>
+      )}
+    </BitPanel>
+  );
+}
+
+function BitValue({ on }: { on: boolean }) {
+  return (
+    <span
+      className={clsx(
+        "mt-0.5 font-mono text-sm leading-4",
+        on ? "font-bold text-mantis-300" : "text-stone-400",
+      )}
+    >
+      {on ? 1 : 0}
+    </span>
   );
 }

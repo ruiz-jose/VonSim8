@@ -9,6 +9,7 @@ import {
   showWriteBusAnimationAtom,
 } from "@/computer/bus/state";
 import { dmaPaths, INT2_PATH_WITH_DMA } from "@/computer/dma/layout";
+import { PIOCable, PIOCableLabels } from "@/computer/pio/PIOCable";
 import { PrinterCable, PrinterCableLabels } from "@/computer/printer/PrinterCable";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { keyboardIRQPath, outputLayout } from "@/computer/simple-outputs/layout";
@@ -210,14 +211,7 @@ export function ControlLines() {
 
         <PrinterCable />
 
-        {/* PIO to switches and LEDs */}
-        {devices.pio && devices.switches && (
-          <ControlLine springs="bus.switches->pio" d="M 1300 768 H 1120" />
-        )}
-
-        {devices.pio && devices.leds && (
-          <ControlLine springs="bus.pio->leds" d="M 1120 848 H 1300" />
-        )}
+        <PIOCable />
       </svg>
       {/* Señales de interrupción: el pedido del dispositivo al PIC, INTR (PIC → CPU)
           e INTA (CPU → PIC) también llevan un pulso que muestra hacia dónde van */}
@@ -369,6 +363,7 @@ export function ControlLinesLegends() {
       )}
 
       <PrinterCableLabels />
+      <PIOCableLabels />
     </>
   );
 }
