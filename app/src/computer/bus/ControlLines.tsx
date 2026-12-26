@@ -9,6 +9,7 @@ import {
   showWriteBusAnimationAtom,
 } from "@/computer/bus/state";
 import { dmaPaths, INT2_PATH_WITH_DMA } from "@/computer/dma/layout";
+import { PrinterCable, PrinterCableLabels } from "@/computer/printer/PrinterCable";
 import { animated, getSpring } from "@/computer/shared/springs";
 import { keyboardIRQPath, outputLayout } from "@/computer/simple-outputs/layout";
 import { useOutputPaths } from "@/computer/simple-outputs/useOutputPaths";
@@ -207,22 +208,7 @@ export function ControlLines() {
 
         {devices.handshake && <ControlLine springs="bus.int0" d="M 900 1015 H 900" />}
 
-        {/* Printer connections */}
-        {devices.pio === "printer" && (
-          <>
-            <ControlLine springs="bus.printer.strobe" d="M 1120 767 H 1225 V 992 H 1300" />
-            <ControlLine springs="bus.printer.busy" d="M 1300 1007 H 1210 V 782 H 1120" />
-            <ControlLine springs="bus.printer.data" d="M 1120 837 H 1175 V 1062 H 1300" />
-          </>
-        )}
-
-        {devices.handshake === "printer" && (
-          <>
-            <ControlLine springs="bus.printer.strobe" d="M 1120 992 H 1300" />
-            <ControlLine springs="bus.printer.busy" d="M 1300 1007 H 1120" />
-            <ControlLine springs="bus.printer.data" d="M 1120 1062 H 1300" />
-          </>
-        )}
+        <PrinterCable />
 
         {/* PIO to switches and LEDs */}
         {devices.pio && devices.switches && (
@@ -382,13 +368,7 @@ export function ControlLinesLegends() {
         </>
       )}
 
-      {devices.printer && (
-        <>
-          <ControlLineLegend className="left-[1310px] top-[983px]">strobe</ControlLineLegend>
-          <ControlLineLegend className="left-[1310px] top-[998px]">busy</ControlLineLegend>
-          <ControlLineLegend className="left-[1310px] top-[1053px]">data</ControlLineLegend>
-        </>
-      )}
+      <PrinterCableLabels />
     </>
   );
 }

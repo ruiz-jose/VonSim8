@@ -1,10 +1,13 @@
 import { atom } from "jotai";
 
+import { Handshake } from "@/computer/handshake/Handshake";
 import { Keyboard } from "@/computer/keyboard/Keyboard";
 import { Leds } from "@/computer/leds/Leds";
 import { ledsAtom } from "@/computer/leds/state";
 import { PixelDisplay } from "@/computer/pixel-display/PixelDisplay";
 import { pixelDisplayOutputAtom } from "@/computer/pixel-display/state";
+import { Printer } from "@/computer/printer/Printer";
+import { bufferAtom, paperAtom } from "@/computer/printer/state";
 import { Screen } from "@/computer/screen/Screen";
 import { screenAtom } from "@/computer/screen/state";
 import { SevenSegment } from "@/computer/seven-segment/SevenSegment";
@@ -23,6 +26,8 @@ export const deviceOutputAtom = atom(get =>
     get(trafficLightAtom).unsigned,
     get(sevenSegmentAtom).unsigned,
     get(pixelDisplayOutputAtom),
+    get(paperAtom),
+    get(bufferAtom).length,
   ].join("|"),
 );
 
@@ -33,23 +38,21 @@ export const deviceOutputAtom = atom(get =>
 export function StepDevices({ onShowDiagram }: { onShowDiagram: () => void }) {
   const { devices } = useSimulation();
 
-  const inDiagram = [
-    devices.pic && "PIC",
-    devices.pio && "PIO",
-    devices.handshake && "Handshake",
-    devices.printer && "impresora",
-    devices.dma && "DMA",
-  ].filter(Boolean);
+  const inDiagram = [devices.pic && "PIC", devices.pio && "PIO", devices.dma && "DMA"].filter(
+    Boolean,
+  );
 
   return (
     <>
       <div
         data-testid="step-devices"
         // En el diagrama cada dispositivo tiene su posición fija; acá van uno debajo del otro.
-        // El Timer se agranda porque su letra está pensada para el diagrama.
-        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=keyboard-device]]:!w-full [&_[data-testid=screen-device]]:!w-full [&_[data-testid=timer]]:[zoom:1.3]"
+        // El Timer y el Handshake se agrandan porque su letra está pensada para el diagrama.
+        className="space-y-3 empty:hidden [&>div]:!relative [&>div]:!left-0 [&>div]:!top-0 [&>div]:mx-auto [&_.gap-3]:gap-1.5 [&_[data-testid=handshake]]:[zoom:1.3] [&_[data-testid=keyboard-device]]:!w-full [&_[data-testid=printer]]:!w-full [&_[data-testid=screen-device]]:!w-full [&_[data-testid=timer]]:[zoom:1.3]"
       >
         <Timer />
+        <Handshake />
+        <Printer />
         <Keyboard />
         <Screen />
         <TrafficLight />
