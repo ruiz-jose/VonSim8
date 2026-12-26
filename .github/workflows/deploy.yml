@@ -1,12 +1,23 @@
-name: Deploy to GitHub Pages
+name: Redirigir la dirección anterior
+
+# El simulador se publica en https://vonsim8.github.io/ (ver
+# publish-organization.yml). En https://ruiz-jose.github.io/VonSim8/ queda solo
+# una página que lleva a la dirección nueva.
 
 on:
   push:
     branches:
       - main
+    paths:
+      - "redirect/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -15,31 +26,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-
-      - name: Install pnpm
-        run: npm install -g pnpm@10.5.2
-
-      - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-
-
-      - name: Build app
-        run: pnpm --dir app run build
-
-      - name: Build docs
-        run: pnpm --dir docs run build
-
-      - name: Copy docs to app/dist/docs
-        run: |
-          mkdir -p app/dist/docs
-          cp -r docs/.vitepress/dist/* app/dist/docs/
+      # GitHub Pages muestra 404.html en las páginas que ya no están, como /docs/
+      - name: Atender también las demás páginas
+        run: cp redirect/index.html redirect/404.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./app/dist
+          publish_dir: ./redirect

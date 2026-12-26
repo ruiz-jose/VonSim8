@@ -24,7 +24,7 @@ import { parseRegister } from "./utils";
 
 /**
  * The CPU.
- * @see {@link https://ruiz-jose.github.io/VonSim8/docs/cpu/}
+ * @see {@link https://vonsim8.github.io/docs/computer/cpu}
  *
  * It has internal registers, a memory address buffer (MAR) and a
  * memory buffer register (MBR).

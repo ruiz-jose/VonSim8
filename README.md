@@ -2,7 +2,7 @@
   <img src="app/public/favicon.svg" height="128px" align="center" alt="VonSim logo" />
   <h1 align="center">VonSim8</h1>
   <p align="center">
-    ✨ <a href="https://ruiz-jose.github.io/VonSim8/">https://ruiz-jose.github.io/VonSim8/</a> ✨
+    ✨ <a href="https://vonsim8.github.io/">https://vonsim8.github.io/</a> ✨
     <br/>
     VonSim 8 bits
   </p>
@@ -46,7 +46,7 @@ Also, there some support packages that are used by the packages above:
 - [`@vonsim/scripts`](./packages/scripts/): Scripts for development and building.
 - [`@vonsim/tsconfig`](./packages/tsconfig/): The TypeScript configuration for this project.
 
-Finally, the [documentation](https://ruiz-jose.github.io/VonSim8/docs/) is inside [`@vonsim/docs`](./docs/).
+Finally, the [documentation](https://vonsim8.github.io/docs/) is inside [`@vonsim/docs`](./docs/).
 
 ### Notes for developers
 
