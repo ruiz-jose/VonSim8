@@ -2,6 +2,7 @@
 
 ### 26 de diciembre de 2026
 
+- `INC`, `DEC`, `NEG` y `NOT` usan en la memoria el [código de operación 15](./encoding/encoding#instrucciones-sin-codigo-unico-de-operacion), el mismo que muestra la documentación. Los programas funcionan igual: solo cambia el byte que se ve.
 - La documentación describe el [ciclo](./instructioncycle/instructioncycle) de todas las instrucciones, con los pasos de `IN`, `OUT`, la pila, las subrutinas y las interrupciones. El [set de instrucciones en PDF](./computer/instructions/) ahora es el de VonSim8: antes era el de VonSim, de 16 bits. El buscador y los menús de la documentación están en español.
 - Nuevo diseño del [PIO](./io/modules/pio) y de las [llaves y luces](./io/devices/switches-and-leds): se ven los 8 bits de cada puerto y una flecha indica si cada uno entra o sale. Si las llaves no llegan a `PA` o las luces no se prenden por la configuración de `CA` o `CB`, el PIO lo avisa. Las llaves y las luces muestran su valor también en hexadecimal y en decimal. En el celular, el PIO se ve en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso).
 - Las llaves que se mueven con la simulación en pausa, entre un paso y otro, ahora llegan al programa. También las que se dejan puestas antes de ejecutar. En los dos casos la llave se movía en la pantalla, pero el programa leía el valor anterior.

@@ -82,37 +82,25 @@ export class UnaryInstruction extends InstructionStatement {
    * @see https://vonsim.github.io/docs/reference/codification/
    */
   toBytes(): Uint8Array {
+    // NOT, NEG, INC y DEC comparten el código de operación 15 con las lógicas
+    // (docs/encoding/encoding.md). La CPU distingue la instrucción por su
+    // dirección, no por este byte.
     const bytes: number[] = [];
-
-    const opcodes: Record<UnaryInstructionName, number> = {
-      NOT: 0b0100_000_0,
-      NEG: 0b0100_001_0,
-      INC: 0b0100_010_0,
-      DEC: 0b0100_011_0,
-    };
-    bytes[0] = opcodes[this.instruction];
-
-    if (this.operation.size === 16) bytes[0] |= 1;
 
     switch (this.operation.mode) {
       case "reg": {
-        /* bytes[1] = 0b00000_000; // 00000rrr
-        bytes[1] |= registerToBits(this.operation.reg);*/
-        // bytes[0] = 0b00000_000; // 00000rrr
-        bytes[0] |= registerToBits(this.operation.reg);
+        bytes[0] = 0b1111_0011 | (registerToBits(this.operation.reg) << 2);
         break;
       }
 
       case "mem-direct": {
-        // bytes[1] = 0b11000000;
-        const address = this.operation.address.byte;
-        bytes.push(address.low.unsigned);
-        //bytes.push(address.high.unsigned);
+        bytes[0] = 0b1111_0011;
+        bytes[1] = this.operation.address.byte.low.unsigned;
         break;
       }
 
       case "mem-indirect": {
-        //bytes[1] = 0b11010000;
+        bytes[0] = 0b1111_0111;
         break;
       }
 

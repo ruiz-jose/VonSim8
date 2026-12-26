@@ -33,6 +33,15 @@ describe("formato de las instrucciones", () => {
     expect(bytesOf(line)).toEqual(bytes);
   });
 
+  // Categoría 15, compartida con las lógicas
+  it.each(["INC", "DEC", "NEG", "NOT"])("%s", name => {
+    REGISTERS.forEach((reg, i) =>
+      expect(bytesOf(`${name} ${reg}`)).toEqual([0b1111_0011 | (i << 2)]),
+    );
+    expect(bytesOf(`${name} BYTE PTR [20h]`)).toEqual([0b1111_0011, 0x20]);
+    expect(bytesOf(`${name} BYTE PTR [BL]`)).toEqual([0b1111_0111]);
+  });
+
   // Las lógicas y las de un operando (INC, DEC, NEG, NOT) comparten códigos y no entran acá
   it("ninguna instrucción principal comparte el primer byte con otra", () => {
     const lines = [
