@@ -2,6 +2,8 @@
 
 ### 26 de diciembre de 2026
 
+- Nuevo diseño del [PIO](./io/modules/pio) y de las [llaves y luces](./io/devices/switches-and-leds): se ven los 8 bits de cada puerto y una flecha indica si cada uno entra o sale. Si las llaves no llegan a `PA` o las luces no se prenden por la configuración de `CA` o `CB`, el PIO lo avisa. Las llaves y las luces muestran su valor también en hexadecimal y en decimal. En el celular, el PIO se ve en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso).
+- Las llaves que se mueven con la simulación en pausa, entre un paso y otro, ahora llegan al programa. También las que se dejan puestas antes de ejecutar. En los dos casos la llave se movía en la pantalla, pero el programa leía el valor anterior.
 - Nuevo diseño del [Handshake](./io/modules/handshake) y de la [impresora](./io/devices/printer): se lee qué significa cada bit de `STATE`, qué lleva cada cable y qué caracteres esperan en el _buffer_. Cada carácter viaja por el cable y se va marcando en el papel. En el celular, los dos se ven también en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso).
 - En el celular, el [Timer](./io/modules/timer) también se ve en [Paso a paso](./simulator/mobile#ejecutar-paso-a-paso), sin tener que abrir el diagrama.
 

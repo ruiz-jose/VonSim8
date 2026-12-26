@@ -1,3 +1,5 @@
+import { PIO_RIGHT } from "@/computer/pio/layout";
+
 /**
  * Ubicación del Handshake, de la impresora y de los tres cables que los unen.
  *
@@ -26,9 +28,9 @@ export function printerPaths(from: "handshake" | "pio") {
   const { data, strobe, busy } = PRINTER_WIRES;
   if (from === "pio") {
     return {
-      data: `M 1120 837 H 1175 V ${data} H ${PRINTER_LEFT}`,
-      strobe: `M 1120 767 H 1160 V ${strobe} H ${PRINTER_LEFT}`,
-      busy: `M ${PRINTER_LEFT} ${busy} H 1145 V 782 H 1120`,
+      data: `M ${PIO_RIGHT} 837 H 1250 V ${data} H ${PRINTER_LEFT}`,
+      strobe: `M ${PIO_RIGHT} 767 H 1235 V ${strobe} H ${PRINTER_LEFT}`,
+      busy: `M ${PRINTER_LEFT} ${busy} H 1220 V 782 H ${PIO_RIGHT}`,
     };
   }
   return {

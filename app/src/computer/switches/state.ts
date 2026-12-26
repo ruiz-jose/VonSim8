@@ -6,6 +6,9 @@ import { store } from "@/lib/jotai";
 
 export const switchesAtom = atom(Byte.zero(8));
 
+/** La última llave que se movió: es lo que viaja por el cable hacia el PIO. */
+export const lastToggledAtom = atom(null as { index: number; on: boolean } | null);
+
 export function resetSwitchesState(computer: ComputerState) {
   if (computer.io.switches === null) return;
 

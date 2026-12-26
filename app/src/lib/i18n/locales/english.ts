@@ -197,7 +197,12 @@ export const english = {
       show: "Show",
       hide: "Hide",
     },
-    leds: "LEDs",
+    leds: {
+      name: "LEDs",
+      hint: "A 1 turns the light on",
+      on: (n: number) => `Light ${n}: on`,
+      off: (n: number) => `Light ${n}: off`,
+    },
     printer: {
       name: "Printer",
       buffer: "Buffer (waiting)",
@@ -220,7 +225,11 @@ export const english = {
     "screen-characters": (n: number) => (n === 1 ? "1 character" : `${n} characters`),
     "screen-empty": "What the program writes with INT 7 or OUT shows up here.",
     "screen-video-memory": "Video memory",
-    switches: "Switches",
+    switches: {
+      name: "Switches",
+      hint: "Tap one: up is 1, down is 0",
+      switch: (n: number) => `Switch ${n}`,
+    },
 
     handshake: {
       name: "Handshake",
@@ -239,7 +248,25 @@ export const english = {
       },
     },
     pic: "PIC",
-    pio: { name: "PIO", port: (port: string) => `Port ${port}` },
+    pio: {
+      name: "PIO",
+      subtitle: "Connects the CPU to the switches and lights",
+      "bit-input": (n: number) => `Bit ${n}: input (set to 1)`,
+      "bit-output": (n: number) => `Bit ${n}: output (set to 0)`,
+      "status-A": (n: number) =>
+        n === 8
+          ? "All 8 switches come in"
+          : n === 0
+            ? "Switches don't come in: CA is 0"
+            : `${n} of 8 switches come in`,
+      "status-B": (n: number) =>
+        n === 8
+          ? "All 8 bits go to the lights"
+          : n === 0
+            ? "Nothing goes out: CB is FFh"
+            : `${n} of 8 bits go out`,
+      wires: { switches: "into PA", leds: "out of PB" },
+    },
     timer: "Timer",
     "timer-tick": (ms: number) => `1 tick = ${ms / 1000} s`,
     "timer-count": (n: number) => `now at ${n}`,

@@ -2,11 +2,12 @@ import { turnLineOff, turnLineOn } from "@/computer/shared/animate";
 import type { SimulatorEvent } from "@/computer/shared/types";
 import { store } from "@/lib/jotai";
 
-import { ledsAtom } from "./state";
+import { ledsAtom, sentToLedsAtom } from "./state";
 
 export async function handleLedsEvent(event: SimulatorEvent<"leds:">): Promise<void> {
   switch (event.type) {
     case "leds:update": {
+      store.set(sentToLedsAtom, event.state);
       await turnLineOn("bus.pio->leds", 2);
       store.set(ledsAtom, event.state);
       await turnLineOff("bus.pio->leds");

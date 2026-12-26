@@ -108,8 +108,9 @@ export type OutputNeighbours = {
 
 /** De izquierda a derecha: semáforo, display y pantalla de píxeles. Debajo, el teclado y la pantalla. */
 export function outputLayout(device: OutputDevice, devices: OutputNeighbours): OutputLayout {
-  // Primer lugar libre en la columna: debajo del Handshake, del PIO o arriba de todo
-  const top = devices.handshake ? 1150 : devices.pio ? 925 : 700;
+  // Primer lugar libre en la columna: debajo del Handshake, del PIO y sus luces (que
+  // terminan en y = 938) o arriba de todo
+  const top = devices.handshake ? 1150 : devices.pio ? 950 : 700;
   const base = BASES[device];
   const ownRow = device === "keyboard" || device === "screen";
   // Alto de la fila de salidas simples, con la separación

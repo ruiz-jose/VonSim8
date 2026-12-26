@@ -2,6 +2,7 @@
 
 Las llaves o interruptores están conectados al puerto `PA`/`CA` del [PIO](../modules/pio) y son dispositivos de entrada. Al cambiar su estado, estos se reflejarán en `PA` (si el PIO está configurado correctamente). Si se altera `PA`, los cambios no se verán reflejados en las llaves (no se mueven solas, por así decirlo).
 
+Cada llave vale `1` hacia arriba y `0` hacia abajo. Se pueden mover en cualquier momento: antes de ejecutar, mientras el programa corre o en pausa, entre un paso y otro.
 
 ```vonsim
 ; Leer el valor de las llaves como una contraseña hasta que el usuario la adivine
@@ -30,7 +31,6 @@ Mostrar_Mensaje:
 ```
 
 Las luces o LED están conectadas al puerto `PB`/`CB` del [PIO](../modules/pio) y son dispositivos de salida. La única forma de cambiar su estado es modificando `PB`. Estos cambios se reflejarán en las luces si el PIO está configurado correctamente, de lo contrario, las luces se verán apagadas.
-
 
 ```vonsim
 ; Enciende las luces (una sí, una no): 1010 1010b
