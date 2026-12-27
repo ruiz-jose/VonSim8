@@ -16,6 +16,7 @@ import { COMPUTER_FOCUS_EVENT } from "@/computer/focus";
 import { programAddressesAtom } from "@/computer/memory/state";
 import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
+import { TraceButton } from "@/trace/TraceButton";
 
 import { memoryFocus } from "./memory-window";
 import { ProgramResult } from "./ProgramResult";
@@ -229,6 +230,10 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
             <PracticeToggle enabled={enabled} onToggle={toggle} score={score} />
           </span>
         </div>
+        <TraceButton className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-stone-700 bg-stone-900 px-3 text-left text-sm text-stone-200 active:bg-stone-700">
+          Completar la tabla de seguimiento
+          <span className="icon-[lucide--table-2] size-5 shrink-0 text-mantis-400" />
+        </TraceButton>
 
         {messages.length > 0 && (
           <details className="rounded-xl border border-stone-700 bg-stone-900 px-2.5 pb-1">

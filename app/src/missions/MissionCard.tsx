@@ -1,9 +1,12 @@
 import clsx from "clsx";
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { useCallback, useEffect, useState } from "react";
 
 import { useSyntax } from "@/lib/settings";
+import { inSyntax } from "@/lib/syntax";
 import { ShareDialog } from "@/share/ShareButton";
+import { traceProgressAtom } from "@/trace/progress";
+import { TraceDialog } from "@/trace/TraceDialog";
 
 import { checkMission, describeData } from "./check";
 import { findLevel, type LevelInfo, newlyEarnedLevel } from "./levels";
@@ -21,6 +24,7 @@ import {
   saveMissionCode,
 } from "./state";
 import { missionBug, missionExplanation, missionHints, missionStatement } from "./syntax";
+import type { MissionResult } from "./types";
 
 /**
  * Con el teclado del celular abierto queda poco alto: el resultado y las pistas
@@ -42,6 +46,10 @@ export function MissionCard() {
   /** Dibujo terminado que se está compartiendo. */
   const [sharing, setSharing] = useState<string | null>(null);
   const closeShare = useCallback(() => setSharing(null), []);
+  /** Tabla de seguimiento abierta (en las misiones que se cumplen completándola). */
+  const [tracing, setTracing] = useState(false);
+  const closeTrace = useCallback(() => setTracing(false), []);
+  const setTraceProgress = useSetAtom(traceProgressAtom);
   const syntax = useSyntax();
   const mission = findMission(activeId);
 
@@ -52,9 +60,7 @@ export function MissionCard() {
 
   if (!mission) return null;
 
-  const verify = () => {
-    saveMissionCode(mission.id);
-    const outcome = checkMission(mission, currentCode(), syntax);
+  const showOutcome = (outcome: MissionResult) => {
     setResult(outcome);
     setBadge(outcome.ok ? newlyEarnedLevel(completed, mission.id) : null);
     if (outcome.ok) {
@@ -63,6 +69,11 @@ export function MissionCard() {
       // Al fallar, se muestra al menos la primera pista.
       setHintsShown(n => Math.max(n, 1));
     }
+  };
+
+  const verify = () => {
+    saveMissionCode(mission.id);
+    showOutcome(checkMission(mission, currentCode(), syntax));
   };
 
   const leave = () => {
@@ -74,6 +85,7 @@ export function MissionCard() {
   const restart = () => {
     if (!confirm("¿Volver a empezar la misión? Se borra lo que escribiste.")) return;
     restartMissionCode(mission);
+    if (mission.trace) setTraceProgress(null);
     setResult(null);
   };
 
@@ -150,12 +162,17 @@ export function MissionCard() {
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={verify}
+          onClick={mission.trace ? () => setTracing(true) : verify}
           data-testid="mission-verify"
           className="flex items-center gap-1.5 rounded-lg bg-mantis-600 px-3 py-1 font-medium text-white hover:bg-mantis-500 focus:outline-none focus:ring-2 focus:ring-mantis-300"
         >
-          <span className="icon-[lucide--check-check] size-4" />
-          Verificar
+          <span
+            className={clsx(
+              "size-4",
+              mission.trace ? "icon-[lucide--table-2]" : "icon-[lucide--check-check]",
+            )}
+          />
+          {mission.trace ? "Completar la tabla" : "Verificar"}
         </button>
         {result?.ok && goal.freeDrawing && (
           <button
@@ -274,6 +291,18 @@ export function MissionCard() {
         </ul>
       )}
 
+      {tracing && (
+        <TraceDialog
+          source={inSyntax(mission.starter, syntax)}
+          syntax={syntax}
+          hideSteps={mission.trace === "sin-pasos"}
+          onClose={closeTrace}
+          onComplete={({ revealed }) => {
+            if (revealed === 0) showOutcome({ ok: true, passed: 1, total: 1 });
+          }}
+          revealedNote="Para cumplir la misión, completala sin usar «Ver la respuesta»."
+        />
+      )}
       {sharing !== null && <ShareDialog program={sharing} initial="program" onClose={closeShare} />}
     </section>
   );

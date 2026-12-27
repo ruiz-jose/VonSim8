@@ -995,4 +995,139 @@ HLT`,
     explanation:
       "CASO1: da 0, Z = 1. CASO2: 3 es menor que 8, C = 1. CASO3: 8 no es menor que 3, C = 0. CASO4: da 0, Z = 1 y JNZ no salta. CASO5: 300 no entra en 8 bits, C = 1 y JNC no salta.",
   },
+  {
+    id: "seguimiento-inmediato",
+    title: "El dato va en la instrucción",
+    level: "seguimiento",
+    trace: "con-pasos",
+    statement:
+      "Completá la tabla: anotá cómo quedan IP, MAR, MBR e IR después de cada paso del ciclo.",
+    starter: `; Misión: seguí este programa paso a paso en la tabla.
+MOV AL, 5
+MOV BL, AL
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({}),
+    hints: [
+      "La búsqueda es igual en todas las instrucciones: MAR recibe la dirección que tiene IP, MBR recibe el byte que hay en esa dirección, IP suma 1 e IR recibe lo que tiene MBR.",
+      "Los números de la derecha son los bytes de cada instrucción. MOV AL, 5 ocupa dos celdas: el código y el dato.",
+    ],
+    explanation:
+      "MOV AL, 5 lee dos bytes de la memoria y MOV BL, AL uno solo: por eso la segunda termina en menos pasos.",
+  },
+  {
+    id: "seguimiento-directo",
+    title: "Ir a buscar una variable",
+    level: "seguimiento",
+    trace: "con-pasos",
+    statement:
+      "Completá la tabla de un programa que lee una variable. Prestá atención a MAR: en la primera instrucción recibe tres direcciones distintas.",
+    starter: `; Misión: seguí en la tabla cómo llega A hasta AL.
+A DB 9
+
+MOV AL, A
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({}),
+    hints: [
+      "El segundo byte de la instrucción no es el dato: es la dirección de A.",
+      "Cuando esa dirección pasa a MAR, buscá en la lista qué hay guardado en esa celda.",
+    ],
+    explanation:
+      "La CPU va tres veces a la memoria: por el código, por la dirección de A y recién después por el dato.",
+  },
+  {
+    id: "seguimiento-guardar",
+    title: "Guardar en la memoria",
+    level: "seguimiento",
+    trace: "con-pasos",
+    statement:
+      "Completá la tabla de un programa que guarda un valor en RES. Fijate en qué momento cambia la memoria.",
+    starter: `; Misión: seguí en la tabla cómo llega el 9 hasta RES.
+RES DB 0
+
+MOV AL, 9
+MOV RES, AL
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({}),
+    hints: [
+      "Para escribir, primero MAR tiene que tener la dirección de RES y MBR el dato.",
+      "En el paso que escribe en la memoria no cambia ninguno de los cuatro registros.",
+    ],
+    explanation:
+      "Todo lo que va a la memoria pasa por MBR, y MAR dice dónde se guarda. Al escribir cambia la celda, no los registros.",
+  },
+  {
+    id: "seguimiento-indirecto",
+    title: "La dirección está en BL",
+    level: "seguimiento",
+    trace: "con-pasos",
+    statement: "Completá la tabla de un programa que usa BL como puntero para leer X.",
+    starter: `; Misión: seguí en la tabla cómo se usa BL para leer X.
+X DB 7
+
+MOV BL, OFFSET X
+MOV AL, [BL]
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({}),
+    hints: [
+      "Después de la primera instrucción, BL tiene la dirección de X, no su valor.",
+      "En MOV AL, [BL] la dirección no se lee de la memoria: pasa directo de BL a MAR.",
+    ],
+    explanation:
+      "Como la dirección ya está en BL, MOV AL, [BL] ocupa un solo byte y va dos veces a la memoria en lugar de tres.",
+  },
+  {
+    id: "seguimiento-salto",
+    title: "El salto cambia IP",
+    level: "seguimiento",
+    trace: "con-pasos",
+    statement:
+      "Completá la tabla de un programa con un salto condicional y descubrí qué instrucción no se ejecuta.",
+    starter: `; Misión: seguí en la tabla qué pasa con IP en el salto.
+      MOV AL, 5
+      CMP AL, 5
+      JZ Fin
+      MOV AL, 1
+Fin:  HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({}),
+    hints: [
+      "CMP resta sin guardar el resultado: solo cambia los flags.",
+      "El segundo byte de JZ es la dirección de Fin. Si el salto se cumple, esa dirección pasa a IP.",
+    ],
+    explanation:
+      "Saltar es solo cambiar IP. La búsqueda siguiente usa esa dirección, por eso MOV AL, 1 nunca se ejecuta.",
+  },
+  {
+    id: "seguimiento-sin-pasos",
+    title: "Sin ver los pasos",
+    level: "seguimiento",
+    trace: "sin-pasos",
+    statement:
+      "Completá la tabla sin que el simulador te diga qué hace la CPU en cada paso. Si te equivocás, te lo muestra.",
+    starter: `; Misión: completá la tabla sin ver la operación de cada paso.
+A DB 6
+B DB 3
+
+MOV AL, A
+ADD AL, B
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({}),
+    hints: [
+      "Los tres primeros pasos de cada instrucción son siempre los mismos: es la búsqueda.",
+      "MOV AL, A y ADD AL, B tienen los mismos pasos: solo cambia lo que pasa en el último.",
+    ],
+    explanation:
+      "Las dos instrucciones recorren el mismo camino hasta MBR. En el último paso, MOV copia y ADD usa la ALU.",
+  },
 ];

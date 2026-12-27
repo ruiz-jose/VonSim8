@@ -6,6 +6,7 @@ import { simulationAtom, useSimulation } from "@/computer/simulation";
 import { usePhone } from "@/hooks/usePhone";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { TraceButton } from "@/trace/TraceButton";
 
 import { CycleStepList } from "./CycleStepList";
 import { PracticeToggle } from "./PracticeToggle";
@@ -111,6 +112,11 @@ export function RegisterTransferMessages() {
           />
         )}
       </div>
+
+      <TraceButton className="flex items-center justify-center gap-1.5 rounded-b-xl border-t border-stone-600/60 bg-stone-800 px-4 py-2 text-xs font-semibold text-stone-200 transition hover:text-mantis-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-mantis-400">
+        <span className="icon-[lucide--table-2] size-4 text-mantis-400" aria-hidden="true" />
+        Completar la tabla de seguimiento
+      </TraceButton>
     </section>
   );
 }

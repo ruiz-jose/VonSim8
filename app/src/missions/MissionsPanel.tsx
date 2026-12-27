@@ -88,8 +88,8 @@ export function MissionsPanel({ onChosen }: { onChosen: () => void }) {
     <div>
       <div className="flex items-start gap-2 px-4 pt-3">
         <p className="flex-1 text-xs text-stone-400">
-          Elegí un reto, escribí o corregí el programa y tocá <strong>Verificar</strong>. Cumplí
-          todas las misiones de un nivel para ganar su insignia.
+          Elegí un reto y seguí la consigna: el simulador lo corrige solo. Cumplí todas las misiones
+          de un nivel para ganar su insignia.
         </p>
         <span className="shrink-0 text-xs text-stone-400">
           {earned}/{progress.length} insignias
@@ -184,11 +184,11 @@ function LevelMap({
   onSelect: (level: MissionLevel) => void;
 }) {
   return (
-    <ol className="grid grid-cols-4 items-start gap-y-3 px-2 py-3" aria-label="Niveles">
+    <ol className="grid grid-cols-3 items-start gap-y-3 px-2 py-3" aria-label="Niveles">
       {progress.map(({ level, done, total, earned }, i) => (
         <li key={level.id} className="relative flex flex-col items-center">
-          {/* Van de a cuatro por renglón: cada uno empieza sin línea */}
-          {i % 4 > 0 && (
+          {/* Van de a tres por renglón: cada uno empieza sin línea */}
+          {i % 3 > 0 && (
             <span
               aria-hidden
               className={clsx(

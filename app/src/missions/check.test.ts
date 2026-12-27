@@ -201,8 +201,11 @@ HLT`,
   ),
 };
 
+/** Las que se cumplen escribiendo un programa (las de seguimiento se completan en la tabla). */
+const written = missions.filter(m => !m.trace);
+
 describe("checkMission", () => {
-  it.each(missions.map(m => [m.id]))("la solución de %s pasa con todos los casos", id => {
+  it.each(written.map(m => [m.id]))("la solución de %s pasa con todos los casos", id => {
     const result = checkMission(mission(id), solutions[id]);
     expect(result).toEqual({
       ok: true,
@@ -211,7 +214,7 @@ describe("checkMission", () => {
     });
   });
 
-  it.each(missions.map(m => [m.id]))("el código inicial de %s no pasa", id => {
+  it.each(written.map(m => [m.id]))("el código inicial de %s no pasa", id => {
     expect(checkMission(mission(id), mission(id).starter).ok).toBe(false);
   });
 
@@ -317,8 +320,10 @@ describe("checkMission", () => {
     for (const m of missions) expect(Boolean(m.bug), m.id).toBe(m.level === "errores");
   });
 
-  it("errores, dibujo y binario no usan INC, DEC ni instrucciones lógicas", () => {
-    for (const m of missions.filter(m => ["errores", "dibujo", "binario"].includes(m.level))) {
+  it("errores, dibujo, binario y seguimiento no usan INC, DEC ni instrucciones lógicas", () => {
+    for (const m of missions.filter(m =>
+      ["errores", "dibujo", "binario", "seguimiento"].includes(m.level),
+    )) {
       const text = [m.statement, m.starter, m.bug, m.explanation, ...m.hints].join("\n");
       expect(text, m.id).not.toMatch(/\b(INC|DEC|AND|OR|XOR|NOT|NEG)\b/);
     }
