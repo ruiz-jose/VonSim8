@@ -2,12 +2,21 @@ import {
   assemble,
   type AssembleResultError,
   type AssembleResultSuccess,
+  convertSyntax,
   type Syntax,
 } from "@vonsim/assembler";
 import { Byte } from "@vonsim/common/byte";
 import { Simulator, type SimulatorEvent } from "@vonsim/simulator";
 
-import type { Mission, MissionData, MissionRegister, MissionResult } from "./types";
+import type {
+  Mission,
+  MissionByte,
+  MissionData,
+  MissionFlag,
+  MissionPixels,
+  MissionRegister,
+  MissionResult,
+} from "./types";
 
 /** Eventos como máximo por caso: alcanza de sobra para las misiones y corta bucles infinitos. */
 export const MAX_EVENTS = 50_000;
@@ -17,6 +26,13 @@ type DataDirective = AssembleResultSuccess["data"][number];
 const hex = (n: number) => `${(n & 0xff).toString(16).toUpperCase().padStart(2, "0")}h`;
 /** En decimal (como se escriben los datos en el código) y en hexa (como los muestra la memoria). */
 const show = (n: number) => `${n & 0xff} (${hex(n)})`;
+
+/** "0001 0110": en dos grupos de 4, como en la tabla de formatos, sin cortarse al final del renglón. */
+const binary = (n: number) =>
+  (n & 0xff)
+    .toString(2)
+    .padStart(8, "0")
+    .replace(/^(....)/, "$1\u00a0");
 
 /**
  * "A = 10 · B = 20" o "TABLA = 0, 3, 0", en decimal como en el código inicial.
@@ -37,6 +53,34 @@ function listWords(words: string[]): string {
   if (words.length <= 1) return words.join("");
   return `${words.slice(0, -1).join(", ")} y ${words[words.length - 1]}`;
 }
+
+/** Partes del byte que no coinciden, para decir dónde mirar sin dar la respuesta. */
+function wrongParts({ value, parts }: MissionByte, got: number): string[] {
+  let shift = 8;
+  return parts.flatMap(([name, bits]) => {
+    shift -= bits;
+    const mask = ((1 << bits) - 1) << shift;
+    return (value & mask) === (got & mask) ? [] : [name];
+  });
+}
+
+/** Lo que se ve: con el color 0 la fila queda apagada. */
+const litRow = (pixels: MissionPixels, row: number) =>
+  pixels.colors && (pixels.colors[row] & 7) === 0 ? 0 : pixels.rows[row];
+
+/** ¿Qué fila del dibujo no es la esperada? -1 si están todas bien. */
+function wrongRow(expected: MissionPixels, got: MissionPixels): number {
+  return expected.rows.findIndex((row, i) => {
+    if (litRow(got, i) !== row) return true;
+    return (
+      row !== 0 && expected.colors !== undefined && (got.colors![i] & 7) !== expected.colors[i]
+    );
+  });
+}
+
+/** Bytes de las instrucciones, en el orden en que quedan en la memoria. */
+const codeBytes = (program: AssembleResultSuccess): number[] =>
+  program.instructions.flatMap(i => [...i.toBytes()]);
 
 function lineOf(source: string, offset: number): number {
   return source.slice(0, Math.max(0, offset)).split("\n").length;
@@ -74,6 +118,8 @@ type RunOutcome =
       memory: number[];
       trafficLight: number;
       screen: string;
+      pixels: MissionPixels;
+      flags: Record<MissionFlag, number>;
     }
   | { kind: "error"; message: string }
   | { kind: "timeout" };
@@ -93,6 +139,7 @@ function run(program: AssembleResultSuccess): RunOutcome {
       handshake: null,
       trafficLight: true,
       sevenSegment: true,
+      pixelDisplay: true,
       dma: false,
     },
     hasORG: program.hasORG,
@@ -107,6 +154,8 @@ function run(program: AssembleResultSuccess): RunOutcome {
     if (step.done) {
       const state = simulator.getComputerState()!;
       const cpuState = state.cpu as Record<string, number>;
+      const pixels = state.io.pixelDisplay as { rows: number[]; rowColors: number[] };
+      const flag = (bit: number) => (cpuState.FLAGS >> bit) & 1;
       return {
         kind: "halted",
         registers: {
@@ -118,6 +167,8 @@ function run(program: AssembleResultSuccess): RunOutcome {
         memory: state.memory as number[],
         trafficLight: Number(state.io.trafficLight ?? 0) & 0xff,
         screen: (state.io.screen as { output: string } | null)?.output ?? "",
+        pixels: { rows: pixels.rows, colors: pixels.rowColors },
+        flags: { Z: flag(0), C: flag(1), O: flag(2), S: flag(3) },
       };
     }
     const event = step.value as SimulatorEvent;
@@ -202,6 +253,18 @@ export function checkMission(
       return fail(`Falta la variable ${name}, donde tiene que quedar el resultado.`, null);
     }
   }
+  if (mission.keepCode) {
+    const original = assemble(
+      syntax === "masm" ? mission.starter : convertSyntax(mission.starter, syntax),
+      syntax,
+    );
+    if (String(codeBytes(program)) !== String(codeBytes(original as AssembleResultSuccess))) {
+      return fail(
+        "En esta misión se cambian los datos, no las instrucciones. Dejá las instrucciones como estaban, o tocá «Volver a empezar».",
+        null,
+      );
+    }
+  }
 
   let passed = 0;
   for (const data of mission.cases) {
@@ -252,6 +315,88 @@ export function checkMission(
         data,
         passed,
       );
+    }
+    if (expected.pixels) {
+      const row = wrongRow(expected.pixels, outcome.pixels);
+      if (row >= 0) {
+        const wanted = expected.pixels.rows[row];
+        const got = litRow(outcome.pixels, row);
+        const port = hex(0x70 + row);
+        return {
+          ...fail(
+            got === wanted
+              ? `La fila ${port} tiene bien los píxeles, pero no el color.`
+              : `La fila ${port} tenía que quedar en ${binary(wanted)}, pero quedó en ${binary(got)}.`,
+            data,
+            passed,
+          ),
+          drawing: { expected: expected.pixels, got: outcome.pixels },
+        };
+      }
+    }
+    if (expected.freeDrawing) {
+      const { rows, different } = expected.freeDrawing;
+      const lit = outcome.pixels.rows.map((_, i) => litRow(outcome.pixels, i)).filter(Boolean);
+      if (lit.length < rows) {
+        return fail(
+          `Tu dibujo tiene ${lit.length} ${lit.length === 1 ? "fila" : "filas"} con píxeles prendidos. Completá al menos ${rows}.`,
+          data,
+          passed,
+        );
+      }
+      if (new Set(lit).size < different) {
+        return fail(
+          `Casi todas las filas son iguales. Hacé al menos ${different} filas distintas para que se vea una figura.`,
+          data,
+          passed,
+        );
+      }
+    }
+    for (const [flag, value] of Object.entries(expected.flags ?? {})) {
+      const got = outcome.flags[flag as MissionFlag];
+      if (got !== value) {
+        return fail(
+          `El flag ${flag} tenía que terminar en ${value}, pero quedó en ${got}.`,
+          data,
+          passed,
+        );
+      }
+    }
+    for (const [name, byte] of Object.entries(expected.bytes ?? {})) {
+      const got = outcome.memory[findVariable(program, name)!.start.value];
+      const wrong = wrongParts(byte, got);
+      if (wrong.length > 0) {
+        return fail(`${name} quedó en ${binary(got)}. Revisá ${listWords(wrong)}.`, data, passed);
+      }
+    }
+    if (expected.code) {
+      const wanted = expected.code;
+      const got = codeBytes(program);
+      const at = wanted.findIndex((byte, i) => byte !== got[i]);
+      if (at >= 0 || got.length > wanted.length) {
+        return fail(
+          at < 0
+            ? `Los primeros ${wanted.length} bytes están bien, pero tu programa sigue después de ellos.`
+            : `El byte ${at + 1} tiene que ser ${binary(wanted[at])}, pero el de tu programa es ${binary(got[at])}.`,
+          data,
+          passed,
+        );
+      }
+    }
+    if (expected.predictions) {
+      const answers = Object.entries(expected.predictions).map(([name, value]) => ({
+        name,
+        value,
+        got: outcome.memory[findVariable(program, name)!.start.value],
+      }));
+      const pending = answers.filter(a => a.got > 1).map(a => a.name);
+      if (pending.length > 0) {
+        return fail(`Falta contestar ${listWords(pending)} con 1 o 0.`, data, passed);
+      }
+      const right = answers.filter(a => a.got === a.value).length;
+      if (right < answers.length) {
+        return fail(`Acertaste ${right} de ${answers.length}.`, data, passed);
+      }
     }
     passed++;
   }

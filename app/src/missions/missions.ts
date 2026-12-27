@@ -1,6 +1,13 @@
-import type { Mission } from "./types";
+import type { Mission, MissionByte } from "./types";
 
 const first = (values: number[] | undefined) => values?.[0] ?? 0;
+
+/** Instrucción entre registros: `----RxRy`. */
+const REGISTERS_FORMAT: MissionByte["parts"] = [
+  ["los bits de operación", 4],
+  ["los del destino", 2],
+  ["los del origen", 2],
+];
 
 /**
  * Misiones de práctica, de la más fácil a la más difícil. Los nombres de las
@@ -614,5 +621,378 @@ HLT`,
       "BL quedó con la primera letra (48h es la H), no con el lugar donde está. ¿Cómo se escribe la dirección de una variable?",
     ],
     bug: "MOV BL, MSG copiaba la primera letra del texto, y INT 7 necesita la dirección donde empieza: MOV BL, OFFSET MSG.",
+  },
+  // Dibujo: la pantalla de píxeles (70h a 77h las filas, 78h el color). La
+  // figura se ve en la tarjeta de la misión. Sin INC ni DEC.
+  {
+    id: "dibujo-puntas",
+    title: "Las dos puntas",
+    level: "dibujo",
+    statement: "Prendé solo el primero y el último píxel de la fila de arriba.",
+    starter: `; Misión: prendé las dos puntas de la fila de arriba.
+; Cada bit es un píxel: 1 = prendido, 0 = apagado.
+
+MOV AL, 00000000b   ; cambiá los bits
+OUT 70h, AL         ; 70h es la fila de arriba
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({ pixels: { rows: [0b10000001, 0, 0, 0, 0, 0, 0, 0] } }),
+    hints: [
+      "El número tiene 8 bits y la fila, 8 píxeles, en el mismo orden: el bit de la izquierda es el píxel de la izquierda.",
+      "Poné un 1 en el primer bit y otro en el último: 10000001b.",
+    ],
+    explanation: "Cada bit del byte prende un píxel. 10000001b es 81h, o 129 en decimal.",
+  },
+  {
+    id: "dibujo-marciano",
+    title: "Medio marciano",
+    level: "dibujo",
+    statement:
+      "Al marciano le falta la mitad derecha. Completala: es igual a la izquierda, pero en espejo.",
+    starter: `; Misión: completá los 4 bits de la derecha de cada fila.
+marciano DB 00010000b
+         DB 00110000b
+         DB 01110000b
+         DB 11010000b
+         DB 11110000b
+         DB 00100000b
+         DB 01010000b
+         DB 10100000b
+
+        MOV AL, 2             ; color verde
+        OUT 78h, AL
+        MOV BL, OFFSET marciano
+        MOV DL, 70h           ; la fila de arriba
+fila:   MOV AL, [BL]          ; una fila del dibujo
+        OUT DL, AL            ; la muestra
+        ADD BL, 1
+        ADD DL, 1
+        CMP DL, 78h
+        JNZ fila
+        HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({
+      pixels: { rows: [0x18, 0x3c, 0x7e, 0xdb, 0xff, 0x24, 0x5a, 0xa5], tint: 2 },
+    }),
+    hints: [
+      "Mirá una fila por vez. En espejo, el último bit es igual al primero, el anteúltimo al segundo, y así.",
+      "La primera fila, 0001, en espejo es 1000: queda 00011000b. La cuarta, 1101, en espejo es 1011.",
+    ],
+    explanation:
+      "El dibujo son 8 bytes seguidos en la memoria. El bucle copia cada uno a su fila de la pantalla.",
+  },
+  {
+    id: "dibujo-bandera",
+    title: "La bandera",
+    level: "dibujo",
+    statement: "Cambiá los tres colores para que se vea la bandera: celeste, blanco y celeste.",
+    starter: `; Misión: elegí el color de cada franja.
+; El color se arma sumando luces: 1 = rojo, 2 = verde, 4 = azul.
+
+MOV AL, 1           ; color de la franja de arriba
+OUT 78h, AL
+MOV AL, 11111111b
+OUT 71h, AL
+OUT 72h, AL
+
+MOV AL, 1           ; color de la franja del medio
+OUT 78h, AL
+MOV AL, 11111111b
+OUT 73h, AL
+OUT 74h, AL
+
+MOV AL, 1           ; color de la franja de abajo
+OUT 78h, AL
+MOV AL, 11111111b
+OUT 75h, AL
+OUT 76h, AL
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({
+      pixels: {
+        rows: [0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0],
+        colors: [0, 6, 6, 7, 7, 6, 6, 0],
+      },
+    }),
+    hints: [
+      "Celeste es verde más azul. Blanco son las tres luces juntas.",
+      "Celeste: 2 + 4 = 6. Blanco: 1 + 2 + 4 = 7.",
+    ],
+    explanation:
+      "En el color también hay un bit por luz: 110b prende azul y verde (celeste), y 111b, las tres (blanco).",
+  },
+  {
+    id: "dibujo-diagonal",
+    title: "La diagonal",
+    level: "dibujo",
+    statement:
+      "Este programa dibuja una columna. Agregá una instrucción para que cada fila tenga el píxel un lugar más a la izquierda que la anterior.",
+    starter: `; Misión: convertí la columna en una diagonal.
+        MOV AL, 00000001b     ; el píxel de la derecha
+        MOV DL, 70h           ; la fila de arriba
+fila:   OUT DL, AL
+
+        ; Agregá acá una instrucción que cambie AL:
+
+        ADD DL, 1             ; la fila siguiente
+        CMP DL, 78h
+        JNZ fila
+        HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({ pixels: { rows: [1, 2, 4, 8, 16, 32, 64, 128] } }),
+    hints: [
+      "Mirá los números de cada fila: 1, 2, 4, 8… ¿Cómo se pasa de uno al siguiente?",
+      "Cada número es el doble del anterior. Para duplicar AL, sumáselo a sí mismo: ADD AL, AL.",
+    ],
+    explanation:
+      "En binario, el doble de un número es el mismo número corrido un lugar a la izquierda.",
+  },
+  {
+    id: "dibujo-suma",
+    title: "La suma en píxeles",
+    level: "dibujo",
+    statement:
+      "Mostrá A en la fila de arriba (70h), B en la segunda (71h) y A + B en la tercera (72h).",
+    starter: `; Misión: A en la fila 70h, B en la 71h y A + B en la 72h.
+; Podés cambiar los valores de A y B para probar.
+A DB 5
+B DB 3
+
+; Escribí tu programa acá:
+
+HLT`,
+    inputs: { A: 1, B: 1 },
+    cases: [
+      { A: [5], B: [3] },
+      { A: [170], B: [85] },
+      { A: [100], B: [27] },
+      { A: [15], B: [1] },
+    ],
+    expected: d => {
+      const [a, b] = [first(d.A), first(d.B)];
+      return { pixels: { rows: [a, b, a + b, 0, 0, 0, 0, 0] } };
+    },
+    hints: [
+      "OUT solo puede mandar AL: antes de cada OUT, poné en AL lo que va en esa fila.",
+      "MOV AL, A · OUT 70h, AL · MOV AL, B · OUT 71h, AL · ADD AL, A · OUT 72h, AL.",
+    ],
+    explanation:
+      "La tercera fila es la suma hecha bit a bit: donde se juntan dos píxeles prendidos, hay acarreo hacia la izquierda.",
+  },
+  {
+    id: "dibujo-propio",
+    title: "Tu propio dibujo",
+    level: "dibujo",
+    statement:
+      "Dibujá lo que quieras cambiando los bits. Usá al menos 6 filas y después compartilo con un QR.",
+    starter: `; Misión: hacé tu propio dibujo.
+dibujo  DB 00000000b
+        DB 00000000b
+        DB 00000000b
+        DB 00000000b
+        DB 00000000b
+        DB 00000000b
+        DB 00000000b
+        DB 00000000b
+
+        MOV AL, 3             ; color, de 1 a 7
+        OUT 78h, AL
+        MOV BL, OFFSET dibujo
+        MOV DL, 70h           ; la fila de arriba
+fila:   MOV AL, [BL]          ; una fila del dibujo
+        OUT DL, AL            ; la muestra
+        ADD BL, 1
+        ADD DL, 1
+        CMP DL, 78h
+        JNZ fila
+        HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({ freeDrawing: { rows: 6, different: 3 } }),
+    hints: [
+      "Dibujalo antes en papel cuadriculado, en un cuadrado de 8 por 8: cada cuadradito pintado es un 1.",
+      "Las figuras en espejo salen fáciles: una casa, un árbol, una cara, una flecha.",
+    ],
+    explanation:
+      "Ejecutalo para verlo en la pantalla de píxeles. Al compartirlo, los demás reciben tu programa y lo pueden ejecutar.",
+  },
+  // Binario: formato de las instrucciones, flags y saltos. Solo instrucciones
+  // principales (sin lógicas, INC ni DEC). Al fallar no se muestra la respuesta.
+  {
+    id: "binario-registros",
+    title: "Un byte por instrucción",
+    level: "binario",
+    statement:
+      "Armá el byte de dos instrucciones entre registros: MOV CL, BL en BYTE1 y ADD AL, DL en BYTE2.",
+    starter: `; Misión: escribí el código binario de cada instrucción.
+; Formato: 4 bits de operación, 2 de destino y 2 de origen.
+; Operación entre registros: MOV = 0000, ADD = 0011
+; Registros: AL = 00, BL = 01, CL = 10, DL = 11
+
+BYTE1 DB 11111111b   ; MOV CL, BL
+BYTE2 DB 11111111b   ; ADD AL, DL
+HLT`,
+    inputs: {},
+    outputs: ["BYTE1", "BYTE2"],
+    cases: [{}],
+    expected: () => ({
+      bytes: {
+        BYTE1: { value: 0b0000_1001, parts: REGISTERS_FORMAT },
+        BYTE2: { value: 0b0011_0011, parts: REGISTERS_FORMAT },
+      },
+    }),
+    hints: [
+      "El destino es el primer registro que se escribe y el origen, el segundo. En MOV CL, BL el destino es CL.",
+      "MOV CL, BL: 0000 de MOV, 10 de CL y 01 de BL. Juntalos y hacé lo mismo con la otra.",
+    ],
+    explanation:
+      "MOV CL, BL es 0000 1001 (09h) y ADD AL, DL es 0011 0011 (33h). Escribilas en un programa y buscá esos bytes en la memoria.",
+  },
+  {
+    id: "binario-inmediato",
+    title: "El dato va aparte",
+    level: "binario",
+    statement: "MOV DL, 9 ocupa dos bytes: la instrucción y el dato. Armalos en BYTE1 y BYTE2.",
+    starter: `; Misión: escribí los dos bytes de MOV DL, 9
+; Primer byte: 4 bits de operación, 2 de registro y 2 de modo.
+; MOV con un dato: operación = 0001, modo = 10
+; Registros: AL = 00, BL = 01, CL = 10, DL = 11
+; Segundo byte: el dato, en 8 bits.
+
+BYTE1 DB 11100001b
+BYTE2 DB 00000000b
+HLT`,
+    inputs: {},
+    outputs: ["BYTE1", "BYTE2"],
+    cases: [{}],
+    expected: () => ({
+      bytes: {
+        BYTE1: {
+          value: 0b0001_1110,
+          parts: [
+            ["los bits de operación", 4],
+            ["los del registro", 2],
+            ["los del modo", 2],
+          ],
+        },
+        BYTE2: { value: 9, parts: [["el dato: es el 9 en binario", 8]] },
+      },
+    }),
+    hints: [
+      "El primer byte lleva, en orden, 0001, el código de DL y 10.",
+      "9 es 8 + 1: en el segundo byte van prendidos esos dos bits.",
+    ],
+    explanation:
+      "Son 1Eh y 09h. El dato necesita su propio byte, por eso la CPU lee la memoria dos veces para buscar esta instrucción.",
+  },
+  {
+    id: "binario-detective",
+    title: "¿Qué programa es?",
+    level: "binario",
+    statement:
+      "En la memoria hay 6 bytes: 1Ah, 0Ch, 16h, 05h, 61h y D0h. Descubrí las cuatro instrucciones y escribilas.",
+    starter: `; Misión: escribí el programa que ocupa estos 6 bytes.
+; 0001 1010   0000 1100
+; 0001 0110   0000 0101
+; 0110 0001
+; 1101 0000   (es HLT)
+;
+; Entre registros:  0000 = MOV, 0011 = ADD, 0110 = SUB
+; Registro y dato:  0001 = MOV, 0100 = ADD, 0111 = SUB (termina en 10)
+; Registros: AL = 00, BL = 01, CL = 10, DL = 11
+
+HLT`,
+    inputs: {},
+    cases: [{}],
+    expected: () => ({ code: [0x1a, 0x0c, 0x16, 0x05, 0x61, 0xd0] }),
+    hints: [
+      "Los primeros 4 bits dicen la operación. Si es registro y dato, el byte que sigue es el dato.",
+      "0001 10 10 es MOV, CL y modo dato: con 0000 1100, que es 12, queda MOV CL, 12.",
+    ],
+    explanation:
+      "Eso mismo hace la CPU: lee un byte, mira la operación y así sabe si tiene que buscar otro más.",
+  },
+  {
+    id: "binario-cero",
+    title: "La suma que da cero",
+    level: "binario",
+    statement:
+      "Cambiá solo el valor de B para que, después de sumar, los flags Z y C queden los dos en 1.",
+    starter: `; Misión: elegí B para que terminen Z = 1 y C = 1.
+; No cambies A ni las instrucciones.
+A DB 200
+B DB 10
+
+MOV AL, A
+ADD AL, B
+HLT`,
+    inputs: { A: 1 },
+    outputs: ["B"],
+    keepCode: true,
+    cases: [{ A: [200] }],
+    expected: () => ({ flags: { Z: 1, C: 1 } }),
+    hints: [
+      "Z se prende si AL queda en 0. C se prende si la suma no entra en 8 bits, o sea si pasa de 255.",
+      "Con 8 bits, 256 se guarda como 0. ¿Cuánto le falta a 200 para llegar a 256?",
+    ],
+    explanation:
+      "200 + 56 = 256, que en binario es 1 0000 0000: necesita 9 bits. En AL quedan los 8 ceros (Z = 1) y el 1 que sobra va al flag C.",
+  },
+  {
+    id: "binario-overflow",
+    title: "Dos positivos dan negativo",
+    level: "binario",
+    statement:
+      "Cambiá solo el valor de B para que la suma prenda los flags O y S, pero deje C en 0.",
+    starter: `; Misión: elegí B para que terminen O = 1, S = 1 y C = 0.
+; No cambies A ni las instrucciones.
+A DB 100
+B DB 5
+
+MOV AL, A
+ADD AL, B
+HLT`,
+    inputs: { A: 1 },
+    outputs: ["B"],
+    keepCode: true,
+    cases: [{ A: [100] }],
+    expected: () => ({ flags: { O: 1, S: 1, C: 0 } }),
+    hints: [
+      "Con signo, en 8 bits entran los números de -128 a 127. O se prende si el resultado se va de ese rango.",
+      "Buscá un B positivo (hasta 127) para que 100 + B pase de 127.",
+    ],
+    explanation:
+      "Con signo, el resultado pasa de 127 y no entra: el primer bit queda en 1 y se lee como negativo (O = 1 y S = 1). Sin signo no pasa de 255, por eso C = 0.",
+  },
+  {
+    id: "binario-saltos",
+    title: "¿Salta o no salta?",
+    level: "binario",
+    statement:
+      "Sin ejecutar nada, decí si cada salto se cumple. Cambiá cada 9 por 1 si salta o por 0 si no salta.",
+    starter: `; Misión: 1 = salta, 0 = no salta.
+; JZ salta si Z = 1 y JNZ si Z = 0.
+; JC salta si C = 1 y JNC si C = 0.
+
+CASO1 DB 9   ; MOV AL, 5 · CMP AL, 5 · JZ
+CASO2 DB 9   ; MOV AL, 3 · CMP AL, 8 · JC
+CASO3 DB 9   ; MOV AL, 8 · CMP AL, 3 · JC
+CASO4 DB 9   ; MOV AL, 7 · SUB AL, 7 · JNZ
+CASO5 DB 9   ; MOV AL, 200 · ADD AL, 100 · JNC
+HLT`,
+    inputs: {},
+    outputs: ["CASO1", "CASO2", "CASO3", "CASO4", "CASO5"],
+    cases: [{}],
+    expected: () => ({ predictions: { CASO1: 1, CASO2: 1, CASO3: 0, CASO4: 0, CASO5: 0 } }),
+    hints: [
+      "Primero calculá Z y C, y recién después mirá el salto. CMP resta sin guardar el resultado.",
+      "En CMP y SUB, C se prende si el primero es menor que el segundo. En ADD, si la suma pasa de 255.",
+    ],
+    explanation:
+      "CASO1: da 0, Z = 1. CASO2: 3 es menor que 8, C = 1. CASO3: 8 no es menor que 3, C = 0. CASO4: da 0, Z = 1 y JNZ no salta. CASO5: 300 no entra en 8 bits, C = 1 y JNC no salta.",
   },
 ];

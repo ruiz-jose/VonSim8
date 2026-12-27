@@ -100,6 +100,30 @@ export const levels: LevelInfo[] = [
       bar: "bg-orange-500",
     },
   },
+  {
+    id: "dibujo",
+    title: "Dibujo",
+    topics: "Bits, colores y la pantalla de píxeles",
+    badge: "Artista de píxeles",
+    icon: "icon-[lucide--grid-3x3]",
+    colors: {
+      earned: "border-rose-400 bg-rose-500/25",
+      text: "text-rose-400",
+      bar: "bg-rose-500",
+    },
+  },
+  {
+    id: "binario",
+    title: "Binario",
+    topics: "Bytes de las instrucciones, flags y saltos",
+    badge: "Lector de bytes",
+    icon: "icon-[lucide--binary]",
+    colors: {
+      earned: "border-teal-400 bg-teal-500/25",
+      text: "text-teal-400",
+      bar: "bg-teal-500",
+    },
+  },
 ];
 
 export function findLevel(id: MissionLevel): LevelInfo {

@@ -184,10 +184,11 @@ function LevelMap({
   onSelect: (level: MissionLevel) => void;
 }) {
   return (
-    <ol className="flex items-start px-2 py-3" aria-label="Niveles">
+    <ol className="grid grid-cols-4 items-start gap-y-3 px-2 py-3" aria-label="Niveles">
       {progress.map(({ level, done, total, earned }, i) => (
-        <li key={level.id} className="relative flex flex-1 flex-col items-center">
-          {i > 0 && (
+        <li key={level.id} className="relative flex flex-col items-center">
+          {/* Van de a cuatro por renglón: cada uno empieza sin línea */}
+          {i % 4 > 0 && (
             <span
               aria-hidden
               className={clsx(

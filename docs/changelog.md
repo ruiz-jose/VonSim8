@@ -2,6 +2,7 @@
 
 ### 27 de diciembre de 2026
 
+- Dos niveles nuevos de misiones, con seis cada uno. En [«Dibujo»](./simulator/missions#dibujo) se practica binario en la pantalla de píxeles, con la figura a la vista, y el dibujo propio se comparte con un código QR. En [«Binario»](./simulator/missions#binario) se arman y se leen los bytes de las instrucciones, y se trabaja con los flags y los saltos.
 - Nuevo nivel de [misiones «Encontrá el error»](./simulator/missions#encontra-el-error): seis programas cortos que fallan, para recorrer paso a paso y corregir. Tiene su propia insignia.
 
 ### 26 de diciembre de 2026

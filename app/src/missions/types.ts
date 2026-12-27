@@ -9,6 +9,25 @@ export type MissionRegister = "AL" | "BL" | "CL" | "DL";
 /** Valores de entrada de un caso: nombre de variable → bytes. */
 export type MissionData = Record<string, number[]>;
 
+/** Flags que una misión puede revisar. */
+export type MissionFlag = "Z" | "C" | "S" | "O";
+
+/** Dibujo en la pantalla de píxeles: una fila por byte, de arriba hacia abajo. */
+export type MissionPixels = {
+  rows: number[];
+  /** Color de cada fila (0 a 7). Sin esto, la misión acepta cualquier color. */
+  colors?: number[];
+  /** Color de la miniatura cuando la misión acepta cualquiera (si no, rojo). */
+  tint?: number;
+};
+
+/** Byte de una instrucción que el alumno arma a mano, y qué son sus bits. */
+export type MissionByte = {
+  value: number;
+  /** Partes del byte, de izquierda a derecha: nombre y cantidad de bits (suman 8). */
+  parts: [name: string, bits: number][];
+};
+
 /** Lo que tiene que quedar al terminar el programa. */
 export type MissionExpectation = {
   registers?: Partial<Record<MissionRegister, number>>;
@@ -18,6 +37,17 @@ export type MissionExpectation = {
   trafficLight?: number;
   /** Texto que tiene que quedar en la pantalla (INT 7). */
   screen?: string;
+  /** Dibujo que tiene que quedar en la pantalla de píxeles (70h a 78h). */
+  pixels?: MissionPixels;
+  /** Dibujo libre: cuántas filas prendidas y cuántas filas distintas pide, como mínimo. */
+  freeDrawing?: { rows: number; different: number };
+  flags?: Partial<Record<MissionFlag, 0 | 1>>;
+  /** Variable → byte armado a mano. Al fallar dice qué parte revisar, no el valor. */
+  bytes?: Record<string, MissionByte>;
+  /** Bytes que tiene que ocupar el programa en la memoria, sin contar los datos. */
+  code?: number[];
+  /** Variable → si el salto se cumple (1) o no (0). Al fallar dice cuántas acertó. */
+  predictions?: Record<string, 0 | 1>;
 };
 
 /** Niveles del mapa, en el orden del programa de la materia. */
@@ -27,7 +57,9 @@ export type MissionLevel =
   | "saltos"
   | "pila"
   | "interrupciones"
-  | "errores";
+  | "errores"
+  | "dibujo"
+  | "binario";
 
 export type Mission = {
   id: string;
@@ -45,6 +77,8 @@ export type Mission = {
   outputs?: string[];
   /** Instrucciones que el programa tiene que usar (por ejemplo PUSH y POP en la pila). */
   requires?: string[];
+  /** Solo se cambian los datos: las instrucciones tienen que quedar como en el código inicial. */
+  keepCode?: boolean;
   /** Variables de entrada que son texto: se muestran entre comillas. */
   textInputs?: string[];
   /** Juegos de datos con los que se prueba el programa. */
@@ -59,6 +93,8 @@ export type Mission = {
    * muestra recién al corregirlo.
    */
   bug?: string;
+  /** Por qué funciona, para cerrar la idea al cumplir la misión. */
+  explanation?: string;
 };
 
 /**
@@ -74,4 +110,6 @@ export type MissionResult = {
   message?: string;
   /** Si falló: datos con los que falló (null si no llegó a correr). */
   data?: MissionData | null;
+  /** Si falló un dibujo: lo que se esperaba y lo que dibujó el programa. */
+  drawing?: { expected: MissionPixels; got: MissionPixels };
 };
