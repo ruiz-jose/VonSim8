@@ -290,6 +290,21 @@ export const english = {
   settings: {
     title: "Settings",
 
+    sections: {
+      display: {
+        label: "What to show",
+        description: "Instruction cycle, stack, bus values, statistics and flags",
+      },
+      devices: {
+        label: "Devices",
+        description: "Keyboard, screen, lights, printer, PIC, timer and DMA",
+      },
+      advanced: {
+        label: "More options",
+        description: "MASM or NASM syntax, image filters and reset",
+      },
+    },
+
     instructionCycle: {
       label: "Instruction Cycle",
     },

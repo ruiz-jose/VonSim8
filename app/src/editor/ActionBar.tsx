@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useAtom, useSetAtom } from "jotai";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   DropdownMenu,
@@ -8,13 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 import { joinSpanish } from "@/computer/simple-view";
 import { showDevicesForProgram } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
 import { inSyntax } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
 import { MissionsButton } from "@/missions/MissionsPanel";
-import { ShareButton } from "@/share/ShareButton";
+import { currentCode } from "@/missions/state";
+import { ShareButton, ShareDialog } from "@/share/ShareButton";
 
 import { barButton } from "./bar-button";
 import { ExamplesPopover } from "./examples/ExamplesPopover";
@@ -22,6 +24,7 @@ import type { Ejemplo } from "./examples/groups";
 import {
   EditorIndicators,
   fileHandleAtom,
+  FontSizeSlider,
   lastSavedProgramAtom,
   useUnsavedChanges,
 } from "./StatusBar";
@@ -209,7 +212,8 @@ function useProgramFile() {
 
 /**
  * Barra de acciones del editor. En la computadora va arriba, con el nombre de
- * cada botón; en el celular (`compact`) va abajo, junto con el estado.
+ * cada botón; en el celular (`compact`) va abajo, con lo principal, un menú «Más» y
+ * la cantidad de errores.
  */
 export function ActionBar({ compact = false }: { compact?: boolean }) {
   const translate = useTranslate();
@@ -220,48 +224,133 @@ export function ActionBar({ compact = false }: { compact?: boolean }) {
     <div
       data-testid="action-bar"
       className={clsx(
-        "editor-bar flex shrink-0 items-center border-stone-700 bg-stone-800 p-1.5 font-sans",
-        compact ? "gap-0.5 border-t" : "gap-1.5 border-b",
+        "flex shrink-0 items-center border-stone-700 bg-stone-800 p-1.5 font-sans",
+        compact ? "gap-0.5 border-t" : "editor-bar gap-1.5 border-b",
       )}
     >
       <ExamplesPopover onOpenExample={openExample} onOpenFile={openFileFromPC} />
       <MissionsButton />
 
-      {fileHandle ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button type="button" className={barButton} title={translate("editor.files.save")}>
+      {compact ? (
+        <>
+          <MoreMenu onSave={fileHandle && unsavedChanges ? saveFile : null} onSaveAs={saveFileAs} />
+          <EditorIndicators compact />
+        </>
+      ) : (
+        <>
+          {fileHandle ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" className={barButton} title={translate("editor.files.save")}>
+                  <span className="icon-[lucide--save] size-4 shrink-0" aria-hidden />
+                  <span className="editor-bar-label">{translate("editor.files.save")}</span>
+                  {unsavedChanges && (
+                    <span className="size-2 rounded-full bg-orange-400" aria-hidden />
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem disabled={!unsavedChanges} onClick={saveFile}>
+                  <span className="icon-[lucide--save] mr-2 size-4" />
+                  {translate("editor.files.save")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={saveFileAs}>
+                  <span className="icon-[lucide--save-all] mr-2 size-4" />
+                  {translate("editor.files.save-as")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <button
+              type="button"
+              onClick={saveFileAs}
+              className={barButton}
+              title="Guardar el programa en un archivo"
+            >
               <span className="icon-[lucide--save] size-4 shrink-0" aria-hidden />
               <span className="editor-bar-label">{translate("editor.files.save")}</span>
-              {unsavedChanges && <span className="size-2 rounded-full bg-orange-400" aria-hidden />}
             </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem disabled={!unsavedChanges} onClick={saveFile}>
-              <span className="icon-[lucide--save] mr-2 size-4" />
-              {translate("editor.files.save")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={saveFileAs}>
-              <span className="icon-[lucide--save-all] mr-2 size-4" />
-              {translate("editor.files.save-as")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
-        <button
-          type="button"
-          onClick={saveFileAs}
-          className={barButton}
-          title="Guardar el programa en un archivo"
-        >
-          <span className="icon-[lucide--save] size-4 shrink-0" aria-hidden />
-          <span className="editor-bar-label">{translate("editor.files.save")}</span>
-        </button>
+          )}
+
+          <ShareButton />
+        </>
       )}
-
-      <ShareButton />
-
-      {compact && <EditorIndicators compact />}
     </div>
+  );
+}
+
+/** Menú «Más» del celular: lo que se usa de vez en cuando, con su nombre completo. */
+function MoreMenu({
+  onSave,
+  onSaveAs,
+}: {
+  /** Guardar en el archivo abierto; null si no hay ninguno o no cambió nada. */
+  onSave: (() => void) | null;
+  onSaveAs: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [sharing, setSharing] = useState<string | null>(null);
+  const closeShare = useCallback(() => setSharing(null), []);
+  const item =
+    "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-100 hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-500";
+
+  return (
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" data-testid="more-button" className={barButton}>
+            <span className="icon-[lucide--ellipsis] size-4 shrink-0" aria-hidden />
+            Más
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          collisionPadding={8}
+          aria-label="Más opciones del programa"
+          className="rounded-xl p-1.5 font-sans"
+        >
+          <button
+            type="button"
+            data-testid="share-button"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              setSharing(currentCode());
+            }}
+          >
+            <span className="icon-[lucide--qr-code] size-5 shrink-0 text-mantis-400" aria-hidden />
+            Compartir con un código QR
+          </button>
+          {onSave && (
+            <button
+              type="button"
+              className={item}
+              onClick={() => {
+                setOpen(false);
+                onSave();
+              }}
+            >
+              <span className="icon-[lucide--save] size-5 shrink-0 text-mantis-400" aria-hidden />
+              Guardar los cambios
+            </button>
+          )}
+          <button
+            type="button"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              onSaveAs();
+            }}
+          >
+            <span className="icon-[lucide--save] size-5 shrink-0 text-mantis-400" aria-hidden />
+            Guardar en un archivo
+          </button>
+          <div className="mt-1 border-t border-stone-700 px-3 pb-2 pt-3">
+            <FontSizeSlider />
+          </div>
+        </PopoverContent>
+      </Popover>
+      {sharing !== null && <ShareDialog program={sharing} onClose={closeShare} />}
+    </>
   );
 }

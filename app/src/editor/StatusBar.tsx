@@ -63,45 +63,59 @@ export function StatusBar() {
   );
 }
 
-/** Tamaño de la letra y errores. Con `compact` queda el ícono y la cantidad. */
-export function EditorIndicators({ compact = false }: { compact?: boolean }) {
+/** Control del tamaño de la letra del editor. */
+export function FontSizeSlider() {
   const [settings, setSettings] = useSettings();
+  return (
+    <>
+      <div className="mb-2 flex items-center gap-2">
+        <span className="text-sm font-medium text-white">Tamaño de la letra</span>
+        <span className="ml-auto text-xs text-stone-400">{settings.editorFontSize}px</span>
+      </div>
+      <Slider
+        value={[settings.editorFontSize]}
+        min={8}
+        max={64}
+        step={1}
+        onValueChange={([value]) => setSettings(prev => ({ ...prev, editorFontSize: value }))}
+        className="w-full"
+      />
+      <div className="mt-2 flex justify-between text-xs text-stone-500">
+        <span>8</span>
+        <span>64</span>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Tamaño de la letra y errores. Con `compact` quedan solo los errores, con el
+ * ícono y la cantidad: el tamaño de la letra está en el menú «Más».
+ */
+export function EditorIndicators({ compact = false }: { compact?: boolean }) {
   const lintErrors = useAtomValue(lintErrorsAtom);
   const firstErrorLine = useAtomValue(firstErrorLineAtom);
   const hasErrors = lintErrors > 0;
 
   return (
     <div className="ml-auto flex shrink-0 items-center gap-1">
-      <Popover>
-        <PopoverTrigger asChild>
-          <button
-            className={clsx(barButton, "!px-1.5", !compact && "!h-7")}
-            aria-label="Ajustar tamaño de fuente del editor"
-            title="Tamaño de la letra"
-            type="button"
-          >
-            <span className="icon-[lucide--a-large-small] size-5" aria-hidden />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-56 p-4 font-sans">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="text-sm font-medium text-white">Tamaño de la letra</span>
-            <span className="ml-auto text-xs text-stone-400">{settings.editorFontSize}px</span>
-          </div>
-          <Slider
-            value={[settings.editorFontSize]}
-            min={8}
-            max={64}
-            step={1}
-            onValueChange={([value]) => setSettings(prev => ({ ...prev, editorFontSize: value }))}
-            className="w-full"
-          />
-          <div className="mt-2 flex justify-between text-xs text-stone-500">
-            <span>8</span>
-            <span>64</span>
-          </div>
-        </PopoverContent>
-      </Popover>
+      {!compact && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              className={clsx(barButton, "!h-7 !px-1.5")}
+              aria-label="Ajustar tamaño de fuente del editor"
+              title="Tamaño de la letra"
+              type="button"
+            >
+              <span className="icon-[lucide--a-large-small] size-5" aria-hidden />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-56 p-4 font-sans">
+            <FontSizeSlider />
+          </PopoverContent>
+        </Popover>
+      )}
       {/* Al hacer clic lleva a la primera línea con error */}
       <button
         type="button"

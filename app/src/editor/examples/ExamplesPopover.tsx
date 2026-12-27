@@ -6,9 +6,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover
 import { usePhone } from "@/hooks/usePhone";
 
 import { barButton } from "../bar-button";
-import { type Ejemplo, type GrupoEjemplos, gruposEjemplos, numeroEjemplo } from "./groups";
+import {
+  type Ejemplo,
+  type GrupoEjemplos,
+  gruposEjemplos,
+  numeroEjemplo,
+  TEMAS_INICIALES,
+} from "./groups";
 import { buscarEjemplos } from "./search";
-import { openedExamplesAtom, validOpened, withOpened } from "./state";
+import { openedExamplesAtom, showAllTopicsAtom, validOpened, withOpened } from "./state";
 
 type Props = {
   /** Carga el ejemplo en el editor. Devuelve false si el alumno canceló. */
@@ -80,7 +86,16 @@ export function ExamplesPanel({ onOpenExample, onOpenFile }: Props) {
   );
 
   const searching = query.trim() !== "";
-  const groups = buscarEjemplos(query);
+  // Al principio, solo los primeros temas y los que el alumno ya usó
+  const [showAll, setShowAll] = useAtom(showAllTopicsAtom);
+  const inUse = Math.max(
+    TEMAS_INICIALES,
+    gruposEjemplos.map(g => g.ejemplos.some(e => opened.includes(e.filename))).lastIndexOf(true) +
+      1,
+  );
+  const hiddenTopics = gruposEjemplos.length - inUse;
+  const groups =
+    searching || showAll === true ? buscarEjemplos(query) : gruposEjemplos.slice(0, inUse);
 
   const choose = (ejemplo: Ejemplo) => {
     if (onOpenExample(ejemplo)) setStoredOpened(withOpened(opened, ejemplo.filename));
@@ -133,6 +148,25 @@ export function ExamplesPanel({ onOpenExample, onOpenFile }: Props) {
             onChoose={choose}
           />
         ))}
+        {!searching && hiddenTopics > 0 && (
+          <button
+            type="button"
+            data-testid="all-topics"
+            aria-expanded={showAll === true}
+            onClick={() => setShowAll(!showAll)}
+            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-mantis-300 transition-colors hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-500"
+          >
+            {showAll
+              ? "Ver menos temas"
+              : hiddenTopics === 1
+                ? "Ver 1 tema más"
+                : `Ver ${hiddenTopics} temas más`}
+            <span
+              className={clsx("icon-[lucide--chevron-down] size-4", showAll && "rotate-180")}
+              aria-hidden
+            />
+          </button>
+        )}
         {groups.length === 0 && (
           <p className="px-4 py-8 text-center text-sm text-stone-400" role="status">
             Ningún ejemplo coincide con «{query.trim()}». Probá con un tema o una instrucción.

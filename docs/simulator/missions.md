@@ -4,19 +4,21 @@ El **Centro de aprendizaje** se abre con el botón **Aprender**, el birrete de a
 
 ## Misiones
 
-Una misión es un ejercicio que el simulador corrige solo. Están repartidas en nueve niveles:
+Una misión es un ejercicio que el simulador corrige solo. Arriba aparece la que sigue: si no sabés cuál elegir, tocá esa.
+
+Están repartidas en nueve niveles, de a tres por etapa: **Para empezar**, **Para seguir** y **Más adelante**. Al principio se ve la primera etapa, y las otras aparecen a medida que avanzás. Para verlas todas, tocá **Ver 6 niveles más**.
 
 | Nivel          | Temas                                 | Insignia             |
 | :------------- | :------------------------------------ | :------------------- |
+| Seguimiento    | `IP`, `MAR`, `MBR` e `IR` paso a paso | Seguidor del ciclo   |
 | Registros      | `MOV`, `ADD` e `INC` entre registros  | Manejo de registros  |
 | Memoria        | Variables, direcciones y `[BL]`       | Variables en memoria |
+| Binario        | Bytes de instrucciones, flags, saltos | Lector de bytes      |
 | Saltos         | `CMP`, saltos condicionales y bucles  | Decisiones y bucles  |
+| Dibujo         | Bits, colores y pantalla de píxeles   | Artista de píxeles   |
 | Pila           | `PUSH`, `POP`, `CALL` y `RET`         | Pila y subrutinas    |
 | Interrupciones | `INT`, `IRET`, vector y dispositivos  | Interrupciones y E/S |
 | Errores        | Programas con un error para corregir  | Detective de errores |
-| Dibujo         | Bits, colores y pantalla de píxeles   | Artista de píxeles   |
-| Binario        | Bytes de instrucciones, flags, saltos | Lector de bytes      |
-| Seguimiento    | `IP`, `MAR`, `MBR` e `IR` paso a paso | Seguidor del ciclo   |
 
 1. Elegí una misión. La consigna aparece arriba del editor.
 2. Escribí el programa. Si te trabás, tocá **Pista**.

@@ -176,6 +176,9 @@ export const gruposEjemplos: GrupoEjemplos[] = definicion.map(({ archivos, ...gr
   }),
 }));
 
+/** Temas que se ven al abrir la lista por primera vez; los demás se piden con un botón. */
+export const TEMAS_INICIALES = 3;
+
 /** Número de cada ejemplo (por archivo), corrido en el orden de los grupos. */
 export const numeroEjemplo = new Map(
   gruposEjemplos.flatMap(g => g.ejemplos).map((e, i) => [e.filename, i + 1]),

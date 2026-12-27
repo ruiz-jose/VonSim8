@@ -90,10 +90,11 @@ SimulationStatus.displayName = "SimulationStatus";
 
 /**
  * Abre el Centro de aprendizaje (misiones, tutoriales y ayuda). Es el único
- * botón de ayuda y se ve en todos los tamaños de pantalla; el nombre, cuando entra.
+ * botón de ayuda y se ve en todos los tamaños de pantalla, en el celular con su nombre.
  */
 const LearningButton = memo(({ onToggle, open }: { onToggle: () => void; open: boolean }) => {
   const translate = useTranslate();
+  const isPhone = usePhone() !== null;
   return (
     <button
       type="button"
@@ -108,7 +109,7 @@ const LearningButton = memo(({ onToggle, open }: { onToggle: () => void; open: b
       data-testid="educational-button"
     >
       <FontAwesomeIcon icon={faGraduationCap} className="size-5 text-mantis-400" />
-      <span className="hidden xl:inline">{translate("control.learn")}</span>
+      <span className={clsx(!isPhone && "hidden xl:inline")}>{translate("control.learn")}</span>
     </button>
   );
 });
@@ -157,8 +158,8 @@ export const Header = memo(() => {
 
         <div className="flex shrink-0 items-center justify-end gap-1">
           <LearningButton onToggle={handleToggleEducational} open={educationalOpen} />
-          {/* Sin globo de ayuda en el celular: contra el borde ensancha la página */}
-          <ThemeToggle showTooltip={!isPhone} />
+          {/* En el celular, el modo claro está en Configuración */}
+          {!isPhone && <ThemeToggle />}
           {!isPhone && (
             <Tooltip content={translate("settings.title")} position="bottom">
               <IconButton

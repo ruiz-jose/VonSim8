@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { useSyntax } from "@/lib/settings";
+import { suggestedMission } from "@/missions/levels";
 import { completedMissionsAtom } from "@/missions/state";
 import { encodeShared } from "@/share/link";
 
@@ -12,7 +13,6 @@ import {
   firstCycleProgressAtom,
   firstCycleViewAtom,
   resumeScreen,
-  suggestedMission,
 } from "./state";
 import { Tour } from "./Tour";
 import { Welcome } from "./Welcome";

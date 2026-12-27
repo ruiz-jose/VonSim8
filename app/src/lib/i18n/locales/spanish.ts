@@ -292,6 +292,21 @@ export const spanish: Locale = {
   settings: {
     title: "Configuración",
 
+    sections: {
+      display: {
+        label: "Qué se muestra",
+        description: "Ciclo de instrucción, pila, valores en los buses, estadísticas y banderas",
+      },
+      devices: {
+        label: "Dispositivos",
+        description: "Teclado, pantalla, luces, impresora, PIC, timer y DMA",
+      },
+      advanced: {
+        label: "Más opciones",
+        description: "Sintaxis MASM o NASM, filtros de imagen y restablecer",
+      },
+    },
+
     instructionCycle: {
       label: "Ciclo de Instrucción",
     },

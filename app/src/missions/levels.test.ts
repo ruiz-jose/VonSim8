@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { levelProgress, levels, missionsOf, newlyEarnedLevel, validDone } from "./levels";
+import {
+  levelProgress,
+  levels,
+  missionsOf,
+  newlyEarnedLevel,
+  stages,
+  stagesInUse,
+  validDone,
+} from "./levels";
 import { missions } from "./missions";
 
 describe("mapa de niveles", () => {
@@ -8,6 +16,22 @@ describe("mapa de niveles", () => {
     for (const level of levels) expect(missionsOf(level.id).length).toBeGreaterThan(0);
     const order = missions.map(m => levels.findIndex(l => l.id === m.level));
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("las etapas incluyen todos los niveles, en el orden del mapa", () => {
+    expect(stages.flatMap(s => s.levels)).toEqual(levels.map(l => l.id));
+  });
+
+  it("muestra una etapa más al avanzar, y nunca esconde lo empezado", () => {
+    const inUse = (done: string[], active?: Parameters<typeof stagesInUse>[1]) =>
+      stagesInUse(levelProgress(done), active);
+    expect(inUse([])).toBe(1);
+    expect(inUse(["suma"])).toBe(1);
+    expect(inUse(["par"])).toBe(2);
+    expect(inUse([], "pila")).toBe(3);
+    const firstStage = missions.filter(m => stages[0].levels.includes(m.level)).map(m => m.id);
+    expect(inUse(firstStage)).toBe(2);
+    expect(inUse(missions.map(m => m.id))).toBe(3);
   });
 
   it("conserva el progreso guardado con los ids de las primeras misiones", () => {

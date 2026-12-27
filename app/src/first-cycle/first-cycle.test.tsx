@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ejemplos } from "@/editor/examples/examples";
 import { JotaiProvider, store } from "@/lib/jotai";
+import { suggestedMission } from "@/missions/levels";
 import { missions } from "@/missions/missions";
 import { decodeShared, encodeShared } from "@/share/link";
 
@@ -21,7 +22,6 @@ import {
   firstCycleViewAtom,
   initialView,
   resumeScreen,
-  suggestedMission,
 } from "./state";
 
 // setupTests.ts mockea jotai globalmente; esta prueba necesita el estado real

@@ -25,7 +25,7 @@ El programa se escribe en [lenguaje ensamblador](../computer/assembly) y se ensa
 - **Comentarios**: los que ocupan toda la línea se ven como una nota, y si la primera línea del programa es un comentario, es el título. Lo que no entra en el ancho sigue en el renglón de abajo.
 - **Explicame esta línea**: al pasar el mouse por una instrucción aparece una ficha con lo que hace, lo que cambia y un ejemplo.
 - **Guardar**: guarda el programa como archivo en la computadora. Aunque no lo uses, lo que escribís queda guardado en el navegador.
-- **Ejemplos**: el botón verde abre programas de ejemplo agrupados en 8 temas, con un buscador por nombre, tema o instrucción (por ejemplo, `CALL`). Desde ahí también se abre un archivo de la computadora.
+- **Ejemplos**: el botón verde abre programas de ejemplo agrupados en 8 temas, con un buscador por nombre, tema o instrucción (por ejemplo, `CALL`). Al principio se ven los tres primeros temas; **Ver 5 temas más** muestra el resto, y el buscador busca siempre en todos. Desde ahí también se abre un archivo de la computadora.
 - **Compartir**: muestra un código QR con el programa. Mirá [Compartir programas](./share).
 - **Misiones**: abre los [ejercicios con verificación automática](./missions).
 
@@ -66,23 +66,23 @@ El estado del programa (detenido, ejecutando o pausado) se ve arriba, al lado de
 
 ## Configuración
 
-Se abre con el engranaje de arriba a la derecha. Estas son las opciones que más se usan en clase:
+Se abre con el engranaje de arriba a la derecha; en el celular, es una pestaña. Arriba está lo que más se usa: **Modo claro**, **Animaciones** y **Velocidad de simulación**. Lo demás está en tres grupos, que se abren al tocarlos: **Qué se muestra**, **Dispositivos** y **Más opciones**.
 
-| Opción                    | Para qué sirve                                                                                            |
-| :------------------------ | :-------------------------------------------------------------------------------------------------------- |
-| Modo claro                | Fondo blanco, para el proyector o una sala con mucha luz                                                  |
-| Sintaxis del ensamblador  | Elegir entre [MASM y NASM](../computer/masm-nasm)                                                         |
-| Animaciones y velocidad   | Ver viajar los datos por los buses, más lento o más rápido                                                |
-| Panel Pila                | Mostrar la [pila](../computer/cpu#pila) con el tope arriba, si el programa la usa. Está oculto al empezar |
-| Interrupción paso a paso  | Seguir los pasos de una interrupción por hardware con el [PIC](../io/modules/pic#verlo-en-el-simulador)   |
-| Valores en los buses      | Mostrar el dato que viaja en cada animación                                                               |
-| Explicame esta línea      | Activar o desactivar la ficha del editor                                                                  |
-| Estadísticas de la CPU    | Ver los ciclos de cada instrucción y el CPI                                                               |
-| Banderas                  | Elegir qué flags se ven en la ALU                                                                         |
-| Frecuencia del Timer      | Cambiar cada cuánto hace tic el [reloj](../io/devices/clock). Aparece si el timer está a la vista         |
-| Velocidad de impresión    | Cambiar cuánto tarda la [impresora](../io/devices/printer) con cada carácter                              |
-| Dispositivos              | Ver qué dispositivos usa el programa y dejar otros siempre a la vista                                     |
-| Restablecer configuración | Volver a los valores iniciales                                                                            |
+| Opción                    | Dónde está     | Para qué sirve                                                                                            |
+| :------------------------ | :------------- | :-------------------------------------------------------------------------------------------------------- |
+| Modo claro                | (a la vista)   | Fondo blanco, para el proyector o una sala con mucha luz                                                  |
+| Animaciones y velocidad   | (a la vista)   | Ver viajar los datos por los buses, más lento o más rápido                                                |
+| Panel Pila                | Qué se muestra | Mostrar la [pila](../computer/cpu#pila) con el tope arriba, si el programa la usa. Está oculto al empezar |
+| Interrupción paso a paso  | Qué se muestra | Seguir los pasos de una interrupción por hardware con el [PIC](../io/modules/pic#verlo-en-el-simulador)   |
+| Valores en los buses      | Qué se muestra | Mostrar el dato que viaja en cada animación                                                               |
+| Explicame esta línea      | Qué se muestra | Activar o desactivar la ficha del editor                                                                  |
+| Estadísticas de la CPU    | Qué se muestra | Ver los ciclos de cada instrucción y el CPI                                                               |
+| Banderas                  | Qué se muestra | Elegir qué flags se ven en la ALU                                                                         |
+| Frecuencia del Timer      | Dispositivos   | Cambiar cada cuánto hace tic el [reloj](../io/devices/clock). Aparece si el timer está a la vista         |
+| Velocidad de impresión    | Dispositivos   | Cambiar cuánto tarda la [impresora](../io/devices/printer) con cada carácter                              |
+| Lista de dispositivos     | Dispositivos   | Ver qué dispositivos usa el programa y dejar otros siempre a la vista                                     |
+| Sintaxis del ensamblador  | Más opciones   | Elegir entre [MASM y NASM](../computer/masm-nasm)                                                         |
+| Restablecer configuración | Más opciones   | Volver a los valores iniciales                                                                            |
 
 ### Dispositivos
 
@@ -94,4 +94,4 @@ La configuración, el programa del editor y el avance en las misiones se guardan
 
 ## Barra inferior
 
-Desde la barra de abajo se abren esta documentación, la lista de atajos de teclado y **Reportar un error**, que prepara un informe en GitHub con el programa del editor. Al tocar la versión se ven las [notas de versión](../changelog).
+Desde la barra de abajo (en el celular, en la pestaña **Configuración**) se abren esta documentación, la lista de atajos de teclado y **Reportar un error**, que prepara un informe en GitHub con el programa del editor. Al tocar la versión se ven las [notas de versión](../changelog).

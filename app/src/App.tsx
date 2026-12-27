@@ -312,8 +312,8 @@ const MobileLayout = memo(({ phone }: { phone: PhoneMode }) => {
           </TabsList>
         </div>
 
-        {/* Al ejecutar, el lugar del pie es para el simulador */}
-        {!landscape && tab !== "computer" && (
+        {/* Documentación y créditos solo en Configuración: el resto es para el programa */}
+        {!landscape && tab === "settings" && (
           <div className="shrink-0 group-data-[typing=true]/app:hidden">
             <Footer data-testid="footer" />
           </div>
