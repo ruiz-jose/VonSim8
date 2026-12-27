@@ -4,7 +4,18 @@ VonSim8 funciona en el navegador, sin instalar nada: <%SITE_URL%>. En la computa
 
 ![VonSim8 en la computadora, con el ejemplo del semáforo en marcha](/images/simulador-compu.png)
 
-Si es la primera vez, abrí el **Centro de aprendizaje** (el botón **Aprender**, con un birrete, arriba a la derecha), pestaña **Ayuda**, y elegí **Primeros pasos**: es una guía que ejecuta un programa corto con vos.
+## Tu primer ciclo
+
+La primera vez que se abre el simulador aparece un solo botón, **Empezar**. Abre un recorrido de unos 10 minutos, pensado para el celular, que muestra qué hace la CPU con `MOV AL, 5` y `ADD AL, 3`. Cada registro se presenta recién cuando hace falta. Al final hay que predecir tres pasos y completar una tabla corta, y el simulador sugiere la próxima misión.
+
+- **Para saltearlo**: tocá **Ir directo al simulador**. No vuelve a aparecer.
+- **Para seguir después**: si se cierra a la mitad, retoma donde había quedado.
+- **Para repetirlo**: está en el **Centro de aprendizaje** (el birrete de arriba a la derecha), pestaña **Tutoriales**.
+- **Para la clase**: el enlace <%SITE_URL%#g=primer-ciclo> lo abre siempre, también a quienes ya usaron el simulador.
+
+El recorrido no toca el programa del editor.
+
+Para aprender a usar los botones, abrí el **Centro de aprendizaje**, pestaña **Ayuda**, y elegí **Primeros pasos**: es una guía que ejecuta un programa corto con vos.
 
 ## Escribir un programa
 

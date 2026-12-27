@@ -8,17 +8,22 @@ import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
  * - `#m=suma`   una misión, por su id
  * - `#e=x.asm`  un ejemplo del simulador, por su nombre de archivo
  * - `#p=...`    un programa, comprimido con deflate y en base64url
+ * - `#g=primer-ciclo`  el recorrido inicial, «Tu primer ciclo»
  *
  * Con `&s=nasm` se indica que está en sintaxis NASM (sin eso, es MASM). Los
  * enlaces quedan guardados en apuntes y grupos: no cambiar lo que ya se publicó.
  */
-export type Shared = { syntax: Syntax; type: "mission" | "example" | "program"; value: string };
+export type Shared = {
+  syntax: Syntax;
+  type: "mission" | "example" | "program" | "guide";
+  value: string;
+};
 
 /** Límites para no trabar el celular con un enlace roto o armado a mano. */
 const MAX_HASH = 20_000;
 const MAX_PROGRAM = 100_000;
 
-const KEYS = { mission: "m", example: "e", program: "p" } as const;
+const KEYS = { mission: "m", example: "e", program: "p", guide: "g" } as const;
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -50,7 +55,7 @@ export function sharedUrl(shared: Shared): string {
  */
 export function decodeShared(hash: string): Shared | "invalid" | null {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
-  const type = (["mission", "example", "program"] as const).find(t => params.has(KEYS[t]));
+  const type = (["mission", "example", "program", "guide"] as const).find(t => params.has(KEYS[t]));
   if (!type) return null;
   if (hash.length > MAX_HASH) return "invalid";
 

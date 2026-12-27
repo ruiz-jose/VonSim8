@@ -18,6 +18,7 @@ import { cycleAtom } from "@/computer/cpu/state";
 import { KeyboardPopup } from "@/computer/keyboard/KeyboardPopup";
 import { StepView } from "@/computer/steps/StepView";
 import { Editor } from "@/editor";
+import { FirstCycle } from "@/first-cycle/FirstCycle";
 import { useOnScreenKeyboard } from "@/hooks/useOnScreenKeyboard";
 import { type PhoneMode, usePhone } from "@/hooks/usePhone";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
@@ -70,6 +71,7 @@ const App = memo(() => {
       <InlineNotificationProvider />
       <SharedLinkOpener />
       <TraceHost />
+      <FirstCycle />
       {/* En el celular el popup se ve desde cualquier pestaña */}
       {isMobile && <KeyboardPopup className="fixed inset-x-2 bottom-2 z-50" />}
     </div>
