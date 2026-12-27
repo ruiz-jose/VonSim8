@@ -59,7 +59,8 @@ export type MissionLevel =
   | "interrupciones"
   | "errores"
   | "dibujo"
-  | "binario";
+  | "binario"
+  | "seguimiento";
 
 export type Mission = {
   id: string;
@@ -79,6 +80,11 @@ export type Mission = {
   requires?: string[];
   /** Solo se cambian los datos: las instrucciones tienen que quedar como en el código inicial. */
   keepCode?: boolean;
+  /**
+   * Se cumple completando la tabla de seguimiento del código inicial, no
+   * escribiendo un programa. "sin-pasos" esconde la operación de cada paso.
+   */
+  trace?: "con-pasos" | "sin-pasos";
   /** Variables de entrada que son texto: se muestran entre comillas. */
   textInputs?: string[];
   /** Juegos de datos con los que se prueba el programa. */

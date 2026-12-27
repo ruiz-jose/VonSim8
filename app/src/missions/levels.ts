@@ -124,6 +124,18 @@ export const levels: LevelInfo[] = [
       bar: "bg-teal-500",
     },
   },
+  {
+    id: "seguimiento",
+    title: "Seguimiento",
+    topics: "IP, MAR, MBR e IR en cada paso del ciclo",
+    badge: "Seguidor del ciclo",
+    icon: "icon-[lucide--table-2]",
+    colors: {
+      earned: "border-indigo-400 bg-indigo-500/25",
+      text: "text-indigo-400",
+      bar: "bg-indigo-500",
+    },
+  },
 ];
 
 export function findLevel(id: MissionLevel): LevelInfo {

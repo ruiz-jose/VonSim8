@@ -4,7 +4,7 @@ El **Centro de aprendizaje** se abre con el botón **Aprender**, el birrete de a
 
 ## Misiones
 
-Una misión es un ejercicio que el simulador corrige solo. Están repartidas en ocho niveles:
+Una misión es un ejercicio que el simulador corrige solo. Están repartidas en nueve niveles:
 
 | Nivel          | Temas                                 | Insignia             |
 | :------------- | :------------------------------------ | :------------------- |
@@ -16,6 +16,7 @@ Una misión es un ejercicio que el simulador corrige solo. Están repartidas en 
 | Errores        | Programas con un error para corregir  | Detective de errores |
 | Dibujo         | Bits, colores y pantalla de píxeles   | Artista de píxeles   |
 | Binario        | Bytes de instrucciones, flags, saltos | Lector de bytes      |
+| Seguimiento    | `IP`, `MAR`, `MBR` e `IR` paso a paso | Seguidor del ciclo   |
 
 1. Elegí una misión. La consigna aparece arriba del editor.
 2. Escribí el programa. Si te trabás, tocá **Pista**.
@@ -64,11 +65,36 @@ El nivel **Binario** trabaja el [formato de las instrucciones](../encoding/encod
 | Dos positivos dan negativo | Flags `O` y `S`                          |
 | ¿Salta o no salta?         | Saltos condicionales                     |
 
+### Seguimiento
+
+En el nivel **Seguimiento** no se escribe ningún programa: se completa una [tabla de seguimiento](#tabla-de-seguimiento) con lo que pasa en cada paso del [ciclo de instrucción](../instructioncycle/). Tocá **Completar la tabla** para abrirla. La misión se cumple al terminarla sin usar **Ver la respuesta**.
+
+| Misión                       | Tema                                           |
+| :--------------------------- | :--------------------------------------------- |
+| El dato va en la instrucción | Búsqueda, dato inmediato y copia de registros  |
+| Ir a buscar una variable     | Dirección y dato: tres lecturas de la memoria  |
+| Guardar en la memoria        | Escribir una variable                          |
+| La dirección está en BL      | Modo indirecto                                 |
+| El salto cambia IP           | Salto condicional                              |
+| Sin ver los pasos            | La misma tabla, sin la operación de cada paso  |
+
 ### Avance
 
 Los niveles no están bloqueados: se puede empezar por cualquiera. Lo que escribas en una misión queda guardado, y al salir vuelve el programa que tenías antes.
 
 Para dar una misión como tarea, abrila y [compartila](./share) con un código QR.
+
+## Tabla de seguimiento
+
+Además de las misiones, la tabla se puede completar con cualquier programa: es la que se hace en papel, pero el simulador la corrige. En la computadora se abre con **Completar la tabla de seguimiento**, abajo del panel **Ciclo de instrucción**. En el celular, con el botón del mismo nombre, al final de **Paso a paso**.
+
+1. Arriba se ve la memoria del programa: la dirección, la instrucción o la variable, y sus bytes. Debajo están los demás registros que usa el programa, que se completan solos.
+2. En cada paso, tocá los registros que cambian (`IP`, `MAR`, `MBR` o `IR`) y escribí el valor nuevo en hexadecimal. Los que no cambian se dejan como están. Si no cambia ninguno, tocá **Ninguno cambia**.
+3. Tocá **Comprobar**. Si hay un error, la celda queda marcada y aparece una explicación del paso, sin el valor. Después de dos intentos se puede pedir **Ver la respuesta**.
+
+Al final dice cuántos pasos salieron bien en el primer intento. Si cerrás la tabla, al volver a abrirla con el mismo programa sigue donde quedó.
+
+La tabla llega hasta `HLT` o hasta 60 pasos, y se detiene antes de `IN`, `INT` y otras instrucciones que dependen de dispositivos o interrupciones.
 
 ## Tutoriales
 

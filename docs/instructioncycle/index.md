@@ -16,7 +16,7 @@ El ciclo se divide en dos etapas principales: **búsqueda (fetch)** y **ejecuci�
 
 El [ciclo completo](./instructioncycle) detalla los pasos de cada instrucción.
 
-En el simulador, el panel **Ciclo de instrucción** muestra y explica cada paso mientras el programa corre. Con el botón **Practicar**, pregunta qué hizo la CPU antes de mostrarlo.
+En el simulador, el panel **Ciclo de instrucción** muestra y explica cada paso mientras el programa corre. Con el botón **Practicar**, pregunta qué hizo la CPU antes de mostrarlo. Con la [tabla de seguimiento](../simulator/missions#tabla-de-seguimiento) se anota cómo quedan los registros después de cada paso.
 
 
 
