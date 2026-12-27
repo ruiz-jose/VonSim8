@@ -1,6 +1,6 @@
 # Usar en el celular
 
-VonSim8 se puede usar entero desde el celular. Abajo hay tres pestañas: **Editor**, **Ejecutar** y **Configuración**. Los [ejemplos](./index#escribir-un-programa), las [misiones](./missions) y el botón para [compartir](./share) están en la barra del editor, igual que en la computadora.
+VonSim8 se puede usar entero desde el celular. Abajo hay tres pestañas: **Editor**, **Ejecutar** y **Configuración**. Los [ejemplos](./index#escribir-un-programa) y las [misiones](./missions) están en la barra del editor. En **Más** están [compartir](./share), guardar en un archivo y el tamaño de la letra. El modo claro está en **Configuración**.
 
 ## Escribir
 

@@ -60,11 +60,7 @@ export function DeviceSettings() {
 
   return (
     <div className="m-4" data-testid="device-settings">
-      <p className="flex items-center gap-2 font-medium">
-        <span className="icon-[lucide--monitor-smartphone] size-6" />
-        {translate("settings.devices.label")}
-      </p>
-      <p className="mt-1 text-xs text-stone-400">
+      <p className="text-xs text-stone-400">
         {translate("settings.devices.description")}
         {!stopped && ` ${translate("settings.devices.stopFirst")}`}
       </p>

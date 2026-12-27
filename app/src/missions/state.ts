@@ -13,6 +13,9 @@ export const activeMissionIdAtom = atomWithStorage<string | null>("vonsim8-missi
 /** Misiones cumplidas al menos una vez. */
 export const completedMissionsAtom = atomWithStorage<string[]>("vonsim8-missions-done", []);
 
+/** El alumno pidió ver todos los niveles del mapa, no solo los de su etapa. */
+export const showAllLevelsAtom = atomWithStorage("vonsim8-all-levels", false);
+
 /** Último resultado de "Verificar" para la misión abierta. */
 export const missionResultAtom = atom(null as MissionResult | null);
 

@@ -23,11 +23,24 @@ export type LevelInfo = {
 };
 
 /**
- * Mapa de niveles: los temas en el orden en que se dan en la materia. Los
+ * Mapa de niveles: los temas en el orden en que se dan en la materia, de a tres
+ * por etapa (ver `stages`). Los
  * colores siguen la paleta de la memoria (datos verde, código azul, pila
  * amarillo, E/S fucsia).
  */
 export const levels: LevelInfo[] = [
+  {
+    id: "seguimiento",
+    title: "Seguimiento",
+    topics: "IP, MAR, MBR e IR en cada paso del ciclo",
+    badge: "Seguidor del ciclo",
+    icon: "icon-[lucide--table-2]",
+    colors: {
+      earned: "border-indigo-400 bg-indigo-500/25",
+      text: "text-indigo-400",
+      bar: "bg-indigo-500",
+    },
+  },
   {
     id: "registros",
     title: "Registros",
@@ -53,6 +66,18 @@ export const levels: LevelInfo[] = [
     },
   },
   {
+    id: "binario",
+    title: "Binario",
+    topics: "Bytes de las instrucciones, flags y saltos",
+    badge: "Lector de bytes",
+    icon: "icon-[lucide--binary]",
+    colors: {
+      earned: "border-teal-400 bg-teal-500/25",
+      text: "text-teal-400",
+      bar: "bg-teal-500",
+    },
+  },
+  {
     id: "saltos",
     title: "Saltos",
     topics: "CMP, saltos condicionales y bucles",
@@ -62,6 +87,18 @@ export const levels: LevelInfo[] = [
       earned: "border-blue-400 bg-blue-500/25",
       text: "text-blue-400",
       bar: "bg-blue-500",
+    },
+  },
+  {
+    id: "dibujo",
+    title: "Dibujo",
+    topics: "Bits, colores y la pantalla de píxeles",
+    badge: "Artista de píxeles",
+    icon: "icon-[lucide--grid-3x3]",
+    colors: {
+      earned: "border-rose-400 bg-rose-500/25",
+      text: "text-rose-400",
+      bar: "bg-rose-500",
     },
   },
   {
@@ -100,43 +137,40 @@ export const levels: LevelInfo[] = [
       bar: "bg-orange-500",
     },
   },
-  {
-    id: "dibujo",
-    title: "Dibujo",
-    topics: "Bits, colores y la pantalla de píxeles",
-    badge: "Artista de píxeles",
-    icon: "icon-[lucide--grid-3x3]",
-    colors: {
-      earned: "border-rose-400 bg-rose-500/25",
-      text: "text-rose-400",
-      bar: "bg-rose-500",
-    },
-  },
-  {
-    id: "binario",
-    title: "Binario",
-    topics: "Bytes de las instrucciones, flags y saltos",
-    badge: "Lector de bytes",
-    icon: "icon-[lucide--binary]",
-    colors: {
-      earned: "border-teal-400 bg-teal-500/25",
-      text: "text-teal-400",
-      bar: "bg-teal-500",
-    },
-  },
-  {
-    id: "seguimiento",
-    title: "Seguimiento",
-    topics: "IP, MAR, MBR e IR en cada paso del ciclo",
-    badge: "Seguidor del ciclo",
-    icon: "icon-[lucide--table-2]",
-    colors: {
-      earned: "border-indigo-400 bg-indigo-500/25",
-      text: "text-indigo-400",
-      bar: "bg-indigo-500",
-    },
-  },
 ];
+
+/**
+ * Etapas del mapa: a quien recién empieza se le muestra solo la primera, y las
+ * demás aparecen al avanzar o al pedirlas. Ningún nivel queda bloqueado.
+ */
+export const stages: { title: string; levels: MissionLevel[] }[] = [
+  { title: "Para empezar", levels: ["seguimiento", "registros", "memoria"] },
+  { title: "Para seguir", levels: ["binario", "saltos", "dibujo"] },
+  { title: "Más adelante", levels: ["pila", "interrupciones", "errores"] },
+];
+
+/**
+ * Cuántas etapas mostrar: hasta la más avanzada que el alumno ya tocó (tiene
+ * misiones cumplidas o abrió una), y la siguiente si completó las anteriores.
+ */
+export function stagesInUse(progress: LevelProgress[], active?: MissionLevel): number {
+  const levelsOf = (stage: (typeof stages)[number]) =>
+    progress.filter(p => stage.levels.includes(p.level.id));
+  const unfinished = stages.findIndex(stage => !levelsOf(stage).every(p => p.earned));
+  const touched = stages.map(stage =>
+    levelsOf(stage).some(p => p.done > 0 || p.level.id === active),
+  );
+  return Math.max(
+    unfinished === -1 ? stages.length : unfinished + 1,
+    touched.lastIndexOf(true) + 1,
+  );
+}
+
+/** Misión para seguir: la primera sin cumplir. */
+export function suggestedMission(completed: unknown): Mission | null {
+  const done = validDone(completed);
+  return missions.find(mission => !done.includes(mission.id)) ?? null;
+}
 
 export function findLevel(id: MissionLevel): LevelInfo {
   return levels.find(l => l.id === id) ?? levels[0];

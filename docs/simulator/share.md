@@ -1,6 +1,6 @@
 # Compartir programas
 
-El botón **Compartir**, en la barra del editor, muestra un código QR con lo que está en el editor. Sirve para proyectarlo en clase: cada alumno lo escanea con la cámara y se le abre lo mismo en su celular. También se puede **copiar el enlace** y mandarlo por el grupo.
+El botón **Compartir**, en la barra del editor (en el celular, dentro de **Más**), muestra un código QR con lo que está en el editor. Sirve para proyectarlo en clase: cada alumno lo escanea con la cámara y se le abre lo mismo en su celular. También se puede **copiar el enlace** y mandarlo por el grupo.
 
 Se puede compartir:
 

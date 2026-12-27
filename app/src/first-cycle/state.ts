@@ -1,9 +1,6 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-import { validDone } from "@/missions/levels";
-import { missions } from "@/missions/missions";
-import type { Mission } from "@/missions/types";
 import { decodeShared } from "@/share/link";
 
 /** Nombre del recorrido en los enlaces (`#g=primer-ciclo`): no cambiarlo. */
@@ -67,11 +64,4 @@ export function resumeScreen(progress: unknown, total: number): number {
   const { screen, status } = (progress ?? {}) as Partial<FirstCycleProgress>;
   if (status === "done" || !Number.isInteger(screen)) return 0;
   return screen > 0 && screen < total ? screen : 0;
-}
-
-/** Misión para seguir: la primera sin cumplir, empezando por las del ciclo. */
-export function suggestedMission(completed: unknown): Mission | null {
-  const done = validDone(completed);
-  const pending = missions.filter(mission => !done.includes(mission.id));
-  return pending.find(mission => mission.level === "seguimiento") ?? pending[0] ?? null;
 }

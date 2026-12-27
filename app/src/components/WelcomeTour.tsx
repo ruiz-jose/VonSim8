@@ -95,7 +95,7 @@ const tourSteps: TourStep[] = [
     target: "settings-button",
     title: "Botón de Configuración",
     content:
-      "Haz clic en este engranaje para acceder a las configuraciones avanzadas. Aquí podrás ajustar la velocidad de simulación, cambiar el tema visual, seleccionar el idioma y personalizar atajos de teclado.",
+      "Haz clic en este engranaje para cambiar el modo claro, las animaciones y la velocidad de la simulación.",
     icon: "icon-[lucide--settings]",
     position: "bottom",
   },
@@ -104,7 +104,7 @@ const tourSteps: TourStep[] = [
     target: "panel-settings",
     title: "Panel de Configuración",
     content:
-      "En este panel encontrarás todas las opciones de configuración organizadas por categorías: simulación, interfaz, idioma y atajos de teclado. Los cambios se aplican automáticamente.",
+      "Arriba está lo que más se usa. Lo demás está agrupado: qué se muestra, dispositivos y más opciones. Toca un grupo para abrirlo. Los cambios se aplican automáticamente.",
     icon: "icon-[lucide--settings]",
     position: "left",
   },
