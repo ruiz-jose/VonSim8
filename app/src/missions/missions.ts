@@ -420,4 +420,199 @@ rutina: ; completá acá
       "MOV BL, 3 · MOV [BL], rutina · INT 3. En la rutina: MOV CL, N · ADD CL, CL.",
     ],
   },
+  // «Encontrá el error»: programas completos con un solo error. No usan INC ni
+  // DEC, y todos se corrigen cambiando una palabra o dos líneas (se resuelven
+  // desde el celular). El código inicial no lleva comentarios que lo delaten.
+  {
+    id: "error-suma",
+    title: "La suma que no suma",
+    level: "errores",
+    statement:
+      "Este programa tendría que dejar en AL la suma de A y B, pero AL termina valiendo B.",
+    starter: `; Encontrá el error: AL tendría que terminar con A + B.
+A DB 5
+B DB 3
+
+MOV AL, A
+MOV AL, B
+HLT`,
+    inputs: { A: 1, B: 1 },
+    cases: [
+      { A: [5], B: [3] },
+      { A: [10], B: [20] },
+      { A: [0], B: [7] },
+      { A: [100], B: [27] },
+    ],
+    expected: d => ({ registers: { AL: first(d.A) + first(d.B) } }),
+    hints: [
+      "Ejecutalo paso a paso y mirá AL después de cada instrucción. ¿En cuál se pierde el valor de A?",
+      "MOV reemplaza lo que había en el registro. ¿Qué instrucción suma?",
+    ],
+    bug: "El segundo MOV reemplazaba el valor de A en vez de sumarle B. Para sumar va ADD AL, B.",
+  },
+  {
+    id: "error-resta",
+    title: "El resultado perdido",
+    level: "errores",
+    statement:
+      "Este programa tendría que guardar A − B en la variable RES, pero RES sigue valiendo 0.",
+    starter: `; Encontrá el error: RES tendría que terminar con A - B.
+A   DB 9
+B   DB 4
+RES DB 0
+
+MOV AL, A
+SUB AL, B
+MOV AL, RES
+HLT`,
+    inputs: { A: 1, B: 1 },
+    outputs: ["RES"],
+    cases: [
+      { A: [9], B: [4] },
+      { A: [50], B: [8] },
+      { A: [7], B: [7] },
+      { A: [200], B: [55] },
+    ],
+    expected: d => ({ memory: { RES: first(d.A) - first(d.B) } }),
+    hints: [
+      "La resta da bien. Mirá en la última instrucción MOV si la memoria se lee o se escribe.",
+      "En MOV, el primer operando es el destino y el segundo es el origen.",
+    ],
+    bug: "Los operandos estaban al revés: el programa copiaba RES en AL y borraba el resultado. El destino va primero: MOV RES, AL.",
+  },
+  {
+    id: "error-mayor",
+    title: "El salto al revés",
+    level: "errores",
+    statement:
+      "Este programa tendría que guardar en MAX el mayor entre A y B, pero guarda el menor.",
+    starter: `; Encontrá el error: MAX tendría que terminar con el mayor.
+A   DB 3
+B   DB 8
+MAX DB 0
+
+        MOV AL, A
+        CMP AL, B
+        JNC EsB
+        JMP Fin
+EsB:    MOV AL, B
+Fin:    MOV MAX, AL
+        HLT`,
+    inputs: { A: 1, B: 1 },
+    outputs: ["MAX"],
+    cases: [
+      { A: [3], B: [8] },
+      { A: [8], B: [3] },
+      { A: [5], B: [5] },
+      { A: [200], B: [100] },
+    ],
+    expected: d => ({ memory: { MAX: Math.max(first(d.A), first(d.B)) } }),
+    hints: [
+      "Mirá el flag C después de CMP y fijate si el salto se cumple. ¿Tendría que saltar con esos valores?",
+      "CMP AL, B prende el flag C cuando AL es menor que B. JNC salta cuando C está apagado.",
+    ],
+    bug: "El salto usaba la condición contraria. Hay que ir a EsB cuando A es menor que B, o sea con el flag C prendido: JC EsB.",
+  },
+  {
+    id: "error-bucle",
+    title: "El bucle que no termina",
+    level: "errores",
+    statement:
+      "Este programa tendría que sumar los 4 valores de TABLA y guardar el total en SUMA, pero no termina nunca.",
+    starter: `; Encontrá el error: SUMA tendría que terminar con el total.
+TABLA DB 2, 4, 6, 8
+SUMA  DB 0
+
+        MOV AL, 0
+        MOV BL, OFFSET TABLA
+Inicio: MOV CL, 4
+Bucle:  ADD AL, [BL]
+        ADD BL, 1
+        SUB CL, 1
+        JNZ Inicio
+        MOV SUMA, AL
+        HLT`,
+    inputs: { TABLA: 4 },
+    outputs: ["SUMA"],
+    cases: [
+      { TABLA: [2, 4, 6, 8] },
+      { TABLA: [1, 1, 1, 1] },
+      { TABLA: [0, 0, 0, 0] },
+      { TABLA: [50, 40, 30, 20] },
+    ],
+    expected: d => ({ memory: { SUMA: (d.TABLA ?? []).reduce((a, b) => a + b, 0) } }),
+    hints: [
+      "CL cuenta las vueltas que faltan. Ejecutá dos vueltas paso a paso y mirá cuánto vale CL en cada una.",
+      "Al saltar a Inicio, CL vuelve a valer 4. ¿A qué etiqueta tendría que saltar?",
+    ],
+    bug: "JNZ volvía a Inicio, donde CL se carga otra vez con 4, así que nunca llegaba a 0. Tiene que volver a donde empieza la vuelta: JNZ Bucle.",
+  },
+  {
+    id: "error-pila",
+    title: "La pila desordenada",
+    level: "errores",
+    statement:
+      "Este programa guarda A + B en TOTAL y usa la pila para que AL y BL recuperen sus valores. AL tendría que terminar con A y BL con B, pero terminan cambiados.",
+    starter: `; Encontrá el error: al final, AL tendría que valer A y BL, B.
+A     DB 1
+B     DB 2
+TOTAL DB 0
+
+MOV AL, A
+MOV BL, B
+PUSH AL
+PUSH BL
+ADD AL, BL
+MOV BL, OFFSET TOTAL
+MOV [BL], AL
+POP AL
+POP BL
+HLT`,
+    inputs: { A: 1, B: 1 },
+    outputs: ["TOTAL"],
+    requires: ["PUSH", "POP"],
+    cases: [
+      { A: [1], B: [2] },
+      { A: [50], B: [7] },
+      { A: [0], B: [255] },
+    ],
+    expected: d => ({
+      registers: { AL: first(d.A), BL: first(d.B) },
+      memory: { TOTAL: first(d.A) + first(d.B) },
+    }),
+    hints: [
+      "Mirá en qué orden entran los valores a la pila y en qué orden salen.",
+      "El último que entra es el primero que sale. Si BL se guardó último, ¿cuál hay que sacar primero?",
+    ],
+    bug: "La pila devuelve primero lo último que se guardó. Como BL entró último, tiene que salir primero: POP BL y después POP AL.",
+  },
+  {
+    id: "error-mensaje",
+    title: "El mensaje que no aparece",
+    level: "errores",
+    statement:
+      "Este programa tendría que mostrar en la pantalla el texto de MSG, pero no aparece ninguna de sus letras.",
+    starter: `; Encontrá el error: la pantalla tendría que mostrar MSG.
+; INT 7 muestra AL caracteres a partir de la dirección que hay en BL.
+MSG DB "Hola!"
+
+MOV BL, MSG
+MOV AL, 5
+INT 7
+HLT`,
+    inputs: { MSG: 5 },
+    textInputs: ["MSG"],
+    requires: ["INT"],
+    cases: [
+      { MSG: [..."Hola!"].map(c => c.charCodeAt(0)) },
+      { MSG: [..."Chau."].map(c => c.charCodeAt(0)) },
+      { MSG: [..."12345"].map(c => c.charCodeAt(0)) },
+    ],
+    expected: d => ({ screen: String.fromCharCode(...(d.MSG ?? [])) }),
+    hints: [
+      "Mirá cuánto vale BL antes de INT 7 y buscá esa celda en la memoria. ¿Está ahí el texto?",
+      "BL quedó con la primera letra (48h es la H), no con el lugar donde está. ¿Cómo se escribe la dirección de una variable?",
+    ],
+    bug: "MOV BL, MSG copiaba la primera letra del texto, y INT 7 necesita la dirección donde empieza: MOV BL, OFFSET MSG.",
+  },
 ];

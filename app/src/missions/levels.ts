@@ -88,6 +88,18 @@ export const levels: LevelInfo[] = [
       bar: "bg-fuchsia-500",
     },
   },
+  {
+    id: "errores",
+    title: "Errores",
+    topics: "Encontrá el error y corregilo",
+    badge: "Detective de errores",
+    icon: "icon-[lucide--bug]",
+    colors: {
+      earned: "border-orange-400 bg-orange-500/25",
+      text: "text-orange-400",
+      bar: "bg-orange-500",
+    },
+  },
 ];
 
 export function findLevel(id: MissionLevel): LevelInfo {

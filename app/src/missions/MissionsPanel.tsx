@@ -88,8 +88,8 @@ export function MissionsPanel({ onChosen }: { onChosen: () => void }) {
     <div>
       <div className="flex items-start gap-2 px-4 pt-3">
         <p className="flex-1 text-xs text-stone-400">
-          Elegí un reto, escribí el programa y tocá <strong>Verificar</strong>. Cumplí todas las
-          misiones de un nivel para ganar su insignia.
+          Elegí un reto, escribí o corregí el programa y tocá <strong>Verificar</strong>. Cumplí
+          todas las misiones de un nivel para ganar su insignia.
         </p>
         <span className="shrink-0 text-xs text-stone-400">
           {earned}/{progress.length} insignias
@@ -228,7 +228,7 @@ function LevelMap({
           </button>
           <span
             className={clsx(
-              "mt-1 text-[11px] font-medium",
+              "mt-1 text-[10px] font-medium sm:text-[11px]",
               selected === level.id ? "text-stone-100" : "text-stone-400",
             )}
           >
