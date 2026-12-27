@@ -6,6 +6,7 @@ import { joinSpanish } from "@/computer/simple-view";
 import { showDevicesForProgram, useSimulation } from "@/computer/simulation";
 import { changeSyntax } from "@/editor/change-syntax";
 import { forgetFile } from "@/editor/StatusBar";
+import { FIRST_CYCLE_ID, firstCycleViewAtom } from "@/first-cycle/state";
 import { store } from "@/lib/jotai";
 import { MOBILE_TAB_EVENT } from "@/lib/mobile-tab";
 import { getSyntax, inSyntax } from "@/lib/syntax";
@@ -20,7 +21,7 @@ import {
   programOutsideMission,
 } from "@/missions/state";
 
-import { findExample, isOwnWork, rememberShared } from "./content";
+import { exampleOf, findExample, isOwnWork, rememberShared } from "./content";
 import { Dialog } from "./Dialog";
 import { decodeShared, type Shared } from "./link";
 
@@ -62,6 +63,7 @@ function sharedProgram({ type, value, syntax }: Shared): string | null {
 }
 
 function openProgram(program: string, syntax: Shared["syntax"]) {
+  const example = exampleOf(program, syntax);
   const active = findMission(store.get(activeMissionIdAtom));
   if (active) {
     leaveMissionCode(active.id);
@@ -77,7 +79,7 @@ function openProgram(program: string, syntax: Shared["syntax"]) {
   const extras = showDevicesForProgram(program);
   clearHash();
   toast({
-    title: "Programa compartido abierto",
+    title: example ? `Ejemplo abierto: ${example.nombre}` : "Programa compartido abierto",
     description:
       extras.length > 0
         ? `Usa ${joinSpanish(extras)}, así que ya se muestran en la computadora.`
@@ -132,6 +134,14 @@ export function SharedLinkOpener() {
       const shared = decodeShared(window.location.hash);
       if (shared === null) return;
       if (shared === "invalid") return invalidLink();
+      if (shared.type === "guide") {
+        if (shared.value !== FIRST_CYCLE_ID) return invalidLink();
+        clearHash();
+        store.set(firstCycleViewAtom, "tour");
+        return;
+      }
+      // Lo compartido se abre directo: la bienvenida no lo tapa
+      store.set(firstCycleViewAtom, null);
       window.dispatchEvent(new CustomEvent(MOBILE_TAB_EVENT, { detail: { tab: "editor" } }));
       open(shared);
     };

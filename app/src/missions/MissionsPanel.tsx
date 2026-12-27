@@ -3,6 +3,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
 
 import { barButton } from "@/editor/bar-button";
+import { FirstCycleButton, useFirstCycleDone } from "@/first-cycle/FirstCycleButton";
 import { learningOpenAtom, learningTabAtom } from "@/learning/state";
 import { useSyntax } from "@/lib/settings";
 
@@ -67,6 +68,7 @@ export function MissionsPanel({ onChosen }: { onChosen: () => void }) {
   const done = validDone(completed);
   const progress = levelProgress(completed);
   const earned = progress.filter(p => p.earned).length;
+  const firstCycleDone = useFirstCycleDone();
 
   // Nivel que se muestra al abrir: el de la misión abierta o el primero sin terminar.
   // Después el alumno elige el nivel en el mapa.
@@ -86,6 +88,11 @@ export function MissionsPanel({ onChosen }: { onChosen: () => void }) {
 
   return (
     <div>
+      {!firstCycleDone && (
+        <div className="px-3 pt-3">
+          <FirstCycleButton onOpen={onChosen} />
+        </div>
+      )}
       <div className="flex items-start gap-2 px-4 pt-3">
         <p className="flex-1 text-xs text-stone-400">
           Elegí un reto y seguí la consigna: el simulador lo corrige solo. Cumplí todas las misiones

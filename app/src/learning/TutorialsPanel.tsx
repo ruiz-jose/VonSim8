@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { useAtomValue } from "jotai";
 
 import { AVAILABLE_TUTORIALS } from "@/components/educational/InteractiveTutorial";
+import { FirstCycleButton } from "@/first-cycle/FirstCycleButton";
 
 import { completedTutorialsAtom, validTutorialsDone } from "./state";
 
@@ -11,11 +12,18 @@ export const TUTORIAL_IDS = ["cpu-components", "registers", "memory"] as const;
 export const tutorials = TUTORIAL_IDS.map(id => AVAILABLE_TUTORIALS.find(t => t.id === id)!);
 
 /** Pestaña "Tutoriales" del Centro de aprendizaje: teoría corta con preguntas. */
-export function TutorialsPanel({ onStart }: { onStart: (id: string) => void }) {
+export function TutorialsPanel({
+  onStart,
+  onFirstCycle,
+}: {
+  onStart: (id: string) => void;
+  onFirstCycle: () => void;
+}) {
   const done = validTutorialsDone(useAtomValue(completedTutorialsAtom), TUTORIAL_IDS);
 
   return (
     <div className="p-3">
+      <FirstCycleButton onOpen={onFirstCycle} className="mb-3" />
       <div className="flex items-start gap-2 px-1">
         <p className="flex-1 text-xs text-stone-400">
           Repasá la teoría paso a paso y respondé una pregunta al final. Después, practicá con las

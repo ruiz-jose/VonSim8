@@ -124,6 +124,7 @@ export function LearningCenter({
                 className="custom-scrollbar min-h-0 flex-1 overflow-y-auto focus:outline-none"
               >
                 <TutorialsPanel
+                  onFirstCycle={() => setOpen(false)}
                   onStart={id => {
                     setOpen(false);
                     setTutorialId(id);

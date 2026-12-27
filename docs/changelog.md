@@ -2,6 +2,7 @@
 
 ### 27 de diciembre de 2026
 
+- Nuevo recorrido inicial, [«Tu primer ciclo»](./simulator/#tu-primer-ciclo): quien entra por primera vez ve un solo botón, **Empezar**, y descubre de a poco la memoria, `IP`, `MAR`, `MBR`, `IR`, `AL` y la ALU. Al terminar, el simulador sugiere la próxima misión. Se puede saltear y repetir, y tiene su propio enlace para la clase.
 - Nueva [tabla de seguimiento](./simulator/missions#tabla-de-seguimiento) para completar: en cada paso del ciclo se anota cuánto valen `IP`, `MAR`, `MBR` e `IR`, y el simulador marca los errores. Funciona con cualquier programa y tiene su propio nivel de misiones, [«Seguimiento»](./simulator/missions#seguimiento), con seis programas cortos.
 - Dos niveles nuevos de misiones, con seis cada uno. En [«Dibujo»](./simulator/missions#dibujo) se practica binario en la pantalla de píxeles, con la figura a la vista, y el dibujo propio se comparte con un código QR. En [«Binario»](./simulator/missions#binario) se arman y se leen los bytes de las instrucciones, y se trabaja con los flags y los saltos.
 - Nuevo nivel de [misiones «Encontrá el error»](./simulator/missions#encontra-el-error): seis programas cortos que fallan, para recorrer paso a paso y corregir. Tiene su propia insignia.
