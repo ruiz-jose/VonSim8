@@ -5,7 +5,7 @@ import { Provider } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { messageHistoryAtom } from "@/computer/cpu/state";
-import { programAddressesAtom } from "@/computer/memory/state";
+import { dataAddressesAtom, programAddressesAtom } from "@/computer/memory/state";
 import { store } from "@/lib/jotai";
 
 import { StepView } from "./StepView";
@@ -26,6 +26,7 @@ describe("StepView", () => {
   afterEach(() => {
     store.set(messageHistoryAtom, []);
     store.set(programAddressesAtom, []);
+    store.set(dataAddressesAtom, []);
   });
 
   it("antes de ejecutar invita a tocar el botón de avanzar", () => {
@@ -65,5 +66,30 @@ describe("StepView", () => {
     expect(cells()).toHaveLength(24);
     fireEvent.click(screen.getByRole("button", { name: /ver toda/i }));
     expect(cells()).toHaveLength(256);
+  });
+
+  it("los dispositivos que se miran o se tocan van antes que la CPU", () => {
+    renderView();
+    const order = document.querySelectorAll(
+      "[data-testid=step-devices], [data-testid=cpu-component], [data-testid=memory-component], [data-testid=step-modules]",
+    );
+    expect([...order].map(e => e.getAttribute("data-testid"))).toEqual([
+      "step-devices",
+      "cpu-component",
+      "memory-component",
+      "step-modules",
+    ]);
+  });
+
+  it("al terminar muestra las variables que cambiaron", () => {
+    renderView();
+    act(() => {
+      // La memoria está en cero: "z" empezó valiendo 5 y terminó en 0
+      store.set(dataAddressesAtom, [{ address: 9, label: "z", length: "", value: 5 }]);
+      store.set(messageHistoryAtom, [
+        { cycle: 4, stage: "Ejecución", action: "Detenido", instruction: "HLT" },
+      ]);
+    });
+    expect(screen.getByTestId("program-result")).toHaveTextContent("z: 05h → 00h");
   });
 });

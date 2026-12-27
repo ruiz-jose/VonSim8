@@ -2,6 +2,7 @@ import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useState } from "react";
 import { useKey } from "react-use";
 
+import { messageHistoryAtom } from "@/computer/cpu/state";
 import { stepBackPositionAtom, useSimulation } from "@/computer/simulation";
 import { programModifiedAtom } from "@/editor/state";
 
@@ -103,6 +104,11 @@ export function useRunControls() {
     [stepBack],
   );
 
+  // El programa llegó a HLT y sus últimos pasos siguen a la vista. Si el alumno
+  // ya cambió el programa, lo que sigue es ejecutar el nuevo.
+  const hasSteps = useAtomValue(messageHistoryAtom).length > 0;
+  const finished = status.type === "stopped" && hasSteps && !programModified;
+
   const handlePause = useCallback(() => {
     if (status.type === "running") {
       dispatch("cpu.stop", false); // pausar
@@ -154,6 +160,7 @@ export function useRunControls() {
     activeRunMode: status.type === "running" ? activeRunMode : null,
     canStepBack,
     canReset: status.type === "paused",
+    finished,
     stepBack,
     runCycle,
     runPhase,

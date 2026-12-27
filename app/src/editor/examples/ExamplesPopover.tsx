@@ -3,6 +3,7 @@ import { useAtom } from "jotai";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
+import { usePhone } from "@/hooks/usePhone";
 
 import { barButton } from "../bar-button";
 import { type Ejemplo, type GrupoEjemplos, gruposEjemplos, numeroEjemplo } from "./groups";
@@ -68,6 +69,7 @@ export function ExamplesPanel({ onOpenExample, onOpenFile }: Props) {
   const [storedOpened, setStoredOpened] = useAtom(openedExamplesAtom);
   const [query, setQuery] = useState("");
   const opened = validOpened(storedOpened);
+  const phone = usePhone() !== null;
   const last = opened.at(-1);
 
   // Se abre en el tema del último ejemplo que usó el alumno, o en el primero
@@ -148,7 +150,9 @@ export function ExamplesPanel({ onOpenExample, onOpenFile }: Props) {
             <span className="icon-[lucide--laptop] size-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-stone-100">Abrir desde mi PC</span>
+            <span className="block text-sm font-medium text-stone-100">
+              {phone ? "Abrir un archivo" : "Abrir desde mi PC"}
+            </span>
             <span className="block text-xs text-stone-400">Archivos .asm, .txt o .vonsim</span>
           </span>
         </button>

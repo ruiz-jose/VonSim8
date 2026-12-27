@@ -10,7 +10,7 @@ export const ejemplos = [
     contenido: `; Ejemplo guiado: el ciclo de instrucción paso a paso
 ;
 ; Cómo usarlo:
-;  - Presioná F7 para avanzar UN ciclo y mirá el panel "Ciclo de instrucción".
+;  - Tocá «Ciclo» (en el celular, «Siguiente paso») para avanzar UN ciclo.
 ;  - Cada paso muestra qué registro cambia y por qué.
 ;  - Lo que cambió en el último paso queda marcado: registros en ámbar,
 ;    celdas de memoria en celeste.
@@ -51,7 +51,7 @@ HLT`,
 ; La ALU no suma dos celdas de memoria entre sí: primero hay que traer
 ; un dato a un registro (AL), sumarle el otro y guardar el resultado.
 ;
-; Presioná F8 para avanzar de a una instrucción y mirá:
+; Tocá «Instrucción» para avanzar de a una y mirá:
 ; - el registro AL: primero vale 3 y después 5;
 ; - la celda "z" de la memoria: al final cambia de 0 a 5.
 
@@ -74,7 +74,7 @@ HLT             ; fin del programa`,
 ; ¿Cómo sabe la CPU si son iguales? Los resta: si x - y da 0, son iguales
 ; y el flag Z queda en 1. JZ salta solamente cuando Z = 1.
 ;
-; Presioná F8 y mirá el flag Z después de SUB: como 1 - 2 no da 0,
+; Tocá «Instrucción» y mirá el flag Z después de SUB: como 1 - 2 no da 0,
 ; Z = 0, JZ no salta y no se suma nada.
 ; Probá cambiar "y" a 1: ahora Z = 1, JZ salta a EsIgual e "y" pasa a valer 2.
 
@@ -101,7 +101,7 @@ Fin:     HLT`,
 ; Por eso, después de CMP, JC significa "saltar si es menor"
 ; (para números sin signo).
 ;
-; Presioná F8 y mirá el flag C después de CMP: 2 es menor que 3, así que
+; Tocá «Instrucción» y mirá el flag C después de CMP: 2 es menor que 3, así que
 ; C = 1, JC salta a EsMenor y z queda en 5.
 ; Probá cambiar "x" a 4: C = 0, JC no salta y z sigue en 0.
 
@@ -128,7 +128,7 @@ Fin:      HLT`,
 ; El bucle tiene tres partes: la condición (CMP y JC), el cuerpo (la suma)
 ; y el JMP que vuelve a la condición. Se repite mientras x sea menor que 10.
 ;
-; Presioná F8 y mirá las celdas "x" y "suma" en cada vuelta.
+; Tocá «Instrucción» y mirá las celdas "x" y "suma" en cada vuelta.
 ; Al final, x vale 10 (0Ah) y suma vale 45 (2Dh).
 
 x     DB 1      ; número que se va a sumar en cada vuelta
@@ -155,7 +155,7 @@ FinBucle:   HLT`,
 ;   BL = dirección del elemento actual    AL  = su valor
 ;   CL = cuántos elementos ya se miraron  max = el mayor hasta ahora
 ;
-; Presioná F8 y mirá la celda "max": cambia a 5 y después a 10 (0Ah).
+; Tocá «Instrucción» y mirá la celda "max": cambia a 5 y después a 10 (0Ah).
 ; Los demás números no son mayores que 10, así que ahí queda.
 
 max     DB 0                              ; el mayor encontrado hasta ahora
@@ -184,7 +184,7 @@ FinBucle:   HLT`,
 ; Antes de llamarlo hay que dejarle dos datos en los registros:
 ;   BL = dirección donde empieza el texto    AL = cantidad de caracteres
 ;
-; Presioná F4 para ejecutarlo y mirá la pantalla.
+; Tocá «Final» para ejecutarlo y mirá la pantalla.
 ; En la memoria, cada letra ocupa una celda con su código ASCII (H = 48h).
 ; Probá cambiar el texto: acordate de cambiar también la cantidad en AL.
 
@@ -204,7 +204,7 @@ HLT`,
 ; al puerto 52h, y la pantalla lo guarda en su memoria y lo dibuja.
 ; INT 7 hace lo mismo con un bucle que ya viene escrito.
 ;
-; Ejecutalo con F8 (de a una instrucción) y seguí el camino de la letra:
+; Ejecutalo con «Instrucción» (de a una) y seguí el camino de la letra:
 ; memoria, AL, puerto 52h y pantalla.
 ; Probá cambiar "Hola" por otra palabra de 4 letras.
 
@@ -227,8 +227,8 @@ enviar: MOV AL, [BL]         ; AL ← una letra de la memoria
 ; El teclado es un módulo de entrada. Cuando se aprieta una tecla, guarda
 ; su código ASCII en el puerto 53h. La CPU lo trae a AL con IN.
 ;
-; Es lo mismo que hace INT 6 por dentro. Presioná F8 para ir de a una
-; instrucción: en IN la CPU espera hasta que aprietes una tecla.
+; Es lo mismo que hace INT 6 por dentro. Tocá «Instrucción» para ir
+; de a una: en IN la CPU espera hasta que aprietes una tecla.
 ; Seguí el camino: teclado, puerto 53h, AL y memoria.
 
 tecla DB 0              ; acá se guarda la tecla
@@ -245,7 +245,7 @@ HLT`,
 ; INT 6 es un servicio del sistema que espera a que se apriete una tecla
 ; y guarda su código ASCII en la dirección de memoria que está en BL.
 ;
-; Presioná F4 para ejecutarlo: el programa queda esperando en INT 6.
+; Tocá «Final» para ejecutarlo: el programa queda esperando en INT 6.
 ; Apretá una tecla en el teclado que se abre y mirá la celda "car":
 ; por ejemplo, con la A mayúscula queda en 41h y con la a minúscula, en 61h.
 
@@ -266,7 +266,7 @@ HLT`,
     contenido: `; Semáforo en el puerto 50h: cada bit prende una luz
 ;   bit 0 = rojo (1)   bit 1 = amarillo (2)   bit 2 = verde (4)
 ; No hace falta configurar nada: OUT 50h, AL cambia las luces al instante.
-; Ejecutalo con F8 (de a una instrucción) y mirá el semáforo.
+; Ejecutalo con «Instrucción» (de a una) y mirá el semáforo.
 
 vueltas DB 2
 
@@ -321,7 +321,7 @@ mostrar: MOV AL, [BL]             ; segmentos del dígito actual
 ; Un número multiplicado por 2 es el mismo número con los bits corridos
 ; un lugar a la izquierda: 0000 0001b, 0000 0010b, 0000 0100b...
 ;
-; Ejecutalo con F8 (de a una instrucción) y mirá el píxel y AL.
+; Ejecutalo con «Instrucción» (de a una) y mirá el píxel y AL.
 ; Probá cambiar: 1 por 3 en AL (dos píxeles juntos) o 73h por otra fila.
 
         MOV AL, 2        ; color: 1 rojo, 2 verde, 4 azul (se pueden sumar)
@@ -341,7 +341,7 @@ mover:  OUT 73h, AL      ; dibuja la fila 3
 ; fila se pone en AL y se manda a su puerto (70h, 71h, 72h...).
 ; Mirá los unos de la columna de números: ya se ve la letra.
 ;
-; Ejecutalo con F8 (de a una instrucción): cada OUT dibuja una fila.
+; Ejecutalo con «Instrucción» (de a una): cada OUT dibuja una fila.
 ; Probá cambiar los unos y ceros para dibujar la inicial de tu nombre.
 
         MOV AL, 6          ; 2 verde + 4 azul = celeste
@@ -374,7 +374,7 @@ mover:  OUT 73h, AL      ; dibuja la fila 3
 ; El puerto cambia en cada vuelta, por eso va en DL: OUT DL, AL escribe
 ; en el puerto que dice DL.
 ;
-; Ejecutalo con F4 y mirá cómo aparece fila por fila.
+; Ejecutalo con «Final» y mirá cómo aparece fila por fila.
 ; Probá cambiar los unos y ceros de la tabla para hacer tu dibujo.
 
 cara    DB 00111100b
@@ -407,7 +407,7 @@ fila:   MOV AL, [BL]     ; lee una fila del dibujo
 ; hace falta dibujar todo de nuevo: alcanza con cambiar las dos filas de
 ; arriba. El corazón crece, se achica, y vuelve a empezar.
 ;
-; Ejecutalo con F4. Para verlo latir más rápido, subí la velocidad o
+; Ejecutalo con «Final». Para verlo latir más rápido, subí la velocidad o
 ; desactivá las animaciones en Configuración.
 ; Probá cambiar la cantidad de latidos o el color.
 
@@ -640,7 +640,7 @@ fin_interrupcion:
     filename: "contador_press.asm",
     contenido: `; Programa: Contador de pulsaciones de cualquier tecla usando interrupciones
 ;
-; Cómo probarlo: ejecutalo con F4 y apretá teclas en el Teclado de la
+; Cómo probarlo: ejecutalo con «Final» y apretá teclas en el Teclado de la
 ; computadora. Cada tecla pide una interrupción por la línea IRQ1 del PIC y
 ; la rutina atenderPress suma 1 a la variable "cantidad" en la memoria.
 

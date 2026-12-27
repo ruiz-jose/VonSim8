@@ -21,9 +21,15 @@ export type ProgramAddress = {
 };
 
 export const programAddressesAtom = atom<ProgramAddress[]>([]);
-export const dataAddressesAtom = atom<{ address: number; label: string | null; length: string }[]>(
-  [],
-);
+export type DataAddress = {
+  address: number;
+  label: string | null;
+  length: string;
+  /** Valor con el que empieza el programa. */
+  value: number;
+};
+
+export const dataAddressesAtom = atom<DataAddress[]>([]);
 
 export const memoryAtom = atom(
   new Array<Byte<8>>(MemoryAddress.MAX_ADDRESS + 1).fill(Byte.zero(8)),

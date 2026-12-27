@@ -1,5 +1,8 @@
 import clsx from "clsx";
 
+import { usePhone } from "@/hooks/usePhone";
+import { useTranslate } from "@/lib/i18n";
+
 import type { PracticeQuestionState, PracticeResult } from "./usePracticeMode";
 
 /**
@@ -9,13 +12,14 @@ import type { PracticeQuestionState, PracticeResult } from "./usePracticeMode";
 export function PracticeQuestion({
   question,
   onChoose,
-  nextButton,
 }: {
   question: PracticeQuestionState;
   onChoose: (option: string) => void;
-  /** Nombre del botón para avanzar, donde no hay teclado (por defecto, la tecla F7). */
-  nextButton?: string;
 }) {
+  const translate = useTranslate();
+  // En el celular no hay tecla F7: se nombra el botón
+  const phone = usePhone() !== null;
+
   return (
     <li
       className="ml-6 list-none rounded-lg border border-amber-300/60 bg-amber-950/30 px-3 py-2"
@@ -48,9 +52,9 @@ export function PracticeQuestion({
       </div>
       {question.chosen && (
         <p className="mt-1.5 text-[11px] text-amber-200">
-          Ahora {nextButton ? "tocá" : "presioná"}{" "}
-          {nextButton ? (
-            <b>{nextButton}</b>
+          Ahora {phone ? "tocá" : "presioná"}{" "}
+          {phone ? (
+            <b>{translate("control.action.next-step")}</b>
           ) : (
             <kbd className="rounded bg-stone-700 px-1 font-mono">F7</kbd>
           )}{" "}

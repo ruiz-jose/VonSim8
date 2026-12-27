@@ -27,6 +27,8 @@ export const english = {
 
   messages: {
     "assemble-error": "Assemble error. Fix the errors and try again.",
+    "assemble-error-line": (line: number) => `Error on line ${line}`,
+    "go-to-line": "Go to line",
     "invalid-action": "Invalid action.",
     "keyboard-input-required": "The program is waiting for a key",
     "keyboard-input-description": "Pick a key.",
@@ -82,6 +84,7 @@ export const english = {
       "space-key": "Space",
       "step-back": "Back",
       "next-step": "Next step",
+      "start-over": "Start over",
       "previous-step": "Back",
       "step-back-hint": "Go back to the previous step to watch it again",
     },
