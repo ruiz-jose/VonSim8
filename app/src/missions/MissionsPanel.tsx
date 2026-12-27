@@ -54,7 +54,7 @@ export function MissionsButton() {
       <span className="editor-bar-label">Misiones</span>
       {/* Antes de cumplir la primera, el total solo asusta */}
       {done.length > 0 && (
-        <span className="editor-bar-count max-[400px]:hidden rounded-full bg-stone-700/80 px-1.5 font-mono text-[10px] text-stone-300">
+        <span className="editor-bar-count rounded-full bg-stone-700/80 px-1.5 font-mono text-[10px] text-stone-300 max-[400px]:hidden">
           {done.length}/{missions.length}
         </span>
       )}
