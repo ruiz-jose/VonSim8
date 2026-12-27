@@ -16,7 +16,7 @@ import { store } from "@/lib/jotai";
 import { getSettings, settingsAtom } from "@/lib/settings";
 import { checkMission } from "@/missions/check";
 import { missions } from "@/missions/missions";
-import { missionHints, missionStatement } from "@/missions/syntax";
+import { missionBug, missionHints, missionStatement } from "@/missions/syntax";
 
 // El setup global simula estos módulos; acá hace falta cambiar la configuración de verdad
 vi.unmock("jotai");
@@ -54,6 +54,7 @@ describe("programas del simulador en NASM", () => {
   it("las misiones no nombran OFFSET y se pueden cumplir en NASM", () => {
     for (const m of missions) {
       expect(missionStatement(m, "nasm"), m.id).not.toMatch(/OFFSET/);
+      expect(missionBug(m, "nasm") ?? "", m.id).not.toMatch(/OFFSET/);
       expect(missionHints(m, "nasm").join("\n"), m.id).not.toMatch(/OFFSET/);
     }
     const suma = missions.find(m => m.id === "suma")!;

@@ -6,6 +6,12 @@ import type { Mission } from "./types";
 export const missionStatement = (mission: Mission, syntax: Syntax) =>
   (syntax === "nasm" && mission.statementNasm) || mission.statement;
 
+/** Qué estaba mal en una misión «Encontrá el error», en la sintaxis elegida. */
+export const missionBug = (mission: Mission, syntax: Syntax) =>
+  mission.bug && syntax !== "masm"
+    ? convertMentions(mission.bug, mission.starter, syntax)
+    : mission.bug;
+
 /** Pistas de la misión en la sintaxis elegida: están escritas en MASM. */
 export const missionHints = (mission: Mission, syntax: Syntax) =>
   syntax === "masm"

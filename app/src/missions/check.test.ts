@@ -5,6 +5,13 @@ import { missions } from "./missions";
 
 const mission = (id: string) => missions.find(m => m.id === id)!;
 
+/** Misión «Encontrá el error» corregida con un solo cambio en el código inicial. */
+function fixed(id: string, [wrong, right]: [string, string]): string {
+  const { starter } = mission(id);
+  expect(starter.split(wrong), `${id}: ${wrong}`).toHaveLength(2);
+  return starter.replace(wrong, right);
+}
+
 /** Una solución correcta por misión: todas tienen que pasar. */
 const solutions: Record<string, string> = {
   suma: `A DB 5
@@ -146,6 +153,12 @@ HLT`,
 rutina: MOV CL, N
         ADD CL, CL
         IRET`,
+  "error-suma": fixed("error-suma", ["MOV AL, B", "ADD AL, B"]),
+  "error-resta": fixed("error-resta", ["MOV AL, RES", "MOV RES, AL"]),
+  "error-mayor": fixed("error-mayor", ["JNC EsB", "JC EsB"]),
+  "error-bucle": fixed("error-bucle", ["JNZ Inicio", "JNZ Bucle"]),
+  "error-pila": fixed("error-pila", ["POP AL\nPOP BL", "POP BL\nPOP AL"]),
+  "error-mensaje": fixed("error-mensaje", ["MOV BL, MSG", "MOV BL, OFFSET MSG"]),
 };
 
 describe("checkMission", () => {
@@ -246,6 +259,25 @@ describe("checkMission", () => {
       ok: false,
       message: "Esta misión pide usar PUSH y POP, y tu programa no usa PUSH y POP.",
     });
+  });
+
+  it("las misiones «Encontrá el error» fallan como dice su enunciado", () => {
+    const message = (id: string) => checkMission(mission(id), mission(id).starter).message;
+    expect(message("error-suma")).toBe("AL tenía que terminar en 8 (08h), pero quedó en 3 (03h).");
+    expect(message("error-resta")).toContain("pero quedó en 0 (00h)");
+    expect(message("error-mayor")).toContain("en 8 (08h), pero quedó en 3 (03h)");
+    expect(message("error-bucle")).toContain("no terminó");
+    expect(message("error-pila")).toBe("AL tenía que terminar en 1 (01h), pero quedó en 2 (02h).");
+    expect(message("error-mensaje")).toBe(
+      'La pantalla tenía que mostrar "Hola!", pero no se ve ningún texto.',
+    );
+  });
+
+  it("solo el nivel de errores explica qué estaba mal, y no usa INC ni DEC", () => {
+    for (const m of missions) {
+      expect(Boolean(m.bug), m.id).toBe(m.level === "errores");
+      if (m.bug) expect([m.starter, m.bug, ...m.hints].join("\n")).not.toMatch(/\b(INC|DEC)\b/);
+    }
   });
 
   it("revisa el semáforo y la pantalla", () => {

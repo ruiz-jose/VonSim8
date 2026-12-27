@@ -246,8 +246,8 @@ export function checkMission(
     }
     if (expected.screen !== undefined && outcome.screen !== expected.screen) {
       return fail(
-        outcome.screen === ""
-          ? `La pantalla tenía que mostrar "${expected.screen}", pero quedó vacía.`
+        !/[^\s\p{Cc}]/u.test(outcome.screen)
+          ? `La pantalla tenía que mostrar "${expected.screen}", pero no se ve ningún texto.`
           : `La pantalla tenía que mostrar "${expected.screen}", pero mostró "${outcome.screen}".`,
         data,
         passed,

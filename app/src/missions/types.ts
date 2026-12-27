@@ -21,7 +21,13 @@ export type MissionExpectation = {
 };
 
 /** Niveles del mapa, en el orden del programa de la materia. */
-export type MissionLevel = "registros" | "memoria" | "saltos" | "pila" | "interrupciones";
+export type MissionLevel =
+  | "registros"
+  | "memoria"
+  | "saltos"
+  | "pila"
+  | "interrupciones"
+  | "errores";
 
 export type Mission = {
   id: string;
@@ -47,6 +53,12 @@ export type Mission = {
   expected(data: MissionData): MissionExpectation;
   /** Pistas, de la más general a la más concreta. */
   hints: string[];
+  /**
+   * Solo en las misiones «Encontrá el error»: el código inicial ya es un
+   * programa completo, pero con un error. Acá va qué estaba mal y por qué; se
+   * muestra recién al corregirlo.
+   */
+  bug?: string;
 };
 
 /**

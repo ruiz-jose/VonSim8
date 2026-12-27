@@ -18,7 +18,13 @@ import {
   restartMissionCode,
   saveMissionCode,
 } from "./state";
-import { missionHints, missionStatement } from "./syntax";
+import { missionBug, missionHints, missionStatement } from "./syntax";
+
+/**
+ * Con el teclado del celular abierto queda poco alto: el resultado y las pistas
+ * se esconden para ver el código que se corrige, y vuelven al cerrarlo.
+ */
+const hiddenWhileTyping = "group-data-[typing=true]/app:hidden";
 
 /**
  * Tarjeta de la misión abierta, arriba del editor: enunciado, botón Verificar
@@ -76,6 +82,7 @@ export function MissionCard() {
 
   const hints = missionHints(mission, syntax).slice(0, hintsShown);
   const level = findLevel(mission.level);
+  const bug = missionBug(mission, syntax);
 
   return (
     <section
@@ -84,19 +91,29 @@ export function MissionCard() {
       className="border-b border-sky-500/30 bg-sky-950/40 px-3 py-2 text-sm"
     >
       <div className="flex items-start gap-2">
-        <span className="icon-[lucide--target] mt-0.5 size-4 shrink-0 text-sky-400" />
+        <span
+          className={clsx(
+            "mt-0.5 size-4 shrink-0",
+            bug ? "icon-[lucide--bug] text-orange-400" : "icon-[lucide--target] text-sky-400",
+          )}
+        />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold text-sky-100">Misión: {mission.title}</span>
-            <span
-              className={clsx(
-                "flex items-center gap-1 text-[11px] uppercase tracking-wider",
-                level.colors.text,
-              )}
-            >
-              <span className={clsx(level.icon, "size-3")} />
-              {level.title}
+            <span className="font-semibold text-sky-100">
+              {bug ? "Encontrá el error" : "Misión"}: {mission.title}
             </span>
+            {/* En «Encontrá el error» el título ya dice el nivel */}
+            {!bug && (
+              <span
+                className={clsx(
+                  "flex items-center gap-1 text-[11px] uppercase tracking-wider",
+                  level.colors.text,
+                )}
+              >
+                <span className={clsx(level.icon, "size-3")} />
+                {level.title}
+              </span>
+            )}
           </div>
           <p className="text-stone-200">{missionStatement(mission, syntax)}</p>
         </div>
@@ -158,6 +175,7 @@ export function MissionCard() {
           data-testid="mission-result"
           className={clsx(
             "mt-2 rounded-lg border px-3 py-2",
+            hiddenWhileTyping,
             result.ok
               ? "border-mantis-500/40 bg-mantis-500/15 text-mantis-100"
               : "border-red-500/40 bg-red-500/10 text-red-100",
@@ -169,6 +187,11 @@ export function MissionCard() {
                 <span className="mr-1 font-bold text-mantis-300">✔ ¡Misión cumplida!</span>
                 Probé tu programa con {result.total} juegos de datos distintos y en todos dio bien.
               </p>
+              {bug && (
+                <p data-testid="mission-bug" className="mt-1">
+                  <strong className="text-mantis-300">Qué estaba mal:</strong> {bug}
+                </p>
+              )}
               {badge && (
                 <p
                   data-testid="mission-badge"
@@ -201,7 +224,9 @@ export function MissionCard() {
                   <span className="font-mono">{describeData(result.data, mission.textInputs)}</span>
                   {result.passed > 0 &&
                     ` (con ${result.passed === 1 ? "el primer juego de datos" : `los primeros ${result.passed}`} sí funcionó)`}
-                  . Cargá esos valores en el código y corré el programa para ver qué pasa.
+                  {bug
+                    ? ". Ejecutalo paso a paso con esos valores para encontrar el error."
+                    : ". Cargá esos valores en el código y corré el programa para ver qué pasa."}
                 </p>
               )}
             </>
@@ -210,7 +235,7 @@ export function MissionCard() {
       )}
 
       {hints.length > 0 && !result?.ok && (
-        <ul className="mt-2 space-y-1">
+        <ul className={clsx("mt-2 space-y-1", hiddenWhileTyping)}>
           {hints.map(hint => (
             <li key={hint} className="flex gap-1.5 text-amber-100">
               <span className="icon-[lucide--lightbulb] mt-0.5 size-4 shrink-0 text-amber-400" />

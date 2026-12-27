@@ -1,5 +1,9 @@
 # Notas de versión
 
+### 27 de diciembre de 2026
+
+- Nuevo nivel de [misiones «Encontrá el error»](./simulator/missions#encontra-el-error): seis programas cortos que fallan, para recorrer paso a paso y corregir. Tiene su propia insignia.
+
 ### 26 de diciembre de 2026
 
 - `INC`, `DEC`, `NEG` y `NOT` usan en la memoria el [código de operación 15](./encoding/encoding#instrucciones-sin-codigo-unico-de-operacion), el mismo que muestra la documentación. Los programas funcionan igual: solo cambia el byte que se ve.
