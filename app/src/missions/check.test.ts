@@ -1,3 +1,4 @@
+import { assemble, type AssembleResultSuccess, convertSyntax } from "@vonsim/assembler";
 import { describe, expect, it } from "vitest";
 
 import { checkMission, describeData } from "./check";
@@ -159,6 +160,45 @@ rutina: MOV CL, N
   "error-bucle": fixed("error-bucle", ["JNZ Inicio", "JNZ Bucle"]),
   "error-pila": fixed("error-pila", ["POP AL\nPOP BL", "POP BL\nPOP AL"]),
   "error-mensaje": fixed("error-mensaje", ["MOV BL, MSG", "MOV BL, OFFSET MSG"]),
+  "dibujo-puntas": fixed("dibujo-puntas", ["00000000b", "10000001b"]),
+  "dibujo-marciano": mission("dibujo-marciano").starter.replace(
+    /([01]{4})0000b/g,
+    (_, half: string) => `${half}${[...half].reverse().join("")}b`,
+  ),
+  "dibujo-bandera": ["6", "7", "6"].reduce(
+    (code, color) => code.replace("MOV AL, 1 ", `MOV AL, ${color} `),
+    mission("dibujo-bandera").starter,
+  ),
+  "dibujo-diagonal": fixed("dibujo-diagonal", [
+    "\n\n        ADD DL",
+    "\nADD AL, AL\n        ADD DL",
+  ]),
+  "dibujo-suma": `A DB 5
+B DB 3
+MOV AL, A
+OUT 70h, AL
+MOV AL, B
+OUT 71h, AL
+ADD AL, A
+OUT 72h, AL
+HLT`,
+  "dibujo-propio": ["18", "3C", "7E", "FF", "24", "24"].reduce(
+    (code, row) => code.replace("00000000b", `0${row}h`),
+    mission("dibujo-propio").starter,
+  ),
+  "binario-registros": mission("binario-registros")
+    .starter.replace("11111111b", "00001001b")
+    .replace("11111111b", "00110011b"),
+  "binario-inmediato": mission("binario-inmediato")
+    .starter.replace("11100001b", "00011110b")
+    .replace("00000000b", "00001001b"),
+  "binario-detective": "MOV CL, 12\nMOV BL, 5\nSUB AL, BL\nHLT",
+  "binario-cero": fixed("binario-cero", ["B DB 10", "B DB 56"]),
+  "binario-overflow": fixed("binario-overflow", ["B DB 5", "B DB 28"]),
+  "binario-saltos": [1, 1, 0, 0, 0].reduce(
+    (code, answer) => code.replace("DB 9", `DB ${answer}`),
+    mission("binario-saltos").starter,
+  ),
 };
 
 describe("checkMission", () => {
@@ -273,11 +313,101 @@ describe("checkMission", () => {
     );
   });
 
-  it("solo el nivel de errores explica qué estaba mal, y no usa INC ni DEC", () => {
-    for (const m of missions) {
-      expect(Boolean(m.bug), m.id).toBe(m.level === "errores");
-      if (m.bug) expect([m.starter, m.bug, ...m.hints].join("\n")).not.toMatch(/\b(INC|DEC)\b/);
+  it("solo el nivel de errores explica qué estaba mal", () => {
+    for (const m of missions) expect(Boolean(m.bug), m.id).toBe(m.level === "errores");
+  });
+
+  it("errores, dibujo y binario no usan INC, DEC ni instrucciones lógicas", () => {
+    for (const m of missions.filter(m => ["errores", "dibujo", "binario"].includes(m.level))) {
+      const text = [m.statement, m.starter, m.bug, m.explanation, ...m.hints].join("\n");
+      expect(text, m.id).not.toMatch(/\b(INC|DEC|AND|OR|XOR|NOT|NEG)\b/);
     }
+  });
+
+  it("los bytes y los saltos de las misiones de binario son los del simulador", () => {
+    const bytesOf = (code: string) => {
+      const program = assemble(`${code}\nHLT`) as AssembleResultSuccess;
+      return [...program.instructions[0].toBytes()];
+    };
+    const wanted = (id: string) =>
+      Object.values(mission(id).expected({}).bytes!).map(byte => byte.value);
+    expect(wanted("binario-registros")).toEqual([
+      ...bytesOf("MOV CL, BL"),
+      ...bytesOf("ADD AL, DL"),
+    ]);
+    expect(wanted("binario-inmediato")).toEqual(bytesOf("MOV DL, 9"));
+
+    // Cada caso de los saltos, ejecutado: DL queda en 1 si salta
+    const saltos = mission("binario-saltos");
+    const suma = mission("doble");
+    const rows = [...saltos.starter.matchAll(/^(CASO\d) DB 9 +; (.*)$/gm)];
+    expect(rows).toHaveLength(5);
+    for (const [, name, text] of rows) {
+      const jumps = saltos.expected({}).predictions![name];
+      const code = `${text.split(" · ").join("\n")} salta\nMOV DL, 0\nHLT\nsalta: MOV DL, 1\nHLT`;
+      const probe = {
+        ...suma,
+        inputs: {},
+        cases: [{}],
+        expected: () => ({ registers: { DL: jumps } }),
+      };
+      expect(checkMission(probe, code), name).toMatchObject({ ok: true });
+    }
+  });
+
+  it("en un dibujo dice qué fila está mal y devuelve lo que se dibujó", () => {
+    const puntas = mission("dibujo-puntas");
+    const result = checkMission(puntas, "MOV AL, 1\nOUT 70h, AL\nHLT");
+    expect(result).toMatchObject({
+      ok: false,
+      message: "La fila 70h tenía que quedar en 1000\u00a00001, pero quedó en 0000\u00a00001.",
+      drawing: { got: { rows: [1, 0, 0, 0, 0, 0, 0, 0] } },
+    });
+    // Con el color 0 no se ve nada, aunque los bits estén bien
+    const off = checkMission(puntas, "MOV AL, 0\nOUT 78h, AL\nMOV AL, 81h\nOUT 70h, AL\nHLT");
+    expect(off.message).toContain("quedó en 0000\u00a00000");
+    expect(checkMission(mission("dibujo-bandera"), mission("dibujo-bandera").starter).message).toBe(
+      "La fila 71h tiene bien los píxeles, pero no el color.",
+    );
+  });
+
+  it("el dibujo propio pide una figura, no filas iguales", () => {
+    const { starter } = mission("dibujo-propio");
+    const check = (code: string) => checkMission(mission("dibujo-propio"), code).message;
+    expect(check(starter)).toContain("0 filas con píxeles prendidos");
+    expect(check(starter.replace(/00000000b/g, "11111111b"))).toContain("son iguales");
+  });
+
+  it("en binario dice qué parte del byte revisar, sin dar la respuesta", () => {
+    const check = (id: string, code: string) => checkMission(mission(id), code).message;
+    expect(check("binario-registros", "BYTE1 DB 00000110b\nBYTE2 DB 0\nHLT")).toBe(
+      "BYTE1 quedó en 0000\u00a00110. Revisá los del destino y los del origen.",
+    );
+    expect(check("binario-detective", "MOV CL, 13\nHLT")).toBe(
+      "El byte 2 tiene que ser 0000\u00a01100, pero el de tu programa es 0000\u00a01101.",
+    );
+    expect(check("binario-detective", `${solutions["binario-detective"]}\nHLT`)).toContain(
+      "sigue después",
+    );
+    const { starter } = mission("binario-saltos");
+    expect(check("binario-saltos", starter.replace("DB 9", "DB 1"))).toContain(
+      "Falta contestar CASO2",
+    );
+    expect(check("binario-saltos", starter.replace(/DB 9/g, "DB 1"))).toBe("Acertaste 2 de 5.");
+  });
+
+  it("en las misiones de flags solo se cambian los datos", () => {
+    const cero = mission("binario-cero");
+    expect(checkMission(cero, cero.starter).message).toBe(
+      "El flag Z tenía que terminar en 1, pero quedó en 0.",
+    );
+    // Cambiar A no sirve: se prueba con el valor de la misión
+    expect(checkMission(cero, cero.starter.replace("200", "246")).ok).toBe(false);
+    expect(checkMission(cero, cero.starter.replace("ADD AL, B", "SUB AL, A")).message).toContain(
+      "no las instrucciones",
+    );
+    const nasm = convertSyntax(solutions["binario-cero"], "nasm");
+    expect(checkMission(cero, nasm, "nasm").ok).toBe(true);
   });
 
   it("revisa el semáforo y la pantalla", () => {

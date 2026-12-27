@@ -1,12 +1,14 @@
 import clsx from "clsx";
 import { useAtom } from "jotai";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useSyntax } from "@/lib/settings";
+import { ShareDialog } from "@/share/ShareButton";
 
 import { checkMission, describeData } from "./check";
 import { findLevel, type LevelInfo, newlyEarnedLevel } from "./levels";
 import { missions } from "./missions";
+import { PixelPicture } from "./PixelPicture";
 import {
   activeMissionIdAtom,
   completedMissionsAtom,
@@ -18,7 +20,7 @@ import {
   restartMissionCode,
   saveMissionCode,
 } from "./state";
-import { missionBug, missionHints, missionStatement } from "./syntax";
+import { missionBug, missionExplanation, missionHints, missionStatement } from "./syntax";
 
 /**
  * Con el teclado del celular abierto queda poco alto: el resultado y las pistas
@@ -37,6 +39,9 @@ export function MissionCard() {
   const [hintsShown, setHintsShown] = useState(0);
   /** Insignia ganada con la última verificación (para festejarla). */
   const [badge, setBadge] = useState<LevelInfo | null>(null);
+  /** Dibujo terminado que se está compartiendo. */
+  const [sharing, setSharing] = useState<string | null>(null);
+  const closeShare = useCallback(() => setSharing(null), []);
   const syntax = useSyntax();
   const mission = findMission(activeId);
 
@@ -83,6 +88,10 @@ export function MissionCard() {
   const hints = missionHints(mission, syntax).slice(0, hintsShown);
   const level = findLevel(mission.level);
   const bug = missionBug(mission, syntax);
+  const explanation = missionExplanation(mission, syntax);
+  const goal = mission.expected(mission.cases[0]);
+  // Si falló con otros datos, la figura es la de esos datos
+  const picture = result?.drawing?.expected ?? goal.pixels;
 
   return (
     <section
@@ -117,6 +126,7 @@ export function MissionCard() {
           </div>
           <p className="text-stone-200">{missionStatement(mission, syntax)}</p>
         </div>
+        {picture && <PixelPicture pixels={picture} label="Objetivo" />}
         <button
           type="button"
           onClick={restart}
@@ -147,6 +157,17 @@ export function MissionCard() {
           <span className="icon-[lucide--check-check] size-4" />
           Verificar
         </button>
+        {result?.ok && goal.freeDrawing && (
+          <button
+            type="button"
+            onClick={() => setSharing(currentCode())}
+            data-testid="mission-share-drawing"
+            className="flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-1 font-medium text-rose-300 hover:bg-rose-500/15"
+          >
+            <span className="icon-[lucide--qr-code] size-4" />
+            Compartir mi dibujo
+          </button>
+        )}
         {result?.ok && next && (
           <button
             type="button"
@@ -185,7 +206,9 @@ export function MissionCard() {
             <>
               <p>
                 <span className="mr-1 font-bold text-mantis-300">✔ ¡Misión cumplida!</span>
-                Probé tu programa con {result.total} juegos de datos distintos y en todos dio bien.
+                {result.total > 1 &&
+                  `Probé tu programa con ${result.total} juegos de datos distintos y en todos dio bien.`}
+                {explanation && ` ${explanation}`}
               </p>
               {bug && (
                 <p data-testid="mission-bug" className="mt-1">
@@ -214,11 +237,15 @@ export function MissionCard() {
             </>
           ) : (
             <>
-              <p>
-                <span className="mr-1 font-bold text-red-300">✘ Todavía no.</span>
-                {result.message}
-              </p>
-              {result.data && (
+              <div className="flex items-start gap-3">
+                <p className="min-w-0 flex-1">
+                  <span className="mr-1 font-bold text-red-300">✘ Todavía no.</span>
+                  {result.message}
+                </p>
+                {result.drawing && <PixelPicture pixels={result.drawing.got} label="Tu dibujo" />}
+              </div>
+              {/* Con un solo caso, los datos son los que ya están en el código */}
+              {result.data && result.total > 1 && (
                 <p className="mt-1 text-xs text-stone-300">
                   Probé con{" "}
                   <span className="font-mono">{describeData(result.data, mission.textInputs)}</span>
@@ -246,6 +273,8 @@ export function MissionCard() {
           ))}
         </ul>
       )}
+
+      {sharing !== null && <ShareDialog program={sharing} initial="program" onClose={closeShare} />}
     </section>
   );
 }

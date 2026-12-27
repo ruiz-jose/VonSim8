@@ -4,16 +4,18 @@ El **Centro de aprendizaje** se abre con el botón **Aprender**, el birrete de a
 
 ## Misiones
 
-Una misión es un ejercicio que el simulador corrige solo. Están repartidas en seis niveles:
+Una misión es un ejercicio que el simulador corrige solo. Están repartidas en ocho niveles:
 
-| Nivel          | Temas                                | Insignia             |
-| :------------- | :----------------------------------- | :------------------- |
-| Registros      | `MOV`, `ADD` e `INC` entre registros | Manejo de registros  |
-| Memoria        | Variables, direcciones y `[BL]`      | Variables en memoria |
-| Saltos         | `CMP`, saltos condicionales y bucles | Decisiones y bucles  |
-| Pila           | `PUSH`, `POP`, `CALL` y `RET`        | Pila y subrutinas    |
-| Interrupciones | `INT`, `IRET`, vector y dispositivos | Interrupciones y E/S |
-| Errores        | Programas con un error para corregir | Detective de errores |
+| Nivel          | Temas                                 | Insignia             |
+| :------------- | :------------------------------------ | :------------------- |
+| Registros      | `MOV`, `ADD` e `INC` entre registros  | Manejo de registros  |
+| Memoria        | Variables, direcciones y `[BL]`       | Variables en memoria |
+| Saltos         | `CMP`, saltos condicionales y bucles  | Decisiones y bucles  |
+| Pila           | `PUSH`, `POP`, `CALL` y `RET`         | Pila y subrutinas    |
+| Interrupciones | `INT`, `IRET`, vector y dispositivos  | Interrupciones y E/S |
+| Errores        | Programas con un error para corregir  | Detective de errores |
+| Dibujo         | Bits, colores y pantalla de píxeles   | Artista de píxeles   |
+| Binario        | Bytes de instrucciones, flags, saltos | Lector de bytes      |
 
 1. Elegí una misión. La consigna aparece arriba del editor.
 2. Escribí el programa. Si te trabás, tocá **Pista**.
@@ -33,6 +35,34 @@ En el nivel **Errores** el programa ya está escrito, pero no hace lo que dice l
 | El bucle que no termina   | Etiquetas y contador           |
 | La pila desordenada       | Orden de `PUSH` y `POP`        |
 | El mensaje que no aparece | Dirección y contenido, `INT 7` |
+
+### Dibujo
+
+En el nivel **Dibujo** se practica binario con la [pantalla de píxeles](../io/devices/pixel-display): cada bit prende un punto. La figura que hay que lograr se ve al lado de la consigna y, si algo no coincide, aparece también lo que dibujó tu programa.
+
+| Misión             | Tema                              |
+| :----------------- | :-------------------------------- |
+| Las dos puntas     | Qué píxel prende cada bit         |
+| Medio marciano     | Completar una figura en espejo    |
+| La bandera         | Colores: sumar luces              |
+| La diagonal        | Duplicar un número corre sus bits |
+| La suma en píxeles | Sumar en binario                  |
+| Tu propio dibujo   | Dibujo libre, para compartir      |
+
+Al terminar **Tu propio dibujo**, el botón **Compartir mi dibujo** muestra un código QR con tu programa.
+
+### Binario
+
+El nivel **Binario** trabaja el [formato de las instrucciones](../encoding/encoding) y los [flags](../computer/cpu#flags). Se resuelve cambiando números. Si un byte está mal, el simulador dice qué parte revisar, pero no la respuesta.
+
+| Misión                     | Tema                                     |
+| :------------------------- | :--------------------------------------- |
+| Un byte por instrucción    | Operación, destino y origen              |
+| El dato va aparte          | Instrucciones de dos bytes               |
+| ¿Qué programa es?          | Leer bytes y reconocer las instrucciones |
+| La suma que da cero        | Flags `Z` y `C`                          |
+| Dos positivos dan negativo | Flags `O` y `S`                          |
+| ¿Salta o no salta?         | Saltos condicionales                     |
 
 ### Avance
 

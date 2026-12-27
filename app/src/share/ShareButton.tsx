@@ -40,11 +40,21 @@ export function ShareButton() {
   );
 }
 
-export function ShareDialog({ program, onClose }: { program: string; onClose: () => void }) {
+export function ShareDialog({
+  program,
+  initial = "mission",
+  onClose,
+}: {
+  program: string;
+  /** Con una misión abierta: qué se ofrece primero, la consigna o la solución. */
+  initial?: "mission" | "program";
+  onClose: () => void;
+}) {
   const syntax = useSyntax();
   const mission = findMission(useAtomValue(activeMissionIdAtom));
-  const [what, setWhat] = useState<"mission" | "program">(mission ? "mission" : "program");
-  const [comments, setComments] = useState(true);
+  const [what, setWhat] = useState<"mission" | "program">(mission ? initial : "program");
+  // Al compartir un dibujo terminado, sin comentarios: el QR queda más fácil de leer
+  const [comments, setComments] = useState(initial === "mission");
 
   const example = useMemo(() => exampleOf(program, syntax), [program, syntax]);
   const short = useMemo(() => stripComments(program), [program]);

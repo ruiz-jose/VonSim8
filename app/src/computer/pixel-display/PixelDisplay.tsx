@@ -11,6 +11,7 @@ import { useSimulation } from "@/computer/simulation";
 import { useChangeHighlight } from "@/hooks/useChangeHighlight";
 import { useTranslate } from "@/lib/i18n";
 
+import { PIXEL_COLORS } from "./colors";
 import {
   PIXEL_ROWS,
   pixelColorAtom,
@@ -19,12 +20,9 @@ import {
   pixelRowColorAtoms,
 } from "./state";
 
-// Colores fijos: la pantalla se ve igual en modo claro y oscuro
-const OFF = "#292524";
-/** Mezcla de luces: bit 0 rojo, bit 1 verde, bit 2 azul. */
-const COLORS = [OFF, "#ef4444", "#22c55e", "#facc15", "#3b82f6", "#d946ef", "#22d3ee", "#fafaf9"];
+const OFF = PIXEL_COLORS[0];
 
-const colorOf = (value: number) => COLORS[value & 7];
+const colorOf = (value: number) => PIXEL_COLORS[value & 7];
 
 /** Los bits de un byte, de izquierda a derecha. */
 const BITS = [7, 6, 5, 4, 3, 2, 1, 0] as const;
