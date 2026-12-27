@@ -18,7 +18,8 @@ import { useRunControls } from "./useRunControls";
 /**
  * Barra de ejecución del celular: las mismas acciones que la del encabezado,
  * abajo, al alcance del pulgar, y con su nombre. Avanzar un ciclo es la acción
- * principal; mientras algo corre, ese botón pausa. Con el celular acostado es
+ * principal; mientras algo corre, ese botón pausa, y cuando el programa terminó
+ * vuelve al principio (seguir avanzando lo reiniciaría sin avisar). Con el celular acostado es
  * una columna a la derecha del diagrama.
  */
 export function RunBar({ landscape = false }: { landscape?: boolean }) {
@@ -53,7 +54,7 @@ export function RunBar({ landscape = false }: { landscape?: boolean }) {
       <button
         type="button"
         data-testid="cycle-button"
-        onClick={running ? run.handlePause : run.runCycle}
+        onClick={running ? run.handlePause : run.finished ? run.handleReset : run.runCycle}
         className={clsx(
           "flex items-center justify-center gap-2 rounded-xl text-base font-bold",
           landscape ? "col-span-2 min-h-14 flex-col px-1 leading-tight" : "col-span-3 h-12",
@@ -62,8 +63,14 @@ export function RunBar({ landscape = false }: { landscape?: boolean }) {
         )}
         style={running ? undefined : { background: "#3b7a2a" }}
       >
-        <FontAwesomeIcon icon={running ? faPause : faPlay} />
-        {translate(running ? "control.action.pause" : "control.action.next-step")}
+        <FontAwesomeIcon icon={running ? faPause : run.finished ? faRedo : faPlay} />
+        {translate(
+          running
+            ? "control.action.pause"
+            : run.finished
+              ? "control.action.start-over"
+              : "control.action.next-step",
+        )}
       </button>
 
       <SmallButton
@@ -71,7 +78,7 @@ export function RunBar({ landscape = false }: { landscape?: boolean }) {
         testId="phase-button"
         icon={faForward}
         label={translate("control.action.run.end-of-phase")}
-        disabled={running}
+        disabled={running || run.finished}
         onClick={run.runPhase}
       />
       <SmallButton
@@ -79,7 +86,7 @@ export function RunBar({ landscape = false }: { landscape?: boolean }) {
         testId="new-button"
         icon={faStepForward}
         label={translate("control.action.run.end-of-instruction")}
-        disabled={running}
+        disabled={running || run.finished}
         onClick={run.runInstruction}
       />
       <SmallButton
@@ -87,7 +94,7 @@ export function RunBar({ landscape = false }: { landscape?: boolean }) {
         testId="open-button"
         icon={faInfinity}
         label={translate("control.action.run.infinity")}
-        disabled={running}
+        disabled={running || run.finished}
         onClick={run.runInfinity}
       />
       <SmallButton

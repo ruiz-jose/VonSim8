@@ -6,7 +6,7 @@ export const ejemplosPila = [
     filename: "pila_push_pop.asm",
     contenido: `; Ejemplo guiado: la pila con PUSH y POP
 ;
-; Cómo usarlo: presioná F8 para avanzar de a una instrucción y mirá
+; Cómo usarlo: tocá «Instrucción» para avanzar de a una y mirá
 ; la última fila de la memoria. Para ver la pila dibujada, activá
 ; "Panel Pila" en Configuración (menú de arriba).
 ;
@@ -32,7 +32,7 @@ HLT`,
     filename: "pila_call_ret.asm",
     contenido: `; Ejemplo guiado: subrutinas con CALL y RET
 ;
-; Presioná F8 y mirá la última fila de la memoria. Para ver la pila dibujada,
+; Tocá «Instrucción» y mirá la última fila de la memoria. Para ver la pila dibujada,
 ; activá "Panel Pila" en Configuración (menú de arriba).
 ;
 ; - CALL guarda en la pila la dirección de retorno (la instrucción que
@@ -64,7 +64,7 @@ doble:  PUSH BL         ; guardar BL encima de la dirección de retorno
 ; El vector de interrupciones ocupa las celdas 00h a 07h de la memoria.
 ; La entrada n guarda la DIRECCIÓN de la rutina que atiende la interrupción n.
 ;
-; Presioná F8 y mirá:
+; Tocá «Instrucción» y mirá:
 ; - la celda 02h de la memoria: el programa guarda ahí la dirección de "atender";
 ; - el panel "Ciclo de instrucción" durante INT 2: guarda FLAGS e IP en la
 ;   pila, lee la entrada 2 del vector (se ilumina con "→IP") y salta a la rutina;

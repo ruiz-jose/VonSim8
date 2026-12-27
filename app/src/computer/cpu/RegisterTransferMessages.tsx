@@ -3,6 +3,8 @@ import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 
 import { simulationAtom, useSimulation } from "@/computer/simulation";
+import { usePhone } from "@/hooks/usePhone";
+import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
 import { CycleStepList } from "./CycleStepList";
@@ -17,6 +19,8 @@ import { usePracticeMode } from "./usePracticeMode";
  * explicación en lenguaje simple.
  */
 export function RegisterTransferMessages() {
+  const translate = useTranslate();
+  const phone = usePhone() !== null;
   const messageHistory = useCycleHistory();
   const liveStep = useAtomValue(liveStepAtom);
   const instructionComplete = useAtomValue(instructionCompleteAtom);
@@ -86,8 +90,16 @@ export function RegisterTransferMessages() {
             </span>
             <p className="text-sm font-bold text-stone-300">Todavía no hay pasos</p>
             <p className="text-xs text-stone-400">
-              Presioná <kbd className="rounded bg-stone-700 px-1 font-mono">F7</kbd> para avanzar un
-              ciclo y ver qué hace la CPU en cada paso.
+              {phone ? (
+                <>
+                  Tocá <b>{translate("control.action.next-step")}</b>
+                </>
+              ) : (
+                <>
+                  Presioná <kbd className="rounded bg-stone-700 px-1 font-mono">F7</kbd>
+                </>
+              )}{" "}
+              para avanzar un ciclo y ver qué hace la CPU en cada paso.
             </p>
           </div>
         ) : (

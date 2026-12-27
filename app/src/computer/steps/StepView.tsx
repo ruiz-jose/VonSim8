@@ -18,7 +18,14 @@ import { useSimulation } from "@/computer/simulation";
 import { useTranslate } from "@/lib/i18n";
 
 import { memoryFocus } from "./memory-window";
-import { deviceOutputAtom, StepDevices } from "./StepDevices";
+import { ProgramResult } from "./ProgramResult";
+import {
+  changedDevice,
+  deviceOutputAtom,
+  StepDevices,
+  StepModules,
+  useHasDevices,
+} from "./StepDevices";
 import { StepMemory } from "./StepMemory";
 import { StepRegisters } from "./StepRegisters";
 
@@ -47,6 +54,9 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
   const programAddresses = useAtomValue(programAddressesAtom);
   const { status } = useSimulation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const cpuRef = useRef<HTMLDivElement>(null);
+  const hasDevices = useHasDevices();
+  const runningDevices = hasDevices && status.type === "running" && status.until === "infinity";
   const { enabled, toggle, practice, score } = usePracticeMode(
     messages,
     status.type === "paused",
@@ -71,36 +81,54 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
   const question = !live ? practice?.question : null;
   const questionIndex = question?.index ?? null;
   useEffect(() => {
-    if (questionIndex !== null) scrollRef.current?.scrollTo?.({ top: 0 });
+    if (questionIndex !== null) {
+      scrollRef.current?.scrollTo?.({ top: cpuRef.current?.offsetTop ?? 0 });
+    }
   }, [questionIndex]);
 
   // En pantallas chicas no entra todo: acompañar al paso. Si el programa cambió
   // una salida (pantalla, luces), mostrarla; si leyó o escribió la memoria, bajar
-  // hasta la celda; en los demás pasos, volver a los registros.
+  // hasta la celda; en los demás pasos, volver a los registros. Al ejecutar todo
+  // de corrido, lo que importa son los dispositivos: quedan a la vista.
   const output = useAtomValue(deviceOutputAtom);
   const previousOutput = useRef(output);
   const showingOutput = useRef(false);
+  const watchingDevices = useRef(false);
   const stepKey = `${messages.length}-${last?.action ?? ""}`;
   const usesMemory = last?.action.includes("Memoria[MAR]") === true;
+
+  useEffect(() => {
+    if (status.type !== "running") return;
+    watchingDevices.current = runningDevices;
+    if (runningDevices) scrollRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+  }, [status.type, runningDevices]);
+
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
     if (previousOutput.current !== output) {
+      const device = changedDevice(previousOutput.current, output);
       previousOutput.current = output;
       if (status.type === "stopped") return; // Se reinició: no hay nada nuevo para ver
       showingOutput.current = true;
       container
-        .querySelector("[data-testid=step-devices]")
+        .querySelector(`[data-testid=${device}]`)
         ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
       return;
     }
-    if (status.type === "running" || stepKey === "0-") return;
+    if (status.type === "running") return;
+    if (stepKey === "0-") {
+      // Todavía no empezó (o se reinició): los dispositivos están arriba
+      container.scrollTo?.({ top: 0 });
+      return;
+    }
+    if (watchingDevices.current) return;
     if (showingOutput.current) {
       showingOutput.current = false;
       return;
     }
     if (!usesMemory) {
-      container.scrollTo?.({ top: 0, behavior: "smooth" });
+      container.scrollTo?.({ top: cpuRef.current?.offsetTop ?? 0, behavior: "smooth" });
       return;
     }
     const cell = container.querySelector("[data-focus]")?.getBoundingClientRect();
@@ -125,7 +153,9 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
         aria-live="polite"
         data-testid="current-step"
         className={clsx(
-          "mx-2 mb-2 min-h-[112px] shrink-0 rounded-xl border-l-4 bg-stone-900 px-3 py-2",
+          "mx-2 mb-2 shrink-0 rounded-xl border-l-4 bg-stone-900 px-3 py-2",
+          // De corrido los pasos pasan muy rápido para leerlos: el lugar es para los dispositivos
+          !runningDevices && "min-h-[112px]",
           phase ? PHASE_BORDER[phase.phase] : "border-stone-600",
         )}
       >
@@ -139,7 +169,7 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
                 </span>
               )}
             </div>
-            {live ? (
+            {runningDevices ? null : live ? (
               <p className="mt-1 text-base text-mantis-200">{live}…</p>
             ) : (
               last && (
@@ -155,6 +185,7 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
                       {last.explanation}
                     </p>
                   )}
+                  {status.type === "stopped" && <ProgramResult />}
                 </>
               )
             )}
@@ -172,25 +203,24 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
 
       <div
         ref={scrollRef}
-        className="scrollbar-thin min-h-0 flex-1 space-y-2.5 overflow-y-auto px-2 pb-3"
+        className="scrollbar-thin relative min-h-0 flex-1 space-y-2.5 overflow-y-auto px-2 pb-3"
       >
-        {enabled && !live && (question || instructionComplete) && (
-          // Las mismas preguntas que en el diagrama, con opciones del tamaño del dedo
-          <ul className="space-y-2 empty:hidden [&>li]:ml-0 [&_button]:min-h-11 [&_button]:text-sm [&_p]:text-sm">
-            {instructionComplete && <StackQuestion />}
-            {practice && question && (
-              <PracticeQuestion
-                question={question}
-                onChoose={practice.onChoose}
-                nextButton={translate("control.action.next-step")}
-              />
-            )}
-          </ul>
-        )}
+        <StepDevices />
+        <div ref={cpuRef} className="space-y-2.5">
+          {enabled && !live && (question || instructionComplete) && (
+            // Las mismas preguntas que en el diagrama, con opciones del tamaño del dedo
+            <ul className="space-y-2 empty:hidden [&>li]:ml-0 [&_button]:min-h-11 [&_button]:text-sm [&_p]:text-sm">
+              {instructionComplete && <StackQuestion />}
+              {practice && question && (
+                <PracticeQuestion question={question} onChoose={practice.onChoose} />
+              )}
+            </ul>
+          )}
 
-        <StepRegisters />
+          <StepRegisters />
+        </div>
         <StepMemory focus={memoryFocus(messages)} />
-        <StepDevices onShowDiagram={onShowDiagram} />
+        <StepModules onShowDiagram={onShowDiagram} />
         <CPUStats />
 
         <div className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-stone-700 bg-stone-900 px-3">

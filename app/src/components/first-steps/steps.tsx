@@ -2,6 +2,7 @@ import { convertMentions } from "@vonsim/assembler";
 import { useCallback } from "react";
 
 import { useSimulation } from "@/computer/simulation";
+import { usePhone } from "@/hooks/usePhone";
 import type { MobileTab } from "@/lib/mobile-tab";
 import { getSyntax } from "@/lib/syntax";
 
@@ -47,6 +48,14 @@ const CYCLE_BUTTON = '[data-testid="controls"] [data-testid="cycle-button"]';
 
 export const useSteps = (): Step[] => {
   const { status, dispatch } = useSimulation();
+  // En el celular no hay teclas de función: solo se nombran los botones
+  const phone = usePhone() !== null;
+  const shortcut = (key: string) =>
+    phone ? null : (
+      <>
+        (<Key>{key}</Key>){" "}
+      </>
+    );
 
   const loadProgram = useCallback(() => {
     if (!window.codemirror) return;
@@ -141,8 +150,15 @@ export const useSteps = (): Step[] => {
             te avisa qué línea revisar.
           </p>
           <p>
-            Presioná el botón resaltado <strong>Instrucción</strong> (o <Key>F8</Key>) para
-            ensamblar y ejecutar la primera instrucción: <Code>{instruction("MOV AL, x")}</Code>.
+            Presioná el botón resaltado <strong>Instrucción</strong>
+            {!phone && (
+              <>
+                {" "}
+                (o <Key>F8</Key>)
+              </>
+            )}{" "}
+            para ensamblar y ejecutar la primera instrucción:{" "}
+            <Code>{instruction("MOV AL, x")}</Code>.
           </p>
         </>
       ),
@@ -210,7 +226,7 @@ export const useSteps = (): Step[] => {
         return (
           <>
             <p>
-              Presioná <strong>Instrucción</strong> (<Key>F8</Key>) dos veces más y observá:
+              Presioná <strong>Instrucción</strong> {shortcut("F8")}dos veces más y observá:
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>
@@ -240,12 +256,12 @@ export const useSteps = (): Step[] => {
       body: () => (
         <>
           <p>
-            El botón <strong>Ciclo</strong> (<Key>F7</Key>) avanza de a una microoperación: vas a
-            ver cómo la CPU <em>busca</em>, <em>decodifica</em> y <em>ejecuta</em> cada instrucción,
-            y cómo viajan los datos por los buses.
+            El botón <strong>{phone ? "Siguiente paso" : "Ciclo"}</strong> {shortcut("F7")}avanza de
+            a una microoperación: vas a ver cómo la CPU <em>busca</em> y <em>ejecuta</em> cada
+            instrucción, y cómo viajan los datos por los buses.
           </p>
           <p>
-            Con <strong>Reiniciar</strong> (<Key>F9</Key>) volvés al principio para probar de nuevo
+            Con <strong>Reiniciar</strong> {shortcut("F9")}volvés al principio para probar de nuevo
             o editar el programa.
           </p>
         </>

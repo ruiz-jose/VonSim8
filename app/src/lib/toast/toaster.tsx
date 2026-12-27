@@ -1,3 +1,5 @@
+import clsx from "clsx";
+
 import {
   Toast,
   ToastClose,
@@ -15,7 +17,15 @@ export function Toaster() {
   return (
     <ToastProvider>
       {toastList.map(({ id, title, description, action, variant, otherProps }) => (
-        <Toast key={id} {...otherProps} variant={variant}>
+        <Toast
+          key={id}
+          {...otherProps}
+          variant={variant}
+          // En el celular el botón va debajo: al costado, le saca lugar al texto
+          className={clsx(
+            action && "max-sm:flex-col max-sm:items-stretch max-sm:gap-3 max-sm:space-x-0",
+          )}
+        >
           <div className="grid gap-1">
             {title && <ToastTitle>{title}</ToastTitle>}
             {description && <ToastDescription>{description}</ToastDescription>}

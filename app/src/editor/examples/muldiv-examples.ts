@@ -10,7 +10,7 @@ export const ejemplosMulDiv = [
 ; MUL BL calcula AL × BL y guarda el resultado en DOS registros:
 ;   DL = parte alta    AL = parte baja    (se escribe DL:AL)
 ;
-; Presioná F8 y mirá:
+; Tocá «Instrucción» y mirá:
 ; - la tarjeta de la ALU: 20h × 10h = 0200h;
 ; - los registros: DL queda en 02h y AL en 00h. Si solo existiera AL,
 ;   el 2 se perdería;
@@ -41,7 +41,7 @@ baja DB 0       ; y acá la parte baja
 ; interrupción 0. Guarda FLAGS e IP en la pila, lee la celda 00h del
 ; vector de interrupciones y salta a la rutina que está ahí.
 ;
-; Presioná F8 y mirá:
+; Tocá «Instrucción» y mirá:
 ; - el primer DIV: 17 ÷ 5 = 3 y sobra 2 (AL = 3, DL = 2);
 ; - el segundo DIV: BL = 0. La tarjeta de la ALU dice "¡No se puede!" y el
 ;   panel "Ciclo de instrucción" muestra los pasos de la interrupción 0;

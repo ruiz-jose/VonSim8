@@ -107,12 +107,15 @@ const PIC_IRQ1_PORT = 0x25;
 
 /**
  * ¿Se muestran el Timer y el reloj? Siempre que el programa use sus puertos
- * (10h–11h). Si solo usa el PIC, también (lo hacía antes de existir el DMA),
- * salvo que use el DMA: el ejemplo «Copiar con DMA» habilita el PIC solo para
- * el aviso de fin por IRQ3 y no necesita el Timer.
+ * (10h–11h). Si solo usa el PIC, también, salvo que se sepa qué otro dispositivo
+ * pide la interrupción (teclado, impresora o DMA): ahí el Timer estaría de más.
  */
-export function needsTimer(usesTimerPorts: boolean, needsPIC: boolean, usesDMA: boolean): boolean {
-  return usesTimerPorts || (needsPIC && !usesDMA);
+export function needsTimer(
+  usesTimerPorts: boolean,
+  needsPIC: boolean,
+  otherInterruptSource: boolean,
+): boolean {
+  return usesTimerPorts || (needsPIC && !otherInterruptSource);
 }
 
 /**
@@ -131,20 +134,19 @@ export function detectProgramNeeds(
   const usesPIC = usesIORange(instructions, 0x20, 0x2b) || mayUsePIC;
   const usesINT = (int: number) => instructions.some(i => intNumber(i) === int);
   const dma = usesIORange(instructions, DMA_FIRST_PORT, DMA_LAST_PORT);
+  const printer = usesIORange(instructions, 0x40, 0x41);
+  const keyboardInterrupt = usesIOPort(instructions, PIC_IRQ1_PORT);
   return {
     pic: usesPIC || usesTimer,
-    timer: needsTimer(usesTimer, usesPIC || usesTimer, dma),
+    timer: needsTimer(usesTimer, usesPIC || usesTimer, dma || printer || keyboardInterrupt),
     // INT 6 toma la tecla del puerto del teclado; el programa también puede
     // hacerlo con IN. Configurar IRQ1 en el PIC (puerto 25h) también
     // significa que el programa espera que se aprieten teclas.
-    keyboard:
-      usesINT(6) ||
-      usesIOPort(instructions, KEYBOARD_PORT) ||
-      usesIOPort(instructions, PIC_IRQ1_PORT),
+    keyboard: usesINT(6) || usesIOPort(instructions, KEYBOARD_PORT) || keyboardInterrupt,
     // INT 7 le envía los caracteres a la pantalla; el programa también puede hacerlo con OUT
     screen: usesINT(7) || usesIOPort(instructions, SCREEN_PORT),
     switchesAndLeds: usesIORange(instructions, 0x30, 0x33),
-    printer: usesIORange(instructions, 0x40, 0x41),
+    printer,
     trafficLight: usesIOPort(instructions, TRAFFIC_LIGHT_PORT),
     sevenSegment: usesIOPort(instructions, SEVEN_SEGMENT_PORT),
     pixelDisplay: usesIORange(instructions, PIXEL_DISPLAY_FIRST_PORT, PIXEL_DISPLAY_LAST_PORT),

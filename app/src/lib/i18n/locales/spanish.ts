@@ -27,7 +27,9 @@ export const spanish: Locale = {
   },
 
   messages: {
-    "assemble-error": "Error de ensamblado. Solucione los errores y vuelva a intentar.",
+    "assemble-error": "Hay un error en el programa. Corregilo y volvé a ejecutar.",
+    "assemble-error-line": (line: number) => `Error en la línea ${line}`,
+    "go-to-line": "Ir a la línea",
     "invalid-action": "Acción inválida.",
     "keyboard-input-required": "El programa espera una tecla",
     "keyboard-input-description": "Elegí una tecla.",
@@ -83,6 +85,7 @@ export const spanish: Locale = {
       "space-key": "Espacio",
       "step-back": "Retroceder",
       "next-step": "Siguiente paso",
+      "start-over": "Empezar de nuevo",
       "previous-step": "Atrás",
       "step-back-hint": "Volver al paso anterior para verlo de nuevo",
     },

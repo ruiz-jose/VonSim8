@@ -35,5 +35,7 @@ describe("detectProgramNeeds en los ejemplos", () => {
     expect(extrasOf("contador_press.asm")).toContain("teclado");
     expect(extrasOf("contador_press.asm")).not.toContain("pantalla");
     expect(extrasOf("contador_press.asm")).toContain("PIC");
+    // La interrupción la pide el teclado: el Timer estaría de más
+    expect(extrasOf("contador_press.asm")).not.toContain("Timer y reloj");
   });
 });

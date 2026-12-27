@@ -2,6 +2,7 @@
  * @fileoverview
  * This file exposes methods/state that the UI uses to interact with the simulator.
  */
+import type { AssembleResultError } from "@vonsim/assembler";
 import { Byte } from "@vonsim/common/byte";
 import { ComputerState, EventGenerator, Simulator, SimulatorError } from "@vonsim/simulator";
 import { atom, useAtomValue } from "jotai";
@@ -16,6 +17,8 @@ import {
 import { originalLabel } from "@/computer/memory/original-label";
 import { programAddressesFrom, systemRoutineAddresses } from "@/computer/memory/program-addresses";
 import { dataAddressesAtom, programAddressesAtom } from "@/computer/memory/state";
+import { showAssembleError } from "@/editor/assemble-error";
+import type { LintableError } from "@/editor/diagnostics";
 import { highlightCurrentInstruction, highlightLine, setReadOnly } from "@/editor/methods";
 import { programModifiedAtom } from "@/editor/state"; // Importar programModifiedAtom
 import { instructionEpochAtom } from "@/hooks/change-epoch";
@@ -785,9 +788,8 @@ export function pauseSimulation() {
   pauseAllAnimations();
 }
 
-function assembleError() {
-  const message = translate(getSettings().language, "messages.assemble-error");
-  toast({ title: message, variant: "error" });
+function assembleError(errors: LintableError[], code: string) {
+  const message = showAssembleError(errors, code);
   if (addNotification) {
     addNotification({
       type: "error",
@@ -4474,7 +4476,7 @@ async function startRun(until: RunUntil, replay = false) {
   const code = window.codemirror.state.doc.toString();
   const result = assembleProgram(code);
 
-  if (!result.success) return assembleError();
+  if (!result.success) return assembleError((result as AssembleResultError).errors, code);
 
   //setReadOnly(true);
 
@@ -4685,9 +4687,11 @@ async function startRun(until: RunUntil, replay = false) {
   console.log("Direcciones de los datos:", dataAddresses);
 
   store.set(programAddressesAtom, programAddresses);
+  const initialMemory = simulator.getComputerState().memory;
   store.set(
     dataAddressesAtom,
-    dataAddresses.map(data => ({ ...data, length: "" })),
+    // El valor inicial sale de la memoria: un "?" puede empezar con un dato al azar
+    dataAddresses.map(data => ({ ...data, length: "", value: initialMemory[data.address] })),
   );
   //console.log("Direcciones del programa cargadas en memoria:", programAddresses);
 

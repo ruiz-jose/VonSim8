@@ -6,7 +6,7 @@ export const ejemplosCiclo = [
     nombre: "Ciclo: registro vs. inmediato",
     filename: "ciclo_registro_inmediato.asm",
     contenido: `; Comparar: ¿cuántos ciclos lleva cada instrucción?
-; Presioná F6 para avanzar por fases (búsqueda / ejecución)
+; Tocá «Fase» para avanzar por fases (búsqueda / ejecución)
 ; y mirá el resumen que aparece al final de cada instrucción.
 
 ; Registro: el dato ya está dentro de la CPU.
