@@ -13,14 +13,17 @@ export const activeMissionIdAtom = atomWithStorage<string | null>("vonsim8-missi
 /** Misiones cumplidas al menos una vez. */
 export const completedMissionsAtom = atomWithStorage<string[]>("vonsim8-missions-done", []);
 
-/** El alumno pidió ver todos los niveles del mapa, no solo los de su etapa. */
-export const showAllLevelsAtom = atomWithStorage("vonsim8-all-levels", false);
-
 /** Último resultado de "Verificar" para la misión abierta. */
 export const missionResultAtom = atom(null as MissionResult | null);
 
 export function findMission(id: unknown): Mission | null {
   return typeof id === "string" ? (missions.find(m => m.id === id) ?? null) : null;
+}
+
+/** Ids cumplidos que siguen existiendo (descarta ids viejos o datos rotos). */
+export function validDone(completed: unknown): string[] {
+  if (!Array.isArray(completed)) return [];
+  return completed.filter((id): id is string => findMission(id) !== null);
 }
 
 const codeKey = (id: string) => `vonsim8-mission-code-${id}`;

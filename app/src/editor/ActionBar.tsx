@@ -11,10 +11,11 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 import { joinSpanish } from "@/computer/simple-view";
 import { showDevicesForProgram } from "@/computer/simulation";
+import { PathButton } from "@/learning/path/PathButton";
+import { programOpened } from "@/learning/path/state";
 import { useTranslate } from "@/lib/i18n";
 import { inSyntax } from "@/lib/syntax";
 import { toast } from "@/lib/toast";
-import { MissionsButton } from "@/missions/MissionsPanel";
 import { currentCode } from "@/missions/state";
 import { ShareButton, ShareDialog } from "@/share/ShareButton";
 
@@ -79,6 +80,7 @@ function useProgramFile() {
         const file = await fileHandle.getFile();
         const source = await file.text();
         setLastSavedProgram(source);
+        programOpened(null);
         window.codemirror!.dispatch({
           changes: { from: 0, to: window.codemirror!.state.doc.length, insert: source },
         });
@@ -100,6 +102,7 @@ function useProgramFile() {
       setFileHandle(null);
       const contenido = inSyntax(ejemplo.contenido);
       setLastSavedProgram(contenido);
+      programOpened(null);
       window.codemirror!.dispatch({
         changes: { from: 0, to: window.codemirror!.state.doc.length, insert: contenido },
       });
@@ -229,7 +232,7 @@ export function ActionBar({ compact = false }: { compact?: boolean }) {
       )}
     >
       <ExamplesPopover onOpenExample={openExample} onOpenFile={openFileFromPC} />
-      <MissionsButton />
+      <PathButton />
 
       {compact ? (
         <>

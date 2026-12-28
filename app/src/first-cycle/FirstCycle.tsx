@@ -2,10 +2,9 @@ import { useAtom, useAtomValue } from "jotai";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-import { useSyntax } from "@/lib/settings";
-import { suggestedMission } from "@/missions/levels";
-import { completedMissionsAtom } from "@/missions/state";
-import { encodeShared } from "@/share/link";
+import { nextStep } from "@/learning/path/progress";
+import { openStep, openTopic, pathProgressAtom } from "@/learning/path/state";
+import { STEP_KINDS, stepTitle } from "@/learning/path/topics";
 
 import { SCREENS } from "./screens";
 import {
@@ -96,38 +95,37 @@ function useCoverApp(onEscape: () => void) {
   }, [onEscape]);
 }
 
-/** Por dónde seguir: una misión y, si prefiere mirar, el ejemplo guiado. */
+/** Por dónde seguir: el paso que sigue en el camino, que empieza en este tema. */
 function Finish({ onClose }: { onClose: () => void }) {
-  const syntax = useSyntax();
-  const mission = suggestedMission(useAtomValue(completedMissionsAtom));
-
-  // Los abre SharedLinkOpener, que cuida lo que el alumno tenga escrito
-  const open = (type: "mission" | "example", value: string) => {
-    onClose();
-    window.location.hash = encodeShared({ type, value, syntax });
-  };
+  const next = nextStep(useAtomValue(pathProgressAtom), "ciclo");
 
   return (
     <div className="mt-6 flex flex-col gap-2.5 [@media(max-height:500px)]:mt-3">
-      {mission && (
+      {next && (
         <button
           type="button"
-          onClick={() => open("mission", mission.id)}
-          data-testid="first-cycle-mission"
+          onClick={() => {
+            onClose();
+            openStep(next.topic, next.step);
+          }}
+          data-testid="first-cycle-continue"
           className="min-h-14 rounded-2xl px-4 py-2 leading-tight text-[#ffffff]"
           style={{ background: "#3b7a2a" }}
         >
-          <span className="block text-sm">Seguí con la misión</span>
-          <span className="block text-lg font-bold">{mission.title}</span>
+          <span className="block text-sm">Seguí con {STEP_KINDS[next.step]}</span>
+          <span className="block text-lg font-bold">{stepTitle(next.topic, next.step)}</span>
         </button>
       )}
       <button
         type="button"
-        onClick={() => open("example", "ciclo_instruccion.asm")}
-        data-testid="first-cycle-example"
+        onClick={() => {
+          onClose();
+          openTopic("ciclo");
+        }}
+        data-testid="first-cycle-topic"
         className="min-h-12 rounded-2xl border border-stone-600 px-4 py-2 font-semibold text-stone-100 active:bg-stone-700"
       >
-        Ver el ciclo en el simulador completo
+        Ver los pasos del tema
       </button>
       <button
         type="button"

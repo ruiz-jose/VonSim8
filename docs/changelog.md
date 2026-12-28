@@ -1,5 +1,11 @@
 # Notas de versión
 
+### 28 de diciembre de 2026
+
+- **Aprender** ahora es un solo [camino de siete temas](./simulator/missions), en el orden de la materia. Cada tema tiene cinco pasos: **Mirá**, **Probá** y tres de **Resolvé**. Arriba está siempre el paso que sigue, y el editor muestra en cuál estás. Reemplaza a las pestañas de misiones, tutoriales y ayuda. Las misiones ya cumplidas siguen contando, y las insignias pasan a ser una por tema.
+- Cinco explicaciones nuevas, cortas y para tocar: los bytes de una instrucción, cómo decide la CPU con los flags, la pila, los puertos y las interrupciones.
+- Ejemplo nuevo, «Codificar un programa a mano», en el tema «Formato binario». Los ejemplos que le siguen en la lista corren un número.
+
 ### 27 de diciembre de 2026
 
 - El simulador muestra menos opciones a quien recién empieza, y todo lo demás sigue a un toque. Las [misiones](./simulator/missions) sugieren cuál sigue y empiezan por los tres primeros niveles; los [ejemplos](./simulator/#escribir-un-programa), por los tres primeros temas. La [Configuración](./simulator/#configuracion) deja a la vista el modo claro, las animaciones y la velocidad, y agrupa el resto. En el [celular](./simulator/mobile), los botones del editor tienen su nombre, y compartir, guardar y el tamaño de la letra están en **Más**. Los enlaces y códigos QR ya compartidos funcionan igual.

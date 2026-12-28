@@ -29,7 +29,7 @@ export default defineConfig({
           { text: "Usar el simulador", link: "/simulator/" },
           { text: "En el celular", link: "/simulator/mobile" },
           { text: "Compartir programas", link: "/simulator/share" },
-          { text: "Misiones y tutoriales", link: "/simulator/missions" },
+          { text: "Temas y misiones", link: "/simulator/missions" },
         ],
       },
       {

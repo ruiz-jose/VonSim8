@@ -32,6 +32,11 @@ vi.mock("virtual:pwa-register/react", () => ({
   useRegisterSW: () => ({}),
 }));
 
+// Con jotai mockeado todo parece abierto; «Aprender» tiene su propia prueba
+vi.mock("@/learning/LearningCenter", () => ({ LearningCenter: () => null }));
+vi.mock("@/learning/path/PathButton", () => ({ PathButton: () => null }));
+vi.mock("@/learning/path/TryCard", () => ({ TryCard: () => null, TryFinished: () => null }));
+
 // Wrapper con providers necesarios
 const TestWrapper = ({ children }: { children: React.ReactNode }) => {
   const store = createStore();

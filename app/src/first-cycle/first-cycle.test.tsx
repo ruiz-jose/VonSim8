@@ -3,10 +3,7 @@ import "@testing-library/jest-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ejemplos } from "@/editor/examples/examples";
 import { JotaiProvider, store } from "@/lib/jotai";
-import { suggestedMission } from "@/missions/levels";
-import { missions } from "@/missions/missions";
 import { decodeShared, encodeShared } from "@/share/link";
 
 import { FirstCycle } from "./FirstCycle";
@@ -91,13 +88,6 @@ describe("contenido", () => {
     }
   });
 
-  it("sugiere las misiones del ciclo primero, y el ejemplo existe", () => {
-    expect(suggestedMission([])?.id).toBe("seguimiento-inmediato");
-    expect(suggestedMission(["seguimiento-inmediato"])?.id).toBe("seguimiento-directo");
-    expect(suggestedMission(missions.map(m => m.id))).toBeNull();
-    expect(ejemplos.some(e => e.filename === "ciclo_instruccion.asm")).toBe(true);
-  });
-
   it("retoma donde quedó, salvo que lo haya terminado", () => {
     expect(resumeScreen({ screen: 4, status: "closed" }, 20)).toBe(4);
     expect(resumeScreen({ screen: 4, status: "done" }, 20)).toBe(0);
@@ -126,7 +116,7 @@ describe("recorrido", () => {
     expect(status()).toEqual({ screen: 0, status: "closed" });
   });
 
-  it("se completa de punta a punta y lleva a la misión", () => {
+  it("se completa de punta a punta y lleva al paso que sigue", () => {
     fireEvent.click(screen.getByTestId("first-cycle-start"));
     const execution = instructionSteps(2).slice(FETCH);
     for (const { question, view, title } of SCREENS) {
@@ -149,8 +139,8 @@ describe("recorrido", () => {
       fireEvent.click(screen.getByTestId("first-cycle-next"));
     }
     expect(status()?.status).toBe("done");
-    fireEvent.click(screen.getByTestId("first-cycle-mission"));
-    expect(window.location.hash).toBe("#m=seguimiento-inmediato");
+    fireEvent.click(screen.getByTestId("first-cycle-continue"));
+    expect(window.location.hash).toBe("#e=ciclo_instruccion.asm");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     window.location.hash = "";
   });

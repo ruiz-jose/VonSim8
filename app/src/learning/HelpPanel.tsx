@@ -25,7 +25,7 @@ const GUIDES = [
   },
 ] as const;
 
-/** Pestaña "Ayuda" del Centro de aprendizaje: guías de uso y atajos de teclado. */
+/** Pantalla «Ayuda» de Aprender: guías de uso y atajos de teclado. */
 export function HelpPanel({
   onShowFirstSteps,
   onShowTour,

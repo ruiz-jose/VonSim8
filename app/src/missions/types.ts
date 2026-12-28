@@ -50,7 +50,7 @@ export type MissionExpectation = {
   predictions?: Record<string, 0 | 1>;
 };
 
-/** Niveles del mapa, en el orden del programa de la materia. */
+/** De qué tipo es la misión. El tema en el que aparece está en learning/path/topics.ts. */
 export type MissionLevel =
   | "registros"
   | "memoria"
