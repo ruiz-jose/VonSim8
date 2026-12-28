@@ -10,7 +10,7 @@ const REGISTERS_FORMAT: MissionByte["parts"] = [
 ];
 
 /**
- * Misiones de práctica, en el orden de los niveles (ver levels.ts). Los nombres de las
+ * Misiones de práctica, agrupadas por tipo (el orden en que se ven está en learning/path/topics.ts). Los nombres de las
  * variables de entrada van en mayúsculas (así las guarda el ensamblador). El
  * primer caso usa los mismos valores que el código inicial.
  */

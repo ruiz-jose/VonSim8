@@ -1,34 +1,28 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@radix-ui/react-tabs";
-import clsx from "clsx";
-import { useAtom, useSetAtom } from "jotai";
-import { useEffect, useRef, useState } from "react";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { type ReactNode, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import {
-  AVAILABLE_TUTORIALS,
-  InteractiveTutorial,
-} from "@/components/educational/InteractiveTutorial";
-import { MissionsPanel } from "@/missions/MissionsPanel";
+import { InteractiveTutorial } from "@/components/educational/InteractiveTutorial";
 
 import { HelpPanel } from "./HelpPanel";
+import { LookPanel } from "./path/LookPanel";
+import { PathPanel } from "./path/PathPanel";
+import { SearchPanel } from "./path/SearchPanel";
+import { finishStep, openTopic, pathProgressAtom } from "./path/state";
+import { TopicPanel } from "./path/TopicPanel";
+import { findTopic, stepTitle, tutorialById } from "./path/topics";
 import {
   completedTutorialsAtom,
   learningOpenAtom,
-  type LearningTab,
-  learningTabAtom,
+  type LearningView,
+  learningViewAtom,
 } from "./state";
-import { TutorialsPanel } from "./TutorialsPanel";
-
-const TABS: { id: LearningTab; label: string; icon: string }[] = [
-  { id: "misiones", label: "Misiones", icon: "icon-[lucide--map]" },
-  { id: "tutoriales", label: "Tutoriales", icon: "icon-[lucide--book-open]" },
-  { id: "ayuda", label: "Ayuda", icon: "icon-[lucide--circle-help]" },
-];
+import { MainButton } from "./ui";
 
 /**
- * Centro de aprendizaje: un solo lugar para practicar (misiones con insignias),
- * repasar la teoría (tutoriales) y aprender a usar el simulador (ayuda). Se abre
- * desde el birrete del encabezado o desde el botón "Misiones" del editor.
+ * «Aprender»: un solo camino por temas. Cada tema tiene los mismos cinco pasos
+ * (Mirá, Probá y tres de Resolvé). Se abre desde el birrete del encabezado,
+ * desde «Mi camino» en el editor o desde la franja del paso en curso.
  */
 export function LearningCenter({
   onShowFirstSteps,
@@ -38,140 +32,177 @@ export function LearningCenter({
   onShowTour: () => void;
 }) {
   const [open, setOpen] = useAtom(learningOpenAtom);
-  const [tab, setTab] = useAtom(learningTabAtom);
+  const [view, setView] = useAtom(learningViewAtom);
   const setTutorialsDone = useSetAtom(completedTutorialsAtom);
-  const [tutorialId, setTutorialId] = useState<string | null>(null);
+  const progress = useAtomValue(pathProgressAtom);
   const panelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), [setOpen]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
-    panelRef.current?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
+  }, [open, close]);
 
-  const tutorial = tutorialId ? AVAILABLE_TUTORIALS.find(t => t.id === tutorialId) : undefined;
+  // Cada pantalla empieza desde arriba y con el foco adentro
+  useEffect(() => {
+    if (!open) return;
+    if (!panelRef.current?.contains(document.activeElement) || view.screen !== "search") {
+      panelRef.current?.focus({ preventScroll: true });
+    }
+    scrollRef.current?.scrollTo?.({ top: 0 });
+  }, [open, view]);
+
+  if (!open) return null;
+
+  const topic = "topic" in view ? findTopic(view.topic) : null;
+
+  if (view.screen === "tutorial" && topic) {
+    return createPortal(
+      <InteractiveTutorial
+        key={view.tutorial}
+        tutorial={tutorialById(view.tutorial)}
+        onComplete={id => {
+          setTutorialsDone(prev => {
+            const list = Array.isArray(prev) ? prev : [];
+            return list.includes(id) ? list : [...list, id];
+          });
+          if (view.step) finishStep(topic, 0);
+          else openTopic(topic.id);
+        }}
+        onClose={() => openTopic(topic.id)}
+      />,
+      document.body,
+    );
+  }
+
+  const go = (next: LearningView) => () => setView(next);
+  let title: ReactNode = "Aprender";
+  let back: { label: string; onClick: () => void } | null = {
+    label: "Volver a los temas",
+    onClick: go({ screen: "path" }),
+  };
+  let body: ReactNode;
+  let footer: ReactNode = null;
+
+  if (view.screen === "topic" && topic) {
+    title = topic.title;
+    body = <TopicPanel key={topic.id} topic={topic} />;
+  } else if (view.screen === "look" && topic?.look.type === "look") {
+    title = topic.title;
+    back = { label: `Volver a ${topic.title}`, onClick: go({ screen: "topic", topic: topic.id }) };
+    body = <LookPanel key={topic.id} topic={topic} look={topic.look.look} />;
+    const { done } = progress.find(p => p.topic.id === topic.id)!;
+    const following = done.findIndex((isDone, i) => !isDone && i !== 0);
+    footer = (
+      <MainButton onClick={() => finishStep(topic, 0)} testId="look-continue">
+        {following < 0 ? "Listo" : `Seguir: ${stepTitle(topic, following)}`}
+      </MainButton>
+    );
+  } else if (view.screen === "search") {
+    title = "Buscar";
+    body = <SearchPanel />;
+  } else if (view.screen === "help") {
+    title = "Ayuda";
+    const leaveTo = (action: () => void) => () => {
+      close();
+      action();
+    };
+    body = (
+      <HelpPanel onShowFirstSteps={leaveTo(onShowFirstSteps)} onShowTour={leaveTo(onShowTour)} />
+    );
+  } else {
+    back = null;
+    body = <PathPanel />;
+  }
 
   return createPortal(
-    <>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-2 sm:items-center sm:p-4"
-          onMouseDown={e => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-        >
-          <div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="learning-center-title"
-            tabIndex={-1}
-            data-testid="learning-center"
-            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-stone-600/60 bg-stone-900 text-white shadow-2xl outline-none"
-          >
-            <div className="flex items-center gap-2 border-b border-stone-700/50 px-4 py-3">
-              <span className="icon-[lucide--graduation-cap] size-5 text-mantis-400" />
-              <h2 id="learning-center-title" className="font-semibold">
-                Centro de aprendizaje
-              </h2>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Cerrar"
-                className="ml-auto rounded-lg p-1 text-stone-400 hover:bg-stone-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400"
-              >
-                <span className="icon-[lucide--x] block size-5" />
-              </button>
-            </div>
-
-            <Tabs
-              value={tab}
-              onValueChange={v => setTab(v as LearningTab)}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              <TabsList
-                aria-label="Secciones"
-                className="mx-4 mt-3 grid grid-cols-3 gap-1 rounded-xl bg-stone-800/80 p-1"
-              >
-                {TABS.map(t => (
-                  <TabsTrigger
-                    key={t.id}
-                    value={t.id}
-                    data-testid={`learning-tab-${t.id}`}
-                    className={clsx(
-                      "flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400",
-                      "text-stone-400 hover:text-stone-200",
-                      "data-[state=active]:bg-stone-700 data-[state=active]:text-white data-[state=active]:shadow",
-                    )}
-                  >
-                    <span className={clsx(t.icon, "size-4")} />
-                    {t.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              <TabsContent
-                value="misiones"
-                className="custom-scrollbar min-h-0 flex-1 overflow-y-auto focus:outline-none"
-              >
-                <MissionsPanel onChosen={() => setOpen(false)} />
-              </TabsContent>
-              <TabsContent
-                value="tutoriales"
-                className="custom-scrollbar min-h-0 flex-1 overflow-y-auto focus:outline-none"
-              >
-                <TutorialsPanel
-                  onFirstCycle={() => setOpen(false)}
-                  onStart={id => {
-                    setOpen(false);
-                    setTutorialId(id);
-                  }}
-                />
-              </TabsContent>
-              <TabsContent
-                value="ayuda"
-                className="custom-scrollbar min-h-0 flex-1 overflow-y-auto focus:outline-none"
-              >
-                <HelpPanel
-                  onShowFirstSteps={() => {
-                    setOpen(false);
-                    onShowFirstSteps();
-                  }}
-                  onShowTour={() => {
-                    setOpen(false);
-                    onShowTour();
-                  }}
-                />
-              </TabsContent>
-            </Tabs>
-          </div>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 sm:p-4"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="learning-center-title"
+        tabIndex={-1}
+        data-testid="learning-center"
+        // En el celular ocupa toda la pantalla: lo de atrás no distrae
+        className="flex h-dvh w-full max-w-md flex-col overflow-hidden bg-stone-900 text-white outline-none max-sm:max-w-none sm:h-auto sm:max-h-[90vh] sm:rounded-2xl sm:border sm:border-stone-600/60 sm:shadow-2xl"
+      >
+        <div className="flex min-h-14 shrink-0 items-center gap-1 border-b border-stone-700 px-2">
+          {back ? (
+            <HeaderButton label={back.label} icon="icon-[lucide--chevron-left]" {...back} />
+          ) : (
+            <span
+              className="icon-[lucide--graduation-cap] ml-2 mr-1 size-6 shrink-0 text-mantis-400"
+              aria-hidden
+            />
+          )}
+          <h2 id="learning-center-title" className="min-w-0 flex-1 truncate text-lg font-bold">
+            {title}
+          </h2>
+          {!back && (
+            <>
+              <HeaderButton
+                label="Buscar un programa o una misión"
+                icon="icon-[lucide--search]"
+                onClick={go({ screen: "search" })}
+                testId="learning-search"
+              />
+              <HeaderButton
+                label="Ayuda"
+                icon="icon-[lucide--circle-help]"
+                onClick={go({ screen: "help" })}
+                testId="learning-help"
+              />
+            </>
+          )}
+          <HeaderButton
+            label="Cerrar"
+            icon="icon-[lucide--x]"
+            onClick={close}
+            testId="learning-close"
+          />
         </div>
-      )}
-
-      {tutorial && (
-        <InteractiveTutorial
-          key={tutorial.id}
-          tutorial={tutorial}
-          onComplete={id => {
-            setTutorialsDone(prev => {
-              const list = Array.isArray(prev) ? prev : [];
-              return list.includes(id) ? list : [...list, id];
-            });
-            setTutorialId(null);
-            setTab("tutoriales");
-            setOpen(true);
-          }}
-          onClose={() => {
-            setTutorialId(null);
-            setTab("tutoriales");
-            setOpen(true);
-          }}
-        />
-      )}
-    </>,
+        <div ref={scrollRef} className="custom-scrollbar min-h-0 flex-1 overflow-y-auto">
+          {body}
+        </div>
+        {footer && <div className="shrink-0 border-t border-stone-700 p-3">{footer}</div>}
+      </div>
+    </div>,
     document.body,
+  );
+}
+
+function HeaderButton({
+  label,
+  icon,
+  onClick,
+  testId,
+}: {
+  label: string;
+  icon: string;
+  onClick: () => void;
+  testId?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      data-testid={testId}
+      className="flex size-11 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-stone-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-mantis-400"
+    >
+      <span className={`${icon} size-5`} aria-hidden />
+    </button>
   );
 }

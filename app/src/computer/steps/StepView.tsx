@@ -15,6 +15,7 @@ import { usePracticeMode } from "@/computer/cpu/usePracticeMode";
 import { COMPUTER_FOCUS_EVENT } from "@/computer/focus";
 import { programAddressesAtom } from "@/computer/memory/state";
 import { useSimulation } from "@/computer/simulation";
+import { TryFinished } from "@/learning/path/TryCard";
 import { useTranslate } from "@/lib/i18n";
 import { TraceButton } from "@/trace/TraceButton";
 
@@ -186,7 +187,12 @@ export function StepView({ onShowDiagram }: { onShowDiagram: () => void }) {
                       {last.explanation}
                     </p>
                   )}
-                  {status.type === "stopped" && <ProgramResult />}
+                  {status.type === "stopped" && (
+                    <>
+                      <ProgramResult />
+                      <TryFinished />
+                    </>
+                  )}
                 </>
               )
             )}

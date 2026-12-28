@@ -1,7 +1,7 @@
 import { faGraduationCap } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import clsx from "clsx";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { memo, useCallback } from "react";
 
 import { Controls } from "@/components/Controls";
@@ -16,7 +16,7 @@ import { cycleAtom } from "@/computer/cpu/state";
 import { useSimulation } from "@/computer/simulation";
 import { usePhone } from "@/hooks/usePhone";
 import { LearningCenter } from "@/learning/LearningCenter";
-import { learningOpenAtom } from "@/learning/state";
+import { learningOpenAtom, learningViewAtom } from "@/learning/state";
 import { useTranslate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -89,7 +89,7 @@ const SimulationStatus = memo(({ status, showPhase }: { status: Status; showPhas
 SimulationStatus.displayName = "SimulationStatus";
 
 /**
- * Abre el Centro de aprendizaje (misiones, tutoriales y ayuda). Es el único
+ * Abre «Aprender» (los temas, el buscador y la ayuda). Es el único
  * botón de ayuda y se ve en todos los tamaños de pantalla, en el celular con su nombre.
  */
 const LearningButton = memo(({ onToggle, open }: { onToggle: () => void; open: boolean }) => {
@@ -120,6 +120,7 @@ export const Header = memo(() => {
   const translate = useTranslate();
   const [settingsOpen, setSettingsOpen] = useAtom(settingsOpenAtom);
   const [educationalOpen, setEducationalOpen] = useAtom(learningOpenAtom);
+  const setLearningView = useSetAtom(learningViewAtom);
   const status = useSimulation().status.type;
   const { handleShowTour, handleShowFirstSteps } = useTourControl();
   // En el celular los controles van abajo (RunBar, en App) y la configuración es una pestaña
@@ -130,8 +131,9 @@ export const Header = memo(() => {
   }, [setSettingsOpen]);
 
   const handleToggleEducational = useCallback(() => {
+    setLearningView({ screen: "path" });
     setEducationalOpen(prev => !prev);
-  }, [setEducationalOpen]);
+  }, [setEducationalOpen, setLearningView]);
 
   return (
     <>
@@ -175,7 +177,7 @@ export const Header = memo(() => {
         </div>
       </header>
 
-      {/* Centro de aprendizaje: misiones, tutoriales y ayuda (también se abre desde "Misiones") */}
+      {/* Aprender: los temas, el buscador y la ayuda (también se abre desde «Mi camino») */}
       <LearningCenter onShowFirstSteps={handleShowFirstSteps} onShowTour={handleShowTour} />
     </>
   );

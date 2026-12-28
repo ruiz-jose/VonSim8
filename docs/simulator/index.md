@@ -6,16 +6,16 @@ VonSim8 funciona en el navegador, sin instalar nada: <%SITE_URL%>. En la computa
 
 ## Tu primer ciclo
 
-La primera vez que se abre el simulador aparece un solo botón, **Empezar**. Abre un recorrido de unos 10 minutos, pensado para el celular, que muestra qué hace la CPU con `MOV AL, 5` y `ADD AL, 3`. Cada registro se presenta recién cuando hace falta. Al final hay que predecir tres pasos y completar una tabla corta, y el simulador sugiere la próxima misión.
+La primera vez que se abre el simulador aparece un solo botón, **Empezar**. Abre un recorrido de unos 10 minutos, pensado para el celular, que muestra qué hace la CPU con `MOV AL, 5` y `ADD AL, 3`. Cada registro se presenta recién cuando hace falta. Al final hay que predecir tres pasos y completar una tabla corta, y el simulador propone el paso que sigue.
 
 - **Para saltearlo**: tocá **Ir directo al simulador**. No vuelve a aparecer.
 - **Para seguir después**: si se cierra a la mitad, retoma donde había quedado.
-- **Para repetirlo**: está en el **Centro de aprendizaje** (el birrete de arriba a la derecha), pestaña **Tutoriales**.
+- **Para repetirlo**: es el primer paso del tema **Ciclo de instrucción**, en [**Aprender**](./missions) (el birrete de arriba a la derecha).
 - **Para la clase**: el enlace <%SITE_URL%#g=primer-ciclo> lo abre siempre, también a quienes ya usaron el simulador.
 
 El recorrido no toca el programa del editor.
 
-Para aprender a usar los botones, abrí el **Centro de aprendizaje**, pestaña **Ayuda**, y elegí **Primeros pasos**: es una guía que ejecuta un programa corto con vos.
+Para aprender a usar los botones, abrí **Aprender**, tocá el signo de pregunta y elegí **Primeros pasos**: es una guía que ejecuta un programa corto con vos.
 
 ## Escribir un programa
 
@@ -25,9 +25,9 @@ El programa se escribe en [lenguaje ensamblador](../computer/assembly) y se ensa
 - **Comentarios**: los que ocupan toda la línea se ven como una nota, y si la primera línea del programa es un comentario, es el título. Lo que no entra en el ancho sigue en el renglón de abajo.
 - **Explicame esta línea**: al pasar el mouse por una instrucción aparece una ficha con lo que hace, lo que cambia y un ejemplo.
 - **Guardar**: guarda el programa como archivo en la computadora. Aunque no lo uses, lo que escribís queda guardado en el navegador.
-- **Ejemplos**: el botón verde abre programas de ejemplo agrupados en 8 temas, con un buscador por nombre, tema o instrucción (por ejemplo, `CALL`). Al principio se ven los tres primeros temas; **Ver 5 temas más** muestra el resto, y el buscador busca siempre en todos. Desde ahí también se abre un archivo de la computadora.
+- **Ejemplos**: el botón verde abre programas de ejemplo agrupados en 9 temas, con un buscador por nombre, tema o instrucción (por ejemplo, `CALL`). Al principio se ven los tres primeros temas; **Ver 6 temas más** muestra el resto, y el buscador busca siempre en todos. Desde ahí también se abre un archivo de la computadora.
 - **Compartir**: muestra un código QR con el programa. Mirá [Compartir programas](./share).
-- **Misiones**: abre los [ejercicios con verificación automática](./missions).
+- **Mi camino**: abre los [temas paso a paso](./missions), con explicaciones, programas y misiones que se corrigen solas.
 
 ## Ejecutar
 

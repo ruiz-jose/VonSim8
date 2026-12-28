@@ -27,17 +27,17 @@ describe("ExamplesPanel", () => {
   it("al principio muestra pocos temas y recuerda que se pidieron todos", () => {
     const { unmount } = renderPanel();
     expect(topics()).toBe(3);
-    fireEvent.click(screen.getByRole("button", { name: "Ver 5 temas más" }));
-    expect(topics()).toBe(8);
+    fireEvent.click(screen.getByRole("button", { name: "Ver 6 temas más" }));
+    expect(topics()).toBe(9);
     unmount();
     renderPanel();
-    expect(topics()).toBe(8);
+    expect(topics()).toBe(9);
   });
 
   it("no esconde los temas que el alumno ya usó", () => {
     store.set(openedExamplesAtom, ["semaforo.asm"]);
     renderPanel();
-    expect(topics()).toBe(6);
+    expect(topics()).toBe(7);
     expect(screen.getByText("Cambia las luces de un semáforo")).toBeTruthy();
   });
 

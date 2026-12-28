@@ -1,7 +1,10 @@
 import clsx from "clsx";
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useState } from "react";
 
+import { PathStrip } from "@/learning/path/PathStrip";
+import { nextStepAtom, openStep, openTopic, pathProgressAtom } from "@/learning/path/state";
+import { placeOfMission, stepTitle, type Topic } from "@/learning/path/topics";
 import { useSyntax } from "@/lib/settings";
 import { inSyntax } from "@/lib/syntax";
 import { ShareDialog } from "@/share/ShareButton";
@@ -9,8 +12,6 @@ import { traceProgressAtom } from "@/trace/progress";
 import { TraceDialog } from "@/trace/TraceDialog";
 
 import { checkMission, describeData } from "./check";
-import { findLevel, type LevelInfo, newlyEarnedLevel } from "./levels";
-import { missions } from "./missions";
 import { PixelPicture } from "./PixelPicture";
 import {
   activeMissionIdAtom,
@@ -18,7 +19,6 @@ import {
   currentCode,
   findMission,
   leaveMissionCode,
-  loadMissionCode,
   missionResultAtom,
   restartMissionCode,
   saveMissionCode,
@@ -39,10 +39,12 @@ const hiddenWhileTyping = "group-data-[typing=true]/app:hidden";
 export function MissionCard() {
   const [activeId, setActiveId] = useAtom(activeMissionIdAtom);
   const [result, setResult] = useAtom(missionResultAtom);
-  const [completed, setCompleted] = useAtom(completedMissionsAtom);
+  const setCompleted = useSetAtom(completedMissionsAtom);
   const [hintsShown, setHintsShown] = useState(0);
-  /** Insignia ganada con la última verificación (para festejarla). */
-  const [badge, setBadge] = useState<LevelInfo | null>(null);
+  /** Tema que se completó con la última verificación, para festejar la insignia. */
+  const [badge, setBadge] = useState<Topic | null>(null);
+  const progress = useAtomValue(pathProgressAtom);
+  const nextInPath = useAtomValue(nextStepAtom);
   /** Dibujo terminado que se está compartiendo. */
   const [sharing, setSharing] = useState<string | null>(null);
   const closeShare = useCallback(() => setSharing(null), []);
@@ -60,9 +62,13 @@ export function MissionCard() {
 
   if (!mission) return null;
 
+  const place = placeOfMission(mission.id)!;
+
   const showOutcome = (outcome: MissionResult) => {
     setResult(outcome);
-    setBadge(outcome.ok ? newlyEarnedLevel(completed, mission.id) : null);
+    const { done } = progress.find(p => p.topic.id === place.topic.id)!;
+    const last = done.filter(d => !d).length === 1 && done.indexOf(false) === place.step;
+    setBadge(outcome.ok && last ? place.topic : null);
     if (outcome.ok) {
       setCompleted(prev => (prev.includes(mission.id) ? prev : [...prev, mission.id]));
     } else {
@@ -89,16 +95,7 @@ export function MissionCard() {
     setResult(null);
   };
 
-  const next = missions[missions.findIndex(m => m.id === mission.id) + 1] ?? null;
-  const goNext = () => {
-    if (!next) return;
-    loadMissionCode(next, mission.id);
-    setActiveId(next.id);
-    setResult(null);
-  };
-
   const hints = missionHints(mission, syntax).slice(0, hintsShown);
-  const level = findLevel(mission.level);
   const bug = missionBug(mission, syntax);
   const explanation = missionExplanation(mission, syntax);
   const goal = mission.expected(mission.cases[0]);
@@ -109,8 +106,9 @@ export function MissionCard() {
     <section
       aria-label={`Misión: ${mission.title}`}
       data-testid="mission-card"
-      className="border-b border-sky-500/30 bg-sky-950/40 px-3 py-2 text-sm"
+      className="border-b border-sky-500/30 bg-sky-950/40 px-3 pb-2 text-sm group-data-[landscape=true]/app:pt-2 group-data-[typing=true]/app:pt-2"
     >
+      <PathStrip topic={place.topic} step={place.step} />
       <div className="flex items-start gap-2">
         <span
           className={clsx(
@@ -119,23 +117,9 @@ export function MissionCard() {
           )}
         />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold text-sky-100">
-              {bug ? "Encontrá el error" : "Misión"}: {mission.title}
-            </span>
-            {/* En «Encontrá el error» el título ya dice el nivel */}
-            {!bug && (
-              <span
-                className={clsx(
-                  "flex items-center gap-1 text-[11px] uppercase tracking-wider",
-                  level.colors.text,
-                )}
-              >
-                <span className={clsx(level.icon, "size-3")} />
-                {level.title}
-              </span>
-            )}
-          </div>
+          <p className="font-semibold text-sky-100">
+            {bug ? "Encontrá el error" : "Misión"}: {mission.title}
+          </p>
           <p className="text-stone-200">{missionStatement(mission, syntax)}</p>
         </div>
         {picture && <PixelPicture pixels={picture} label="Objetivo" />}
@@ -185,13 +169,22 @@ export function MissionCard() {
             Compartir mi dibujo
           </button>
         )}
-        {result?.ok && next && (
+        {result?.ok && (
           <button
             type="button"
-            onClick={goNext}
-            className="flex items-center gap-1 rounded-lg border border-sky-500/40 px-3 py-1 font-medium text-sky-200 hover:bg-sky-500/15"
+            data-testid="mission-next"
+            onClick={() =>
+              place.step !== null && nextInPath
+                ? openStep(nextInPath.topic, nextInPath.step)
+                : openTopic(place.topic.id)
+            }
+            className="flex items-center gap-1 rounded-lg border border-sky-500/40 px-3 py-1 text-left font-medium text-sky-200 hover:bg-sky-500/15"
           >
-            Siguiente misión: {next.title}
+            {place.step === null || !nextInPath
+              ? `Volver a ${place.topic.title}`
+              : nextInPath.topic.id === place.topic.id
+                ? `Seguir: ${stepTitle(nextInPath.topic, nextInPath.step)}`
+                : `Seguir con ${nextInPath.topic.title}`}
             <span className="icon-[lucide--arrow-right] size-4" />
           </button>
         )}
@@ -238,15 +231,11 @@ export function MissionCard() {
                   className="mt-2 flex items-center gap-2 font-medium text-stone-100"
                 >
                   <span
-                    className={clsx(
-                      "flex size-8 shrink-0 items-center justify-center rounded-full border-2",
-                      badge.colors.earned,
-                    )}
-                  >
-                    <span className={clsx(badge.icon, "size-4", badge.colors.text)} />
-                  </span>
+                    className="icon-[lucide--award] size-7 shrink-0 text-amber-300"
+                    aria-hidden
+                  />
                   <span>
-                    ¡Ganaste la insignia <strong>{badge.badge}</strong>! Completaste el nivel{" "}
+                    ¡Ganaste la insignia <strong>{badge.badge}</strong>! Completaste el tema{" "}
                     {badge.title}.
                   </span>
                 </p>

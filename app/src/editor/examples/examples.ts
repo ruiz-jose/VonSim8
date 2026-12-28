@@ -1,4 +1,5 @@
 // Ejemplos de programas para VonSim
+import { ejemplosBinario } from "./binary-examples";
 import { ejemplosCiclo } from "./cycle-examples";
 import { ejemplosMulDiv } from "./muldiv-examples";
 import { ejemplosPila } from "./stack-examples";
@@ -41,6 +42,7 @@ MOV y, AL
 HLT`,
   },
   ...ejemplosCiclo,
+  ...ejemplosBinario,
   ...ejemplosPila,
   ...ejemplosMulDiv,
   {

@@ -17,6 +17,7 @@ import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
 
 import { usePhone } from "@/hooks/usePhone";
+import { TryCard } from "@/learning/path/TryCard";
 import { useEditorFontSize } from "@/lib/settings";
 import { MissionCard } from "@/missions/MissionCard";
 
@@ -174,6 +175,7 @@ export function Editor({ className }: { className?: string }) {
       {/* Acostado y con el teclado abierto casi no queda alto: es para el programa */}
       <div className="contents group-data-[landscape=true]/app:group-data-[typing=true]/app:hidden">
         <MissionCard />
+        <TryCard />
       </div>
       <div
         ref={ref}

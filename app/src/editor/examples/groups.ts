@@ -54,6 +54,17 @@ const definicion: (InfoGrupo & {
     ],
   },
   {
+    titulo: "Formato binario",
+    temas: "Los bytes de cada instrucción",
+    icono: "icon-[lucide--binary]",
+    colores: {
+      icono: "bg-teal-500/20 text-teal-300",
+      abierto: "border-teal-500/40 bg-teal-500/5",
+      numero: "bg-teal-500/20 text-teal-200",
+    },
+    archivos: [["codificar.asm", "Escribí los bytes a mano y buscalos en la memoria"]],
+  },
+  {
     titulo: "Datos, aritmética y decisiones",
     temas: "Variables, cuentas, flags y saltos",
     icono: "icon-[lucide--calculator]",

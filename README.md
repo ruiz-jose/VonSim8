@@ -37,7 +37,7 @@ VonSim8 funciona en el navegador, en la computadora y en el celular, sin instala
 
 **Para usar en clase**
 
-- [Misiones](./docs/simulator/missions.md) que el simulador corrige solo, con niveles e insignias, y tutoriales.
+- Un [camino de siete temas](./docs/simulator/missions.md), con explicaciones para tocar, programas y misiones que el simulador corrige solo.
 - [Compartir](./docs/simulator/share.md) un programa, un ejemplo o una misión con un código QR.
 - [Vista para el celular](./docs/simulator/mobile.md) y modo claro para el proyector.
 

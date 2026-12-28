@@ -95,7 +95,7 @@ export const spanish: Locale = {
       stopped: "Detenido",
     },
     learn: "Aprender",
-    "learn-hint": "Centro de aprendizaje y ayuda",
+    "learn-hint": "Aprender: los temas paso a paso y la ayuda",
     tabs: {
       editor: "Editor",
       computer: "Ejecutar",

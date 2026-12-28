@@ -1,34 +1,42 @@
-# Misiones y tutoriales
+# Temas y misiones
 
-El **Centro de aprendizaje** se abre con el botón **Aprender**, el birrete de arriba a la derecha. Tiene tres pestañas: **Misiones** para practicar, **Tutoriales** para repasar la teoría y **Ayuda** para aprender a usar el simulador. Si recién empezás, hacé primero [«Tu primer ciclo»](./#tu-primer-ciclo).
+El botón **Aprender**, el birrete de arriba a la derecha, abre un camino con los siete temas de la materia, en el orden en que se dan. Arriba está siempre el paso que sigue: si no sabés por dónde ir, tocá **Empezar** o **Continuar**. También se abre desde **Mi camino**, en la barra del editor. Si recién empezás, el primer paso es [«Tu primer ciclo»](./#tu-primer-ciclo).
+
+## Los temas
+
+Todos los temas tienen los mismos cinco pasos:
+
+1. **Mirá**: la idea, en corto y con algo para tocar.
+2. **Probá**: un programa ya hecho, para ejecutar y mirar.
+3. **Resolvé**: tres misiones que el simulador corrige solo.
+
+| Tema                 | Mirá                                 | Probá                            | Resolvé                                                                   |
+| :------------------- | :----------------------------------- | :------------------------------- | :------------------------------------------------------------------------ |
+| Ciclo de instrucción | Tu primer ciclo                      | Ciclo de instrucción paso a paso | El dato va en la instrucción, Ir a buscar una variable, Sumar dos números |
+| Formato binario      | De la instrucción a sus bytes        | Codificar un programa a mano     | Un byte por instrucción, El dato va aparte, ¿Qué programa es?             |
+| Saltos y flags       | Cómo decide la CPU                   | Sumar si son iguales             | ¿Salta o no salta?, El mayor de dos, El salto al revés                    |
+| Memoria y tablas     | Memoria RAM                          | Ciclo: indirecto con BL          | El tercer elemento, Intercambiar dos variables, Sumar una tabla           |
+| Pila y subrutinas    | El último que entra, sale primero    | Pila: PUSH y POP                 | Intercambiar con la pila, Una subrutina, La pila desordenada              |
+| Entrada y salida     | Cómo habla la CPU con un dispositivo | Semáforo                         | Las dos puntas, Semáforo de velocidad, La bandera                         |
+| Interrupciones y DMA | Qué pasa cuando algo interrumpe      | Hola mundo                       | Un mensaje en pantalla, Tu propia interrupción, El mensaje que no aparece |
+
+Mientras trabajás en un paso, arriba del editor se ve el tema y el número de paso, por ejemplo **Paso 2 de 5**. Al tocar esa franja se abre el tema. Al completar los cinco pasos se gana la insignia del tema.
+
+Las demás misiones y programas están en cada tema, en **Para practicar más**. No hacen falta para avanzar. Si ya sabés qué buscás, usá la lupa de **Aprender**.
 
 ## Misiones
 
-Una misión es un ejercicio que el simulador corrige solo. Arriba aparece la que sigue: si no sabés cuál elegir, tocá esa.
-
-Están repartidas en nueve niveles, de a tres por etapa: **Para empezar**, **Para seguir** y **Más adelante**. Al principio se ve la primera etapa, y las otras aparecen a medida que avanzás. Para verlas todas, tocá **Ver 6 niveles más**.
-
-| Nivel          | Temas                                 | Insignia             |
-| :------------- | :------------------------------------ | :------------------- |
-| Seguimiento    | `IP`, `MAR`, `MBR` e `IR` paso a paso | Seguidor del ciclo   |
-| Registros      | `MOV`, `ADD` e `INC` entre registros  | Manejo de registros  |
-| Memoria        | Variables, direcciones y `[BL]`       | Variables en memoria |
-| Binario        | Bytes de instrucciones, flags, saltos | Lector de bytes      |
-| Saltos         | `CMP`, saltos condicionales y bucles  | Decisiones y bucles  |
-| Dibujo         | Bits, colores y pantalla de píxeles   | Artista de píxeles   |
-| Pila           | `PUSH`, `POP`, `CALL` y `RET`         | Pila y subrutinas    |
-| Interrupciones | `INT`, `IRET`, vector y dispositivos  | Interrupciones y E/S |
-| Errores        | Programas con un error para corregir  | Detective de errores |
+Una misión es un ejercicio que el simulador corrige solo.
 
 1. Elegí una misión. La consigna aparece arriba del editor.
 2. Escribí el programa. Si te trabás, tocá **Pista**.
 3. Tocá **Verificar**. El simulador prueba el programa con varios juegos de datos, así que tiene que funcionar con cualquier valor, no solo con el del enunciado.
 
-Si algo falla, dice con qué datos falló: cargalos en el programa y ejecutalo paso a paso para encontrar el error. Al cumplir todas las misiones de un nivel se gana su insignia.
+Si algo falla, dice con qué datos falló: cargalos en el programa y ejecutalo paso a paso para encontrar el error.
 
 ### Encontrá el error
 
-En el nivel **Errores** el programa ya está escrito, pero no hace lo que dice la consigna. Ejecutalo paso a paso, encontrá la instrucción equivocada, corregila en el editor y tocá **Verificar**. Alcanza con cambiar una o dos líneas, así que se resuelve cómodo en el celular. Al corregirlo, el simulador explica qué estaba mal.
+En estas misiones el programa ya está escrito, pero no hace lo que dice la consigna. Ejecutalo paso a paso, encontrá la instrucción equivocada, corregila en el editor y tocá **Verificar**. Alcanza con cambiar una o dos líneas, así que se resuelve cómodo en el celular. Al corregirlo, el simulador explica qué estaba mal.
 
 | Misión                    | Tema                           |
 | :------------------------ | :----------------------------- |
@@ -41,7 +49,7 @@ En el nivel **Errores** el programa ya está escrito, pero no hace lo que dice l
 
 ### Dibujo
 
-En el nivel **Dibujo** se practica binario con la [pantalla de píxeles](../io/devices/pixel-display): cada bit prende un punto. La figura que hay que lograr se ve al lado de la consigna y, si algo no coincide, aparece también lo que dibujó tu programa.
+En las misiones de dibujo se practica binario con la [pantalla de píxeles](../io/devices/pixel-display): cada bit prende un punto. La figura que hay que lograr se ve al lado de la consigna y, si algo no coincide, aparece también lo que dibujó tu programa.
 
 | Misión             | Tema                              |
 | :----------------- | :-------------------------------- |
@@ -56,7 +64,7 @@ Al terminar **Tu propio dibujo**, el botón **Compartir mi dibujo** muestra un c
 
 ### Binario
 
-El nivel **Binario** trabaja el [formato de las instrucciones](../encoding/encoding) y los [flags](../computer/cpu#flags). Se resuelve cambiando números. Si un byte está mal, el simulador dice qué parte revisar, pero no la respuesta.
+Estas misiones trabajan el [formato de las instrucciones](../encoding/encoding) y los [flags](../computer/cpu#flags). Se resuelven cambiando números. Si un byte está mal, el simulador dice qué parte revisar, pero no la respuesta.
 
 | Misión                     | Tema                                     |
 | :------------------------- | :--------------------------------------- |
@@ -69,20 +77,20 @@ El nivel **Binario** trabaja el [formato de las instrucciones](../encoding/encod
 
 ### Seguimiento
 
-En el nivel **Seguimiento** no se escribe ningún programa: se completa una [tabla de seguimiento](#tabla-de-seguimiento) con lo que pasa en cada paso del [ciclo de instrucción](../instructioncycle/). Tocá **Completar la tabla** para abrirla. La misión se cumple al terminarla sin usar **Ver la respuesta**.
+En las misiones de seguimiento no se escribe ningún programa: se completa una [tabla de seguimiento](#tabla-de-seguimiento) con lo que pasa en cada paso del [ciclo de instrucción](../instructioncycle/). Tocá **Completar la tabla** para abrirla. La misión se cumple al terminarla sin usar **Ver la respuesta**.
 
-| Misión                       | Tema                                           |
-| :--------------------------- | :--------------------------------------------- |
-| El dato va en la instrucción | Búsqueda, dato inmediato y copia de registros  |
-| Ir a buscar una variable     | Dirección y dato: tres lecturas de la memoria  |
-| Guardar en la memoria        | Escribir una variable                          |
-| La dirección está en BL      | Modo indirecto                                 |
-| El salto cambia IP           | Salto condicional                              |
-| Sin ver los pasos            | La misma tabla, sin la operación de cada paso  |
+| Misión                       | Tema                                          |
+| :--------------------------- | :-------------------------------------------- |
+| El dato va en la instrucción | Búsqueda, dato inmediato y copia de registros |
+| Ir a buscar una variable     | Dirección y dato: tres lecturas de la memoria |
+| Guardar en la memoria        | Escribir una variable                         |
+| La dirección está en BL      | Modo indirecto                                |
+| El salto cambia IP           | Salto condicional                             |
+| Sin ver los pasos            | La misma tabla, sin la operación de cada paso |
 
 ### Avance
 
-Los niveles no están bloqueados: se puede empezar por cualquiera. Lo que escribas en una misión queda guardado, y al salir vuelve el programa que tenías antes.
+Los temas no están bloqueados: se puede empezar por cualquiera, y los pasos se pueden hacer en otro orden. Las misiones cumplidas antes de que existiera el camino siguen contando. Lo que escribas en una misión queda guardado, y al salir vuelve el programa que tenías antes.
 
 Para dar una misión como tarea, abrila y [compartila](./share) con un código QR.
 
@@ -98,6 +106,6 @@ Al final dice cuántos pasos salieron bien en el primer intento. Si cerrás la t
 
 La tabla llega hasta `HLT` o hasta 60 pasos, y se detiene antes de `IN`, `INT` y otras instrucciones que dependen de dispositivos o interrupciones.
 
-## Tutoriales
+## Lecturas
 
-Son lecciones cortas sobre los componentes de la CPU, los registros y la memoria, con una pregunta al final.
+**Componentes de la CPU** y **Registros de la CPU** son lecciones cortas con una pregunta al final. Están en el tema **Ciclo de instrucción**, en **Para practicar más**.

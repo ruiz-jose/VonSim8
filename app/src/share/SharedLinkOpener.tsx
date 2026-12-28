@@ -7,6 +7,8 @@ import { showDevicesForProgram, useSimulation } from "@/computer/simulation";
 import { changeSyntax } from "@/editor/change-syntax";
 import { forgetFile } from "@/editor/StatusBar";
 import { FIRST_CYCLE_ID, firstCycleViewAtom } from "@/first-cycle/state";
+import { lastTopicAtom, programOpened, takeFromPath, tryingAtom } from "@/learning/path/state";
+import { placeOfMission } from "@/learning/path/topics";
 import { store } from "@/lib/jotai";
 import { MOBILE_TAB_EVENT } from "@/lib/mobile-tab";
 import { getSyntax, inSyntax } from "@/lib/syntax";
@@ -51,8 +53,10 @@ function openMission(id: string, syntax: Shared["syntax"]) {
     store.set(activeMissionIdAtom, mission.id);
     store.set(missionResultAtom, null);
   }
+  store.set(tryingAtom, null);
+  store.set(lastTopicAtom, placeOfMission(mission.id)?.topic.id ?? null);
   clearHash();
-  toast({ title: `Misión abierta: ${mission.title}`, variant: "info" });
+  if (!takeFromPath()) toast({ title: `Misión abierta: ${mission.title}`, variant: "info" });
 }
 
 /** Texto del programa compartido, o null si es un ejemplo que esta versión no tiene. */
@@ -76,8 +80,10 @@ function openProgram(program: string, syntax: Shared["syntax"]) {
   const view = window.codemirror;
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: program } });
   rememberShared(program);
+  programOpened(example?.filename ?? null);
   const extras = showDevicesForProgram(program);
   clearHash();
+  if (takeFromPath()) return;
   toast({
     title: example ? `Ejemplo abierto: ${example.nombre}` : "Programa compartido abierto",
     description:
@@ -157,6 +163,7 @@ export function SharedLinkOpener() {
   }, []);
 
   const keepMine = useCallback(() => {
+    takeFromPath();
     clearHash();
     setPending(null);
   }, []);

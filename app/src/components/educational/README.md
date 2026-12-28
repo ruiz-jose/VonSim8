@@ -13,12 +13,13 @@ El Centro de Aprendizaje de VonSim8 es un sistema educativo interactivo diseñad
 
 ### 🧭 Un solo punto de entrada
 
-Desde diciembre de 2026 el Centro de Aprendizaje vive en `src/learning/LearningCenter.tsx` y une dos pestañas:
+Desde diciembre de 2026 vive en `src/learning/LearningCenter.tsx` y es un solo camino de siete temas (`src/learning/path/topics.ts`), con cinco pasos cada uno:
 
-- **Misiones**: mapa de niveles, retos con verificación automática e insignias (`src/missions/`).
-- **Tutoriales**: los tutoriales de este directorio; los terminados se guardan en `vonsim8-tutorials-done`.
+- **Mirá**: una explicación de `src/learning/looks/`, el recorrido inicial o un tutorial de este directorio (los terminados se guardan en `vonsim8-tutorials-done`).
+- **Probá**: un ejemplo de `src/editor/examples/`.
+- **Resolvé**: tres misiones de `src/missions/`.
 
-Se abre desde el birrete del encabezado o desde el botón "Misiones" de la barra del editor (también en celular). El antiguo sistema de puntos y logros (`EducationalProgress`) se quitó: nada le enviaba eventos y competía con las insignias de las misiones.
+Se abre desde el birrete del encabezado o desde el botón "Mi camino" de la barra del editor (también en celular). El antiguo sistema de puntos y logros (`EducationalProgress`) se quitó: nada le enviaba eventos y competía con las insignias de las misiones.
 
 ## Estructura de Archivos
 
@@ -67,16 +68,16 @@ Sistema de tutoriales paso a paso que incluye:
 
 ### Para Estudiantes
 
-1. Abre el Centro de Aprendizaje con el birrete del encabezado o con el botón "Misiones"
-2. En **Tutoriales**, repasa la teoría y responde la evaluación final
-3. En **Misiones**, practica con retos que se verifican solos y gana insignias
+1. Abre el Centro de Aprendizaje con el birrete del encabezado o con el botón "Mi camino"
+2. Toca **Continuar** para seguir con el próximo paso
+3. Completa los cinco pasos de un tema para ganar su insignia
 
 ### Para Desarrolladores
 
 1. Los tutoriales se definen en `InteractiveTutorial.tsx`
 2. Las visualizaciones se configuran en `ConceptVisualizer.tsx`
-3. Los tutoriales que se ofrecen se eligen en `src/learning/TutorialsPanel.tsx` (`TUTORIAL_IDS`)
-4. Las misiones y sus insignias están en `src/missions/`
+3. Los tutoriales que se ofrecen, los ejemplos y las misiones de cada tema se eligen en `src/learning/path/topics.ts`
+4. Las misiones están en `src/missions/`
 
 ## Integración con VonSim8
 
